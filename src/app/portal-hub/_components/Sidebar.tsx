@@ -1,0 +1,78 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import s from '../portal-hub.module.css';
+
+type Item = { href: string; label: string; icon: React.ReactNode };
+
+const ICON = {
+  home: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+  services: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>,
+  subscriptions: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><polyline points="21 4 21 10 15 10"/></svg>,
+  billing: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="M2 10h20"/></svg>,
+  catalog: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>,
+  profile: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+};
+
+export function Sidebar({ clientName, clientEmail }: { clientName: string; clientEmail: string }) {
+  const path = usePathname() ?? '';
+
+  const main: Item[] = [
+    { href: '/portal-hub', label: 'Dashboard', icon: ICON.home },
+    { href: '/portal-hub/services', label: 'Mis servicios', icon: ICON.services },
+    { href: '/portal-hub/subscriptions', label: 'Suscripciones', icon: ICON.subscriptions },
+    { href: '/portal-hub/billing', label: 'Facturación', icon: ICON.billing },
+  ];
+  const discover: Item[] = [
+    { href: '/portal-hub/catalog', label: 'Catálogo Aios', icon: ICON.catalog },
+  ];
+  const account: Item[] = [
+    { href: '/portal-hub/profile', label: 'Perfil', icon: ICON.profile },
+  ];
+
+  const isActive = (href: string) =>
+    href === '/portal-hub' ? path === '/portal-hub' : path.startsWith(href);
+
+  const initials = clientName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+
+  const renderLink = (it: Item) => (
+    <Link
+      key={it.href}
+      href={it.href}
+      className={`${s.sidebarLink} ${isActive(it.href) ? s.sidebarLinkActive : ''}`}
+    >
+      <span className={s.sidebarLinkIcon}>{it.icon}</span>
+      <span>{it.label}</span>
+    </Link>
+  );
+
+  return (
+    <aside className={s.sidebar}>
+      <Link href="/portal-hub" className={s.sidebarBrand}>
+        <span className={s.sidebarBrandMark} />
+        <span className={s.sidebarBrandName}>Aios</span>
+        <span className={s.sidebarBrandTag}>Portal</span>
+      </Link>
+
+      <div className={s.sidebarSection}>Mi cuenta</div>
+      {main.map(renderLink)}
+
+      <div className={s.sidebarSection}>Descubrir</div>
+      {discover.map(renderLink)}
+
+      <div className={s.sidebarSection}>Perfil</div>
+      {account.map(renderLink)}
+
+      <div className={s.sidebarFooter}>
+        <div className={s.sidebarUser}>
+          <div className={s.sidebarAvatar}>{initials}</div>
+          <div className={s.sidebarUserMeta}>
+            <span className={s.sidebarUserName}>{clientName}</span>
+            <span className={s.sidebarUserMail}>{clientEmail}</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
