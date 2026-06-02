@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import s from './admin-hub.module.css';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
@@ -10,13 +11,29 @@ import {
   defaultConsultations,
   activeProjectsCount,
 } from './_lib/mock-data';
+import { createClient } from '@/lib/supabase/server';
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).slice(0, 2);
+  return parts.map((p) => p[0]?.toUpperCase() ?? '').join('') || 'A';
+}
 
 export const metadata: Metadata = {
   title: 'Aios · Admin Hub',
   description: 'Gestión interna de clientes, proyectos, facturación y comunicaciones.',
 };
 
-export default function AdminHubLayout({ children }: { children: React.ReactNode }) {
+const AUTH_PATHS = ['/admin-hub/login', '/admin-hub/signup', '/admin-hub/auth'];
+
+export default async function AdminHubLayout({ children }: { children: React.ReactNode }) {
+  const h = await headers();
+  const internalPath = h.get('x-pathname') ?? '';
+  const isAuth = AUTH_PATHS.some((p) => internalPath === p || internalPath.startsWith(p + '/'));
+
+  if (isAuth) {
+    return <div className={s.root}>{children}</div>;
+  }
+
   const consultationsPending = clients
     .filter((c) => c.status !== 'churned')
     .filter((c) => {
@@ -32,10 +49,18 @@ export default function AdminHubLayout({ children }: { children: React.ReactNode
     notifications: notifications.filter((n) => n.status === 'draft' || n.status === 'scheduled').length,
   };
 
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const displayName =
+    (user?.user_metadata?.name as string | undefined) ?? user?.email?.split('@')[0] ?? 'Admin';
+  const sidebarUser = user
+    ? { name: displayName, email: user.email ?? '', initials: initialsOf(displayName) }
+    : undefined;
+
   return (
     <div className={s.root}>
       <div className={s.shell}>
-        <Sidebar counts={counts} />
+        <Sidebar counts={counts} user={sidebarUser} />
         <div className={s.main}>
           <Topbar />
           <div className={s.content}>{children}</div>

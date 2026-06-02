@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LogoutButton } from '@/components/auth/LogoutButton';
+import { logout } from '../_lib/auth-actions';
 import s from '../admin-hub.module.css';
 
 type Item = {
@@ -40,29 +42,31 @@ const ICON = {
 
 export function Sidebar({
   counts,
+  user,
 }: {
   counts: { clients: number; projects: number; billing: number; consultations: number; notifications: number };
+  user?: { name: string; email: string; initials: string };
 }) {
   const path = usePathname() ?? '';
 
   const workspace: Item[] = [
-    { href: '/admin-hub', label: 'Overview', icon: ICON.home },
+    { href: '/', label: 'Overview', icon: ICON.home },
   ];
 
   const management: Item[] = [
-    { href: '/admin-hub/clients', label: 'Clientes', icon: ICON.clients, badge: counts.clients },
-    { href: '/admin-hub/projects', label: 'Proyectos', icon: ICON.projects, badge: counts.projects },
-    { href: '/admin-hub/consultations', label: 'Consultorías', icon: ICON.consultations, badge: counts.consultations },
-    { href: '/admin-hub/billing', label: 'Facturación', icon: ICON.billing, badge: counts.billing },
+    { href: '/clients', label: 'Clientes', icon: ICON.clients, badge: counts.clients },
+    { href: '/projects', label: 'Proyectos', icon: ICON.projects, badge: counts.projects },
+    { href: '/consultations', label: 'Consultorías', icon: ICON.consultations, badge: counts.consultations },
+    { href: '/billing', label: 'Facturación', icon: ICON.billing, badge: counts.billing },
   ];
 
   const ops: Item[] = [
-    { href: '/admin-hub/notifications', label: 'Notificaciones', icon: ICON.notifications, badge: counts.notifications },
-    { href: '/admin-hub/analytics', label: 'Analíticas', icon: ICON.analytics },
+    { href: '/notifications', label: 'Notificaciones', icon: ICON.notifications, badge: counts.notifications },
+    { href: '/analytics', label: 'Analíticas', icon: ICON.analytics },
   ];
 
   const isActive = (href: string) =>
-    href === '/admin-hub' ? path === '/admin-hub' : path.startsWith(href);
+    href === '/' ? path === '/' : path.startsWith(href);
 
   const renderLink = (it: Item) => (
     <Link
@@ -95,11 +99,12 @@ export function Sidebar({
 
       <div className={s.sidebarFooter}>
         <div className={s.sidebarUser}>
-          <div className={s.sidebarAvatar}>MA</div>
+          <div className={s.sidebarAvatar}>{user?.initials ?? 'MA'}</div>
           <div className={s.sidebarUserMeta}>
-            <span className={s.sidebarUserName}>Manu A.</span>
-            <span className={s.sidebarUserMail}>admin@aios.studio</span>
+            <span className={s.sidebarUserName}>{user?.name ?? 'Manu A.'}</span>
+            <span className={s.sidebarUserMail}>{user?.email ?? 'admin@aios.studio'}</span>
           </div>
+          <LogoutButton action={logout} className={s.sidebarLogout} label="Salir" />
         </div>
       </div>
     </aside>

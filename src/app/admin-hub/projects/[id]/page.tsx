@@ -33,7 +33,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
         <div className={s.detailHeadInfo}>
           <h1 className={s.detailTitle}>{project.name}</h1>
           <div className={s.detailMeta}>
-            <Link href={`/admin-hub/clients/${project.clientId}`} className={s.linkText}>
+            <Link href={`/clients/${project.clientId}`} className={s.linkText}>
               {client?.name}
             </Link>
             <span className={s.detailMetaDot} />
@@ -175,7 +175,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
             <div className={s.field}>
               <span className={s.fieldLabel}>Cliente</span>
               <span className={s.fieldValue}>
-                <Link href={`/admin-hub/clients/${project.clientId}`} className={s.linkText}>{client?.name}</Link>
+                <Link href={`/clients/${project.clientId}`} className={s.linkText}>{client?.name}</Link>
               </span>
             </div>
             <div className={s.field}>

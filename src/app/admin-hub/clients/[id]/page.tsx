@@ -65,7 +65,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                 <h2 className={s.panelTitle}>Proyectos</h2>
                 <span className={s.panelSub}>{prjs.length} totales · {prjs.filter(p => p.status !== 'shipped').length} activos</span>
               </div>
-              <Link href={`/admin-hub/projects?client=${client.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
+              <Link href={`/projects?client=${client.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
             </div>
             <div className={s.panelBody}>
               <table className={s.table}>
@@ -82,7 +82,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                   {prjs.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <Link href={`/admin-hub/projects/${p.id}`} className={s.tableRowLink}>
+                        <Link href={`/projects/${p.id}`} className={s.tableRowLink}>
                           {p.name}
                         </Link>
                       </td>
@@ -104,7 +104,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                 <h2 className={s.panelTitle}>Facturación</h2>
                 <span className={s.panelSub}>{fmtMoney(totalPaid)} cobrados · {fmtMoney(totalOutstanding)} pendientes</span>
               </div>
-              <Link href={`/admin-hub/billing?client=${client.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todas →</Link>
+              <Link href={`/billing?client=${client.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todas →</Link>
             </div>
             <div className={s.panelBody}>
               <table className={s.table}>

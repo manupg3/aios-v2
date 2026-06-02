@@ -1,0 +1,65 @@
+'use server'
+
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import {
+  loginSchema,
+  signupSchema,
+  zodToFieldErrors,
+  type AuthState,
+} from '@/lib/auth/schemas'
+
+async function siteOrigin() {
+  const h = await headers()
+  const host = h.get('host') ?? 'localhost:3000'
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
+  return `${proto}://${host}`
+}
+
+export async function login(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = loginSchema.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+  })
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: zodToFieldErrors(parsed.error) }
+  }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+  if (error) {
+    return { ok: false, formError: 'Email o contraseña incorrectos.' }
+  }
+  redirect('/')
+}
+
+export async function signup(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = signupSchema.safeParse({
+    name: formData.get('name'),
+    email: formData.get('email'),
+    password: formData.get('password'),
+  })
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: zodToFieldErrors(parsed.error) }
+  }
+  const supabase = await createClient()
+  const origin = await siteOrigin()
+  const { error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: { name: parsed.data.name, role: 'admin' },
+      emailRedirectTo: `${origin}/auth/callback`,
+    },
+  })
+  if (error) {
+    return { ok: false, formError: error.message }
+  }
+  return { ok: true, message: 'Cuenta creada. Revisá tu email para confirmarla.' }
+}
+
+export async function logout() {
+  const supabase = await createClient()
+  await supabase.auth.signOut()
+  redirect('/login')
+}

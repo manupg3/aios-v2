@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LogoutButton } from '@/components/auth/LogoutButton';
+import { logout } from '../_lib/auth-actions';
 import s from '../portal-hub.module.css';
 
 type Item = { href: string; label: string; icon: React.ReactNode };
@@ -19,20 +21,20 @@ export function Sidebar({ clientName, clientEmail }: { clientName: string; clien
   const path = usePathname() ?? '';
 
   const main: Item[] = [
-    { href: '/portal-hub', label: 'Dashboard', icon: ICON.home },
-    { href: '/portal-hub/services', label: 'Mis servicios', icon: ICON.services },
-    { href: '/portal-hub/subscriptions', label: 'Suscripciones', icon: ICON.subscriptions },
-    { href: '/portal-hub/billing', label: 'Facturación', icon: ICON.billing },
+    { href: '/', label: 'Dashboard', icon: ICON.home },
+    { href: '/services', label: 'Mis servicios', icon: ICON.services },
+    { href: '/subscriptions', label: 'Suscripciones', icon: ICON.subscriptions },
+    { href: '/billing', label: 'Facturación', icon: ICON.billing },
   ];
   const discover: Item[] = [
-    { href: '/portal-hub/catalog', label: 'Catálogo Aios', icon: ICON.catalog },
+    { href: '/catalog', label: 'Catálogo Aios', icon: ICON.catalog },
   ];
   const account: Item[] = [
-    { href: '/portal-hub/profile', label: 'Perfil', icon: ICON.profile },
+    { href: '/profile', label: 'Perfil', icon: ICON.profile },
   ];
 
   const isActive = (href: string) =>
-    href === '/portal-hub' ? path === '/portal-hub' : path.startsWith(href);
+    href === '/' ? path === '/' : path.startsWith(href);
 
   const initials = clientName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
@@ -71,6 +73,7 @@ export function Sidebar({ clientName, clientEmail }: { clientName: string; clien
             <span className={s.sidebarUserName}>{clientName}</span>
             <span className={s.sidebarUserMail}>{clientEmail}</span>
           </div>
+          <LogoutButton action={logout} className={s.sidebarLogout} label="Salir" />
         </div>
       </div>
     </aside>

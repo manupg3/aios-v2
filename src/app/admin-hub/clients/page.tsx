@@ -42,7 +42,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         {FILTERS.map((f) => (
           <Link
             key={f.key}
-            href={f.key === 'all' ? '/admin-hub/clients' : `/admin-hub/clients?status=${f.key}`}
+            href={f.key === 'all' ? '/clients' : `/clients?status=${f.key}`}
             className={`${s.filterChip} ${status === f.key ? s.filterChipActive : ''}`}
           >
             {f.label}
@@ -73,7 +73,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
               return (
                 <tr key={c.id}>
                   <td>
-                    <Link href={`/admin-hub/clients/${c.id}`} className={s.tableRowLink}>
+                    <Link href={`/clients/${c.id}`} className={s.tableRowLink}>
                       {c.name}
                       <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
                         {c.contactName} · {c.contactEmail}

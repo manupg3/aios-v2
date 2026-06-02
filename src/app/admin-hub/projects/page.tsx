@@ -53,8 +53,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       <div className={s.filterBar}>
         {FILTERS.map((f) => {
           const href = f.key === 'all'
-            ? (clientId ? `/admin-hub/projects?client=${clientId}` : '/admin-hub/projects')
-            : (clientId ? `/admin-hub/projects?client=${clientId}&status=${f.key}` : `/admin-hub/projects?status=${f.key}`);
+            ? (clientId ? `/projects?client=${clientId}` : '/projects')
+            : (clientId ? `/projects?client=${clientId}&status=${f.key}` : `/projects?status=${f.key}`);
           return (
             <Link
               key={f.key}
@@ -91,12 +91,12 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               return (
                 <tr key={p.id}>
                   <td>
-                    <Link href={`/admin-hub/projects/${p.id}`} className={s.tableRowLink}>
+                    <Link href={`/projects/${p.id}`} className={s.tableRowLink}>
                       {p.name}
                     </Link>
                   </td>
                   <td>
-                    <Link href={`/admin-hub/clients/${p.clientId}`} className={s.linkText}>
+                    <Link href={`/clients/${p.clientId}`} className={s.linkText}>
                       {client?.name ?? '—'}
                     </Link>
                   </td>

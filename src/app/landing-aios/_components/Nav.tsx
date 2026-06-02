@@ -77,7 +77,7 @@ export default function Nav() {
           >
             <Link
               href="/services"
-              className={`${s.navLink} ${isActive('/landing-aios/services') ? s.navLinkActive : ''}`}
+              className={`${s.navLink} ${isActive('/services') ? s.navLinkActive : ''}`}
               aria-haspopup="true"
               aria-expanded={open}
             >
@@ -232,9 +232,9 @@ export default function Nav() {
             </div>
           </div>
 
-          <Link href="/pricing"  className={`${s.navLink} ${isActive('/landing-aios/pricing')  ? s.navLinkActive : ''}`}>{t('nav.pricing')}</Link>
-          <Link href="/about"    className={`${s.navLink} ${isActive('/landing-aios/about')    ? s.navLinkActive : ''}`}>{t('nav.about')}</Link>
-          <Link href="/contact"  className={`${s.navLink} ${isActive('/landing-aios/contact')  ? s.navLinkActive : ''}`}>{t('nav.contact')}</Link>
+          <Link href="/pricing"  className={`${s.navLink} ${isActive('/pricing')  ? s.navLinkActive : ''}`}>{t('nav.pricing')}</Link>
+          <Link href="/about"    className={`${s.navLink} ${isActive('/about')    ? s.navLinkActive : ''}`}>{t('nav.about')}</Link>
+          <Link href="/contact"  className={`${s.navLink} ${isActive('/contact')  ? s.navLinkActive : ''}`}>{t('nav.contact')}</Link>
         </div>
 
         <div className={s.navCtas}>

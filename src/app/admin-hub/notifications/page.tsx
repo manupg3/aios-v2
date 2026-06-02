@@ -78,7 +78,7 @@ export default function NotificationsPage() {
                       {n.audience === 'all'
                         ? <span className={s.tag}>Todos</span>
                         : client
-                          ? <Link href={`/admin-hub/clients/${client.id}`} className={s.linkText}>{client.name}</Link>
+                          ? <Link href={`/clients/${client.id}`} className={s.linkText}>{client.name}</Link>
                           : <span className={s.muted}>—</span>}
                     </td>
                     <td className={s.muted}>{n.channel === 'in_app' ? 'In-app' : 'Email'}</td>

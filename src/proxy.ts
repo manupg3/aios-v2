@@ -1,3 +1,4 @@
+import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
@@ -10,27 +11,95 @@ const SUBAPP_BY_HOST: Record<string, string> = {
 
 const APP_FOLDERS = ['/landing-aios-v2', '/landing-aios', '/admin-hub', '/portal-hub']
 
-export function proxy(request: NextRequest) {
-  const host = (request.headers.get('host') ?? '').toLowerCase().split(':')[0]
+const PROTECTED_HOSTS = new Set(['hub.aioshq.cloud', 'app.aioshq.cloud'])
+const PUBLIC_AUTH_PATHS = ['/login', '/signup', '/auth/callback']
+
+function getPrefix(host: string): string | null {
+  if (host === 'localhost' || host.startsWith('127.') || host.endsWith('.local')) return null
+  const direct = SUBAPP_BY_HOST[host]
+  if (direct) return direct
+  if (host.endsWith('.vercel.app')) return '/landing-aios'
+  return null
+}
+
+function buildTarget(request: NextRequest, prefix: string | null): URL | null {
+  if (!prefix) return null
   const { pathname } = request.nextUrl
-
-  if (host === 'localhost' || host.startsWith('127.') || host.endsWith('.local')) {
-    return NextResponse.next()
-  }
-
-  let prefix = SUBAPP_BY_HOST[host]
-  if (!prefix && host.endsWith('.vercel.app')) {
-    prefix = '/landing-aios'
-  }
-  if (!prefix) return NextResponse.next()
-
-  if (APP_FOLDERS.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
-    return NextResponse.next()
-  }
-
+  if (APP_FOLDERS.some((p) => pathname === p || pathname.startsWith(p + '/'))) return null
   const url = request.nextUrl.clone()
   url.pathname = pathname === '/' ? prefix : prefix + pathname
-  return NextResponse.rewrite(url)
+  return url
+}
+
+function isPublicAuthPath(pathname: string): boolean {
+  return PUBLIC_AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))
+}
+
+type CookieToSet = { name: string; value: string; options?: Record<string, unknown> }
+
+export async function proxy(request: NextRequest) {
+  const host = (request.headers.get('host') ?? '').toLowerCase().split(':')[0]
+  const prefix = getPrefix(host)
+  const target = buildTarget(request, prefix)
+  const internalPath = target ? target.pathname : request.nextUrl.pathname
+
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-pathname', internalPath)
+  requestHeaders.set('x-host', host)
+
+  const passthrough = () =>
+    target
+      ? NextResponse.rewrite(target, { request: { headers: requestHeaders } })
+      : NextResponse.next({ request: { headers: requestHeaders } })
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  // No supabase env: just rewrite/passthrough.
+  if (!supabaseUrl || !supabaseAnon) return passthrough()
+
+  const cookiesToSet: CookieToSet[] = []
+  const supabase = createServerClient(supabaseUrl, supabaseAnon, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll()
+      },
+      setAll(cs) {
+        cookiesToSet.push(...(cs as CookieToSet[]))
+      },
+    },
+  })
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  // Forward any refreshed cookies upstream so the rendered page sees the new session.
+  cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+
+  let response: NextResponse
+  if (PROTECTED_HOSTS.has(host)) {
+    const pubPath = request.nextUrl.pathname
+    const onAuthPage = isPublicAuthPath(pubPath)
+    if (!user && !onAuthPage) {
+      const loginUrl = request.nextUrl.clone()
+      loginUrl.pathname = '/login'
+      loginUrl.search = ''
+      response = NextResponse.redirect(loginUrl)
+    } else if (user && (pubPath === '/login' || pubPath === '/signup')) {
+      const homeUrl = request.nextUrl.clone()
+      homeUrl.pathname = '/'
+      homeUrl.search = ''
+      response = NextResponse.redirect(homeUrl)
+    } else {
+      response = passthrough()
+    }
+  } else {
+    response = passthrough()
+  }
+
+  cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
+  return response
 }
 
 export const config = {

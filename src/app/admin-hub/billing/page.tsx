@@ -74,8 +74,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       <div className={s.filterBar}>
         {FILTERS.map((f) => {
           const href = f.key === 'all'
-            ? (clientId ? `/admin-hub/billing?client=${clientId}` : '/admin-hub/billing')
-            : (clientId ? `/admin-hub/billing?client=${clientId}&status=${f.key}` : `/admin-hub/billing?status=${f.key}`);
+            ? (clientId ? `/billing?client=${clientId}` : '/billing')
+            : (clientId ? `/billing?client=${clientId}&status=${f.key}` : `/billing?status=${f.key}`);
           return (
             <Link
               key={f.key}
@@ -114,7 +114,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <tr key={i.id}>
                   <td>{i.number}</td>
                   <td>
-                    <Link href={`/admin-hub/clients/${i.clientId}`} className={s.linkText}>
+                    <Link href={`/clients/${i.clientId}`} className={s.linkText}>
                       {client?.name ?? '—'}
                     </Link>
                   </td>

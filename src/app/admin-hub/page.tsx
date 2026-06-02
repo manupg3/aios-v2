@@ -80,7 +80,7 @@ export default function OverviewPage() {
                   return (
                     <tr key={p.id}>
                       <td>
-                        <Link href={`/admin-hub/projects/${p.id}`} className={s.tableRowLink}>
+                        <Link href={`/projects/${p.id}`} className={s.tableRowLink}>
                           {p.name}
                           <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
                             {SERVICE_LABEL[p.unit]}
