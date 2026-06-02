@@ -2,8 +2,10 @@ import s from '../portal-hub.module.css';
 import { getMyProfile, getMySubscriptions } from '@/lib/db/portal';
 import { profileDisplayName } from '@/lib/db/types';
 import { fmtDate, SERVICE_LABEL } from '../../admin-hub/_lib/format';
+import { createClient } from '@/lib/supabase/server';
 import { Reveal } from '../_components/Reveal';
 import { ProfileForm } from './ProfileForm';
+import { DangerZone } from './DangerZone';
 
 const STATUS_LABEL: Record<string, string> = {
   lead: 'Nuevo',
@@ -20,8 +22,14 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 export default async function ProfilePage() {
-  const [profile, subscriptions] = await Promise.all([getMyProfile(), getMySubscriptions()]);
+  const supabase = await createClient();
+  const [{ data: { user } }, profile, subscriptions] = await Promise.all([
+    supabase.auth.getUser(),
+    getMyProfile(),
+    getMySubscriptions(),
+  ]);
   const activeSubs = subscriptions.filter((s) => s.status === 'active');
+  const authEmail = user?.email ?? '';
 
   const displayName = profile ? profileDisplayName(profile) : 'Cliente';
   const initials = displayName
@@ -118,6 +126,14 @@ export default async function ProfilePage() {
           </div>
         </Reveal>
       </div>
+
+      {authEmail && (
+        <Reveal variant="fadeUp" delay={3}>
+          <div style={{ marginTop: 16 }}>
+            <DangerZone email={authEmail} />
+          </div>
+        </Reveal>
+      )}
     </>
   );
 }
