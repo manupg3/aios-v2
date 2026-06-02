@@ -253,6 +253,7 @@ export default function Nav() {
               aria-pressed={lang === 'en'}
             >EN</button>
           </div>
+          <Link href="/portal-hub" className={s.navLink}>{t('nav.login')}</Link>
           <Link href="/contact" className={`${s.btn} ${s.btnPrimary}`}>{t('nav.book')}</Link>
         </div>
       </div>

@@ -33,6 +33,7 @@ export const DICT: Record<Lang, Record<string, string>> = {
     'nav.about': 'Nosotros',
     'nav.contact': 'Contacto',
     'nav.book': 'Reservar llamada',
+    'nav.login': 'Iniciar sesión',
     'nav.menu.services.heading': 'Soluciones de IA',
     'nav.menu.services.agents.title': 'Agentes de IA',
     'nav.menu.services.agents.desc': 'Asistentes que ejecutan tareas, no que conversan.',
@@ -69,6 +70,8 @@ export const DICT: Record<Lang, Record<string, string>> = {
     // Common
     'common.bookCall': 'Reservar una llamada',
     'common.exploreServices': 'Ver servicios',
+    'common.createFreeAccount': 'Crear cuenta gratis',
+    'common.freeAccountPerk': 'Incluye consultoría de 1 hora gratuita',
     'common.seePricing': 'Ver precios',
     'common.viewOutcomes': 'Ver resultados',
     'common.exploreAios': 'Conocer Aios',
@@ -777,6 +780,7 @@ export const DICT: Record<Lang, Record<string, string>> = {
     'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.book': 'Book a call',
+    'nav.login': 'Log in',
     'nav.menu.services.heading': 'AI Solutions',
     'nav.menu.services.agents.title': 'AI Agents',
     'nav.menu.services.agents.desc': 'Autonomous workers that ship real output.',
@@ -813,6 +817,8 @@ export const DICT: Record<Lang, Record<string, string>> = {
     // Common
     'common.bookCall': 'Book a call',
     'common.exploreServices': 'Explore services',
+    'common.createFreeAccount': 'Create free account',
+    'common.freeAccountPerk': 'Includes a free 1-hour consultation',
     'common.seePricing': 'See pricing',
     'common.viewOutcomes': 'See real outcomes',
     'common.exploreAios': 'Explore Aios',

@@ -106,10 +106,11 @@ function Hero() {
               <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 {t('common.bookCall')} <ArrowInCircle />
               </Link>
-              <Link href="/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
-                {t('common.exploreServices')}
+              <Link href="/portal-hub/signup" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
+                {t('common.createFreeAccount')}
               </Link>
             </div>
+            <p className={s.heroCtasNote}>{t('common.freeAccountPerk')}</p>
           </div>
           <div className={s.heroRight}>
             <SpiralArt />
