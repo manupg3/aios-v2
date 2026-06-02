@@ -3,6 +3,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -44,24 +45,51 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   if (!parsed.success) {
     return { ok: false, fieldErrors: zodToFieldErrors(parsed.error) }
   }
-  const supabase = await createClient()
-  const origin = await siteOrigin()
-  const { data, error } = await supabase.auth.signUp({
+
+  let admin
+  try {
+    admin = createAdminClient()
+  } catch {
+    return {
+      ok: false,
+      formError: 'Registro no disponible en este entorno. Contactá al equipo Aios.',
+    }
+  }
+
+  // Create the user already confirmed so we can sign them in without email verification.
+  const { error: createError } = await admin.auth.admin.createUser({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: {
-      data: { name: parsed.data.name, role: 'client' },
-      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
-    },
+    email_confirm: true,
+    user_metadata: { name: parsed.data.name, role: 'client' },
   })
-  if (error) {
-    return { ok: false, formError: error.message }
+  if (createError) {
+    const msg = createError.message?.toLowerCase() ?? ''
+    if (msg.includes('already') || msg.includes('registered') || msg.includes('exists')) {
+      return {
+        ok: false,
+        fieldErrors: { email: 'Ya existe una cuenta con ese email. Iniciá sesión.' },
+      }
+    }
+    console.error('[signup] admin.createUser:', createError)
+    return { ok: false, formError: 'No pudimos crear tu cuenta. Probá de nuevo en un momento.' }
   }
-  if (data.session) {
-    // Email confirmation disabled in Supabase: user is now signed in.
-    redirect('/onboarding')
+
+  // Now sign in to put the session cookies on the browser.
+  const supabase = await createClient()
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  })
+  if (signInError) {
+    console.error('[signup] signInWithPassword after create:', signInError)
+    return {
+      ok: true,
+      message: 'Cuenta creada. Iniciá sesión para continuar.',
+    }
   }
-  return { ok: true, message: 'Cuenta creada. Revisá tu email para confirmarla.' }
+
+  redirect('/onboarding')
 }
 
 export async function logout() {
