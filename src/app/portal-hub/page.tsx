@@ -148,6 +148,59 @@ export default async function PortalDashboard() {
         ))}
       </section>
 
+      <Reveal variant="fadeUp" delay={5}>
+        <div style={{ marginBottom: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div>
+              <h2 style={{ fontSize: 15, margin: 0, fontWeight: 600 }}>Recursos del portal</h2>
+              <p style={{ fontSize: 12, color: 'var(--text-3)', margin: '2px 0 0' }}>
+                Herramientas gratuitas para explorar el potencial de tu operación
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+            <Link href="/roi-calculator" className={s.serviceCard}>
+              <div className={s.serviceCardHead}>
+                <div
+                  className={s.serviceCardIcon}
+                  style={{ background: 'linear-gradient(135deg, #4cb782 0%, #5e6ad2 100%)' }}
+                />
+                <div>
+                  <h3 className={s.serviceCardName}>Calculadora de ROI</h3>
+                  <p className={s.serviceCardTagline}>Cuánto te ahorra automatizar un proceso</p>
+                </div>
+              </div>
+              <p className={s.serviceCardBody}>
+                Ajustá horas, costos y cobertura. Te devolvemos ahorro mensual, anual y payback estimado.
+              </p>
+              <div className={s.serviceCardFoot}>
+                <span className={s.muted} style={{ fontSize: 11 }}>Gratis · sin registro adicional</span>
+                <span className={s.linkText} style={{ fontSize: 12 }}>Calcular →</span>
+              </div>
+            </Link>
+            <Link href="/case-studies" className={s.serviceCard}>
+              <div className={s.serviceCardHead}>
+                <div
+                  className={s.serviceCardIcon}
+                  style={{ background: 'linear-gradient(135deg, #9b7ae0 0%, #5e6ad2 100%)' }}
+                />
+                <div>
+                  <h3 className={s.serviceCardName}>Biblioteca de case studies</h3>
+                  <p className={s.serviceCardTagline}>Cómo lo resolvimos en otras empresas</p>
+                </div>
+              </div>
+              <p className={s.serviceCardBody}>
+                Problema, solución, stack y métricas reales de proyectos en real estate, e-commerce, salud, finanzas y más.
+              </p>
+              <div className={s.serviceCardFoot}>
+                <span className={s.muted} style={{ fontSize: 11 }}>{6} casos publicados</span>
+                <span className={s.linkText} style={{ fontSize: 12 }}>Explorar →</span>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </Reveal>
+
       <Reveal variant="fadeUp" delay={6}>
         <div style={{ marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 14 }}>
