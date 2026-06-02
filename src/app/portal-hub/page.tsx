@@ -159,7 +159,7 @@ export default async function PortalDashboard() {
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-            <Link href="/roi-calculator" className={s.serviceCard}>
+            <Link href="/portal-hub/roi-calculator" className={s.serviceCard}>
               <div className={s.serviceCardHead}>
                 <div
                   className={s.serviceCardIcon}
@@ -178,25 +178,26 @@ export default async function PortalDashboard() {
                 <span className={s.linkText} style={{ fontSize: 12 }}>Calcular →</span>
               </div>
             </Link>
-            <Link href="/case-studies" className={s.serviceCard}>
+            <a href="#" className={s.serviceCard}>
+              <span className={s.serviceCardBadge}>Gratis</span>
               <div className={s.serviceCardHead}>
                 <div
                   className={s.serviceCardIcon}
-                  style={{ background: 'linear-gradient(135deg, #9b7ae0 0%, #5e6ad2 100%)' }}
+                  style={{ background: 'linear-gradient(135deg, #4cb782 0%, #9b7ae0 100%)' }}
                 />
                 <div>
-                  <h3 className={s.serviceCardName}>Biblioteca de case studies</h3>
-                  <p className={s.serviceCardTagline}>Cómo lo resolvimos en otras empresas</p>
+                  <h3 className={s.serviceCardName}>Consultoría gratuita</h3>
+                  <p className={s.serviceCardTagline}>Call de 1 hora con nuestro equipo</p>
                 </div>
               </div>
               <p className={s.serviceCardBody}>
-                Problema, solución, stack y métricas reales de proyectos en real estate, e-commerce, salud, finanzas y más.
+                Revisamos tu empresa, entendemos tus desafíos y te contamos en qué podemos ayudarte. Sin costo y sin compromiso.
               </p>
               <div className={s.serviceCardFoot}>
-                <span className={s.muted} style={{ fontSize: 11 }}>{6} casos publicados</span>
-                <span className={s.linkText} style={{ fontSize: 12 }}>Explorar →</span>
+                <span className={s.muted} style={{ fontSize: 11 }}>Sin costo · sin compromiso</span>
+                <span className={s.linkText} style={{ fontSize: 12 }}>Agendar →</span>
               </div>
-            </Link>
+            </a>
           </div>
         </div>
       </Reveal>
