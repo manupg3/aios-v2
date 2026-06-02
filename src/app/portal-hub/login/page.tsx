@@ -15,6 +15,7 @@ export default function PortalLoginPage() {
       altHref="/signup"
       altPrompt="¿Aún no tenés cuenta?"
       altLabel="Crear cuenta"
+      forgotHref="/forgot-password"
     />
   )
 }

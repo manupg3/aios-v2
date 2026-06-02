@@ -184,6 +184,13 @@
   margin-top: 6px;
 }
 
+.forgotLine {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
 .altLink {
   color: var(--text-2, #b4bcd0);
   text-decoration: none;

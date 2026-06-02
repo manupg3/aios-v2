@@ -14,8 +14,15 @@ export const metadata: Metadata = {
   description: 'Tu espacio en Aios: servicios contratados, suscripciones y facturación.',
 };
 
-const AUTH_PATHS = ['/portal-hub/login', '/portal-hub/signup', '/portal-hub/auth'];
+const AUTH_PATHS = [
+  '/portal-hub/login',
+  '/portal-hub/signup',
+  '/portal-hub/forgot-password',
+  '/portal-hub/reset-password',
+  '/portal-hub/auth',
+];
 const ONBOARDING_PATH = '/portal-hub/onboarding';
+const ONBOARDING_BYPASS_PATHS = ['/portal-hub/reset-password'];
 
 const EMPTY_NOTIFICATIONS: Notification[] = [];
 
@@ -30,7 +37,15 @@ export default async function PortalLayout({ children }: { children: React.React
 
   const profile = await getMyProfile();
 
-  if (profile && !profile.onboarding_completed_at && internalPath !== ONBOARDING_PATH) {
+  const onboardingBypass = ONBOARDING_BYPASS_PATHS.some(
+    (p) => internalPath === p || internalPath.startsWith(p + '/'),
+  );
+  if (
+    profile &&
+    !profile.onboarding_completed_at &&
+    internalPath !== ONBOARDING_PATH &&
+    !onboardingBypass
+  ) {
     redirect('/onboarding');
   }
 

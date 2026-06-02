@@ -17,6 +17,7 @@ type Props = {
   altPrompt: string
   altLabel: string
   submitLabel: string
+  forgotHref?: string
 }
 
 const initialState: AuthState = { ok: false }
@@ -31,6 +32,7 @@ export function AuthForm({
   altPrompt,
   altLabel,
   submitLabel,
+  forgotHref,
 }: Props) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, initialState)
 
@@ -94,6 +96,13 @@ export function AuthForm({
               minLength={8}
             />
             {fieldErrors.password && <span className={s.fieldError}>{fieldErrors.password}</span>}
+            {mode === 'login' && forgotHref && (
+              <div className={s.forgotLine}>
+                <Link href={forgotHref} className={s.altLink}>
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
+            )}
           </div>
 
           {formError && <div className={s.formError}>{formError}</div>}

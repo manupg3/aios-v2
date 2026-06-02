@@ -12,7 +12,8 @@ const SUBAPP_BY_HOST: Record<string, string> = {
 const APP_FOLDERS = ['/landing-aios-v2', '/landing-aios', '/admin-hub', '/portal-hub']
 
 const PROTECTED_HOSTS = new Set(['hub.aioshq.cloud', 'app.aioshq.cloud'])
-const PUBLIC_AUTH_PATHS = ['/login', '/signup', '/auth/callback']
+const PUBLIC_AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/auth/callback']
+const AUTHED_BOUNCE_PATHS = new Set(['/login', '/signup', '/forgot-password'])
 
 function getPrefix(host: string): string | null {
   if (host === 'localhost' || host.startsWith('127.') || host.endsWith('.local')) return null
@@ -86,7 +87,7 @@ export async function proxy(request: NextRequest) {
       loginUrl.pathname = '/login'
       loginUrl.search = ''
       response = NextResponse.redirect(loginUrl)
-    } else if (user && (pubPath === '/login' || pubPath === '/signup')) {
+    } else if (user && AUTHED_BOUNCE_PATHS.has(pubPath)) {
       const homeUrl = request.nextUrl.clone()
       homeUrl.pathname = '/'
       homeUrl.search = ''

@@ -23,7 +23,13 @@ export const metadata: Metadata = {
   description: 'Gestión interna de clientes, proyectos, facturación y comunicaciones.',
 };
 
-const AUTH_PATHS = ['/admin-hub/login', '/admin-hub/signup', '/admin-hub/auth'];
+const AUTH_PATHS = [
+  '/admin-hub/login',
+  '/admin-hub/signup',
+  '/admin-hub/forgot-password',
+  '/admin-hub/reset-password',
+  '/admin-hub/auth',
+];
 
 export default async function AdminHubLayout({ children }: { children: React.ReactNode }) {
   const h = await headers();
