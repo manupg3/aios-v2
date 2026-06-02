@@ -36,7 +36,7 @@ export default function PricingPage() {
                   <li>Working prototype on top use case</li>
                   <li>Fixed fee, fixed timeline</li>
                 </ul>
-                <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>{t('engage.discovery.cta')}</Link>
+                <Link href="/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>{t('engage.discovery.cta')}</Link>
               </div>
             </Reveal>
             <Reveal delay={120}>
@@ -51,7 +51,7 @@ export default function PricingPage() {
                   <li>Weekly demos against real data</li>
                   <li>30-day stabilisation included</li>
                 </ul>
-                <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary}`} style={{ justifyContent: 'center' }}>{t('engage.build.cta')}</Link>
+                <Link href="/contact" className={`${s.btn} ${s.btnPrimary}`} style={{ justifyContent: 'center' }}>{t('engage.build.cta')}</Link>
               </div>
             </Reveal>
             <Reveal delay={240}>
@@ -65,7 +65,7 @@ export default function PricingPage() {
                   <li>SLAs on uptime + accuracy</li>
                   <li>Equity-aligned options available</li>
                 </ul>
-                <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>{t('engage.scale.cta')}</Link>
+                <Link href="/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>{t('engage.scale.cta')}</Link>
               </div>
             </Reveal>
           </div>
@@ -99,7 +99,7 @@ export default function PricingPage() {
             <h2 className={s.h2}>{t('cta.title')}</h2>
             <p className={s.ctaSub}>{t('cta.sub')}</p>
             <div className={s.ctaButtons}>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>{t('cta.primary')}</Link>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>{t('cta.primary')}</Link>
             </div>
           </Reveal>
         </div>

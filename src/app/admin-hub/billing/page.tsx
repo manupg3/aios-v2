@@ -89,7 +89,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         })}
         <span className={s.filterSpacer} />
         {clientId && (
-          <Link href="/admin-hub/billing" className={s.btn}>Limpiar filtro</Link>
+          <Link href="/billing" className={s.btn}>Limpiar filtro</Link>
         )}
         <button className={s.btn}>Ordenar: emisión ↓</button>
       </div>

@@ -103,10 +103,10 @@ function Hero() {
             </h1>
             <p className={s.subhead}>{t('hero.sub')}</p>
             <div className={s.heroCtas}>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 {t('common.bookCall')} <ArrowInCircle />
               </Link>
-              <Link href="/landing-aios/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
+              <Link href="/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
                 {t('common.exploreServices')}
               </Link>
             </div>
@@ -1038,7 +1038,7 @@ function Engagement() {
                 <li>Working prototype on top use case</li>
                 <li>Fixed fee, fixed timeline</li>
               </ul>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>
+              <Link href="/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>
                 {t('engage.discovery.cta')}
               </Link>
             </div>
@@ -1055,7 +1055,7 @@ function Engagement() {
                 <li>Weekly demos against real data</li>
                 <li>30-day stabilisation included</li>
               </ul>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary}`} style={{ justifyContent: 'center' }}>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary}`} style={{ justifyContent: 'center' }}>
                 {t('engage.build.cta')}
               </Link>
             </div>
@@ -1071,7 +1071,7 @@ function Engagement() {
                 <li>SLAs on uptime + accuracy</li>
                 <li>Equity-aligned options available</li>
               </ul>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>
+              <Link href="/contact" className={`${s.btn} ${s.btnGhost}`} style={{ justifyContent: 'center' }}>
                 {t('engage.scale.cta')}
               </Link>
             </div>
@@ -1092,7 +1092,7 @@ function FinalCTA() {
           <h2 className={s.h2}>{t('cta.title')}</h2>
           <p className={s.ctaSub}>{t('cta.sub')}</p>
           <div className={s.ctaButtons}>
-            <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+            <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
               {t('cta.primary')} <ArrowInCircle />
             </Link>
             <Link href="/landing-new" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>

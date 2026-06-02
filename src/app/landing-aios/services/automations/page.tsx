@@ -48,10 +48,10 @@ export default function ServicesAutomationsPage() {
             <h2 className={s.h2}>{t('automations.cta.title')}</h2>
             <p className={s.ctaSub}>{t('automations.cta.sub')}</p>
             <div className={s.ctaButtons}>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 {t('automations.cta.primary')} <ArrowInCircle />
               </Link>
-              <Link href="/landing-aios/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
+              <Link href="/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
                 {t('automations.cta.secondary')}
               </Link>
             </div>
@@ -80,7 +80,7 @@ function AutoHero() {
               <h1 className={s.autoHeroTitle}>{t('automations.hero.title')}</h1>
               <p className={s.autoHeroSub}>{t('automations.hero.sub')}</p>
               <div className={s.heroCtas}>
-                <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+                <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                   {t('automations.cta.primary')} <ArrowInCircle />
                 </Link>
                 <Link href="#pipeline" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>

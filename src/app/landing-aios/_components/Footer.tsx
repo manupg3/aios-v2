@@ -19,10 +19,10 @@ export default function Footer() {
           </div>
           <div className={s.footerCol}>
             <h5>{t('footer.studio')}</h5>
-            <Link href="/landing-aios/services">{t('footer.col.services')}</Link>
-            <Link href="/landing-aios/pricing">{t('footer.col.pricing')}</Link>
-            <Link href="/landing-aios/about">{t('footer.col.about')}</Link>
-            <Link href="/landing-aios/contact">{t('footer.col.contact')}</Link>
+            <Link href="/services">{t('footer.col.services')}</Link>
+            <Link href="/pricing">{t('footer.col.pricing')}</Link>
+            <Link href="/about">{t('footer.col.about')}</Link>
+            <Link href="/contact">{t('footer.col.contact')}</Link>
           </div>
           <div className={s.footerCol}>
             <h5>{t('footer.products')}</h5>
@@ -31,9 +31,9 @@ export default function Footer() {
           </div>
           <div className={s.footerCol}>
             <h5>{t('footer.company')}</h5>
-            <Link href="/landing-aios/about">{t('footer.col.about')}</Link>
+            <Link href="/about">{t('footer.col.about')}</Link>
             <a href="#">{t('footer.col.careers')}</a>
-            <Link href="/landing-aios/contact">{t('footer.col.contact')}</Link>
+            <Link href="/contact">{t('footer.col.contact')}</Link>
           </div>
         </div>
         <div className={s.footerBar}>

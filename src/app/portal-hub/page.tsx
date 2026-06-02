@@ -48,17 +48,17 @@ export default function PortalDashboard() {
                 : <>tus pagos están al día.</>}
             </p>
             <div className={s.heroActions}>
-              <Link href="/portal-hub/services" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+              <Link href="/services" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 Ver mis servicios
               </Link>
-              <Link href="/portal-hub/catalog" className={`${s.btn} ${s.btnLg}`}>
+              <Link href="/catalog" className={`${s.btn} ${s.btnLg}`}>
                 Explorar más
               </Link>
             </div>
           </div>
 
           <aside className={s.heroAside}>
-            <Link href="/portal-hub/referrals" className={s.heroPromo}>
+            <Link href="/referrals" className={s.heroPromo}>
               <span
                 className={s.heroPromoIcon}
                 style={{ background: 'linear-gradient(135deg, #4cb782 0%, #5e6ad2 100%)' }}
@@ -83,7 +83,7 @@ export default function PortalDashboard() {
               </svg>
             </Link>
 
-            <Link href="/portal-hub/partners" className={s.heroPromo}>
+            <Link href="/partners" className={s.heroPromo}>
               <span
                 className={s.heroPromoIcon}
                 style={{ background: 'linear-gradient(135deg, #9b7ae0 0%, #5e6ad2 100%)' }}
@@ -136,7 +136,7 @@ export default function PortalDashboard() {
                 {client.servicesContracted.length} activos
               </p>
             </div>
-            <Link href="/portal-hub/services" className={s.btnGhost} style={{ fontSize: 12 }}>Ver detalle →</Link>
+            <Link href="/services" className={s.btnGhost} style={{ fontSize: 12 }}>Ver detalle →</Link>
           </div>
           <div className={s.cardGrid}>
             {client.servicesContracted.map((unit, i) => {
@@ -145,7 +145,7 @@ export default function PortalDashboard() {
               const relProjects = projects.filter(p => p.unit === unit);
               return (
                 <Reveal key={unit} variant="scaleIn" delay={(6 + Math.min(i, 2)) as 6 | 7 | 8}>
-                  <Link href="/portal-hub/services" className={s.serviceCard}>
+                  <Link href="/services" className={s.serviceCard}>
                     <span className={s.serviceCardBadge}>Activo</span>
                     <div className={s.serviceCardHead}>
                       <div
@@ -181,7 +181,7 @@ export default function PortalDashboard() {
               <h2 className={s.panelTitle}>Avance de proyectos</h2>
               <span className={s.panelSub}>Estado actual de tus desarrollos</span>
             </div>
-            <Link href="/portal-hub/services" className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
+            <Link href="/services" className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
           </div>
           <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
             {projects.map((p) => (

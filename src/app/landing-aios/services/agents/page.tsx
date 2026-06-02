@@ -56,10 +56,10 @@ export default function ServicesAgentsPage() {
             <h2 className={s.h2}>{t('agents.cta.title')}</h2>
             <p className={s.ctaSub}>{t('agents.cta.sub')}</p>
             <div className={s.ctaButtons}>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 {t('agents.cta.primary')} <ArrowInCircle />
               </Link>
-              <Link href="/landing-aios/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
+              <Link href="/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
                 {t('agents.cta.secondary')}
               </Link>
             </div>
@@ -83,7 +83,7 @@ function AgentsHero() {
               <h1 className={s.agentsHeroTitle}>{t('agents.hero.title')}</h1>
               <p className={s.agentsHeroSub}>{t('agents.hero.sub')}</p>
               <div className={s.heroCtas}>
-                <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+                <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                   {t('agents.cta.primary')} <ArrowInCircle />
                 </Link>
                 <Link href="#anatomy" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>

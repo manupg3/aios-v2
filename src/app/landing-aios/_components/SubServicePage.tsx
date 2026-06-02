@@ -82,8 +82,8 @@ export function SubServicePage({
             <h2 className={s.h2}>{t('cta.title')}</h2>
             <p className={s.ctaSub}>{t('cta.sub')}</p>
             <div className={s.ctaButtons}>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>{t('cta.primary')}</Link>
-              <Link href="/landing-aios/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>{t('common.exploreServices')}</Link>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>{t('cta.primary')}</Link>
+              <Link href="/services" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>{t('common.exploreServices')}</Link>
             </div>
           </Reveal>
         </div>

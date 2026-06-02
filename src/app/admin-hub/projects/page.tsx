@@ -43,7 +43,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         </div>
         <div className={s.pageHeadActions}>
           {clientId && (
-            <Link href="/admin-hub/projects" className={s.btn}>Limpiar filtro</Link>
+            <Link href="/projects" className={s.btn}>Limpiar filtro</Link>
           )}
           <button className={s.btn}>Tablero kanban</button>
           <button className={`${s.btn} ${s.btnPrimary}`}>+ Nuevo proyecto</button>

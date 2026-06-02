@@ -63,7 +63,7 @@ export default function Nav() {
   return (
     <nav className={s.nav}>
       <div className={s.navInner}>
-        <Link href="/landing-aios" className={s.brand}>
+        <Link href="/" className={s.brand}>
           Aios <span className={s.brandSub}>STUDIO</span>
         </Link>
 
@@ -76,7 +76,7 @@ export default function Nav() {
             onFocus={openMenu}
           >
             <Link
-              href="/landing-aios/services"
+              href="/services"
               className={`${s.navLink} ${isActive('/landing-aios/services') ? s.navLinkActive : ''}`}
               aria-haspopup="true"
               aria-expanded={open}
@@ -98,7 +98,7 @@ export default function Nav() {
                 {/* AI Services */}
                 <div className={s.megaSection}>
                   <div className={s.megaHeading}>{t('nav.menu.services.heading')}</div>
-                  <Link href="/landing-aios/services/agents" className={s.megaItem}>
+                  <Link href="/services/agents" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.2" /><path d="M5 21c0-3.866 3.134-7 7-7s7 3.134 7 7" /></svg>
                     </span>
@@ -107,7 +107,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.services.agents.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/services/automations" className={s.megaItem}>
+                  <Link href="/services/automations" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h6l4 12h6" /><circle cx="4" cy="6" r="1.6" /><circle cx="20" cy="18" r="1.6" /></svg>
                     </span>
@@ -116,7 +116,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.services.automations.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/services/products" className={s.megaItem}>
+                  <Link href="/services/products" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="1.6" /><path d="M8 21h8" /></svg>
                     </span>
@@ -125,7 +125,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.services.products.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/services/ai-apps" className={s.megaItem}>
+                  <Link href="/services/ai-apps" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.6" /><path d="M8 21h8M12 17v4" /></svg>
                     </span>
@@ -139,7 +139,7 @@ export default function Nav() {
                 {/* Consulting — each item now has its own internal page */}
                 <div className={s.megaSection}>
                   <div className={s.megaHeading}>{t('nav.menu.consulting.heading')}</div>
-                  <Link href="/landing-aios/consulting/audit" className={s.megaItem}>
+                  <Link href="/consulting/audit" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.5-4.5" /></svg>
                     </span>
@@ -148,7 +148,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.consulting.audit.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/consulting/strategy" className={s.megaItem}>
+                  <Link href="/consulting/strategy" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 20l5-5 4 3 8-9" /><path d="M14 9h6v6" /></svg>
                     </span>
@@ -157,7 +157,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.consulting.strategy.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/consulting/training" className={s.megaItem}>
+                  <Link href="/consulting/training" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M3 7v6l9 4 9-4V7" /><path d="M21 11l-9 4-9-4" /></svg>
                     </span>
@@ -166,7 +166,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.consulting.training.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/consulting/fractional-cto" className={s.megaItem}>
+                  <Link href="/consulting/fractional-cto" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></svg>
                     </span>
@@ -180,7 +180,7 @@ export default function Nav() {
                 {/* Web Development — each item has its own internal page */}
                 <div className={s.megaSection}>
                   <div className={s.megaHeading}>{t('nav.menu.web.heading')}</div>
-                  <Link href="/landing-aios/web/landing-pages" className={s.megaItem}>
+                  <Link href="/web/landing-pages" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.6" /><path d="M3 9h18M8 21h8" /></svg>
                     </span>
@@ -189,7 +189,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.web.landing.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/web/ecommerce" className={s.megaItem}>
+                  <Link href="/web/ecommerce" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="20" r="1.6" /><circle cx="18" cy="20" r="1.6" /><path d="M2 3h3l2.5 14h11l2.5-9H6" /></svg>
                     </span>
@@ -198,7 +198,7 @@ export default function Nav() {
                       <div className={s.megaItemDesc}>{t('nav.menu.web.ecommerce.desc')}</div>
                     </div>
                   </Link>
-                  <Link href="/landing-aios/web/platforms" className={s.megaItem}>
+                  <Link href="/web/platforms" className={s.megaItem}>
                     <span className={s.megaItemIcon} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.6" /><path d="M3 9h18M9 21l3-4 3 4" /></svg>
                     </span>
@@ -232,9 +232,9 @@ export default function Nav() {
             </div>
           </div>
 
-          <Link href="/landing-aios/pricing"  className={`${s.navLink} ${isActive('/landing-aios/pricing')  ? s.navLinkActive : ''}`}>{t('nav.pricing')}</Link>
-          <Link href="/landing-aios/about"    className={`${s.navLink} ${isActive('/landing-aios/about')    ? s.navLinkActive : ''}`}>{t('nav.about')}</Link>
-          <Link href="/landing-aios/contact"  className={`${s.navLink} ${isActive('/landing-aios/contact')  ? s.navLinkActive : ''}`}>{t('nav.contact')}</Link>
+          <Link href="/pricing"  className={`${s.navLink} ${isActive('/landing-aios/pricing')  ? s.navLinkActive : ''}`}>{t('nav.pricing')}</Link>
+          <Link href="/about"    className={`${s.navLink} ${isActive('/landing-aios/about')    ? s.navLinkActive : ''}`}>{t('nav.about')}</Link>
+          <Link href="/contact"  className={`${s.navLink} ${isActive('/landing-aios/contact')  ? s.navLinkActive : ''}`}>{t('nav.contact')}</Link>
         </div>
 
         <div className={s.navCtas}>
@@ -253,7 +253,7 @@ export default function Nav() {
               aria-pressed={lang === 'en'}
             >EN</button>
           </div>
-          <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary}`}>{t('nav.book')}</Link>
+          <Link href="/contact" className={`${s.btn} ${s.btnPrimary}`}>{t('nav.book')}</Link>
         </div>
       </div>
     </nav>

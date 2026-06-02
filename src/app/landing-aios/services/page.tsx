@@ -171,8 +171,8 @@ export default function ServicesPage() {
             <h2 className={s.h2}>{t('cta.title')}</h2>
             <p className={s.ctaSub}>{t('cta.sub')}</p>
             <div className={s.ctaButtons}>
-              <Link href="/landing-aios/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>{t('cta.primary')}</Link>
-              <Link href="/landing-aios/pricing" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>{t('common.seePricing')}</Link>
+              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>{t('cta.primary')}</Link>
+              <Link href="/pricing" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>{t('common.seePricing')}</Link>
             </div>
           </Reveal>
         </div>

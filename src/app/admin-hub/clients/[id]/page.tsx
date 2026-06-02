@@ -38,7 +38,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
         </div>
         <div className={s.pageHeadActions}>
           <button className={s.btn}>Editar</button>
-          <Link href="/admin-hub/notifications" className={`${s.btn} ${s.btnPrimary}`}>Notificar</Link>
+          <Link href="/notifications" className={`${s.btn} ${s.btnPrimary}`}>Notificar</Link>
         </div>
       </div>
 

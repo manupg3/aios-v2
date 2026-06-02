@@ -78,7 +78,7 @@ export function Sidebar({
 
   return (
     <aside className={s.sidebar}>
-      <Link href="/admin-hub" className={s.sidebarBrand}>
+      <Link href="/" className={s.sidebarBrand}>
         <span className={s.sidebarBrandMark} />
         <span className={s.sidebarBrandName}>Aios</span>
         <span className={s.sidebarBrandTag}>Admin</span>

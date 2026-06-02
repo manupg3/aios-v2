@@ -117,7 +117,7 @@ export default function SubscriptionsPage() {
               <h2 className={s.panelTitle}>Historial de facturación</h2>
               <span className={s.panelSub}>Últimos 4 meses</span>
             </div>
-            <Link href="/portal-hub/billing" className={s.btnGhost} style={{ fontSize: 12 }}>Ver todas →</Link>
+            <Link href="/billing" className={s.btnGhost} style={{ fontSize: 12 }}>Ver todas →</Link>
           </div>
           <div className={s.panelBody}>
             <table className={s.table}>

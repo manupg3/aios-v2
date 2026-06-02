@@ -49,7 +49,7 @@ export function Sidebar({ clientName, clientEmail }: { clientName: string; clien
 
   return (
     <aside className={s.sidebar}>
-      <Link href="/portal-hub" className={s.sidebarBrand}>
+      <Link href="/" className={s.sidebarBrand}>
         <span className={s.sidebarBrandMark} />
         <span className={s.sidebarBrandName}>Aios</span>
         <span className={s.sidebarBrandTag}>Portal</span>

@@ -61,7 +61,7 @@ export default function OverviewPage() {
               <h2 className={s.panelTitle}>Proyectos prioritarios</h2>
               <span className={s.panelSub}>Por presupuesto comprometido</span>
             </div>
-            <Link href="/admin-hub/projects" className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
+            <Link href="/projects" className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
           </div>
           <div className={s.panelBody}>
             <table className={s.table}>
@@ -147,7 +147,7 @@ export default function OverviewPage() {
               <h2 className={s.panelTitle}>Facturas por cobrar</h2>
               <span className={s.panelSub}>Pendientes y vencidas</span>
             </div>
-            <Link href="/admin-hub/billing" className={s.btnGhost} style={{ fontSize: 12 }}>Ver facturación →</Link>
+            <Link href="/billing" className={s.btnGhost} style={{ fontSize: 12 }}>Ver facturación →</Link>
           </div>
           <div className={s.panelBody}>
             <table className={s.table}>

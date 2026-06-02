@@ -31,7 +31,7 @@ export default function ServicesPage() {
             </p>
           </div>
           <div className={s.pageHeadActions}>
-            <Link href="/portal-hub/catalog" className={s.btn}>+ Contratar otro</Link>
+            <Link href="/catalog" className={s.btn}>+ Contratar otro</Link>
           </div>
         </header>
       </Reveal>
