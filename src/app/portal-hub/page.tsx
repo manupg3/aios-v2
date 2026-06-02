@@ -158,7 +158,7 @@ export default async function PortalDashboard() {
               </p>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
             <Link href="/portal-hub/roi-calculator" className={s.serviceCard}>
               <div className={s.serviceCardHead}>
                 <div
@@ -171,14 +171,33 @@ export default async function PortalDashboard() {
                 </div>
               </div>
               <p className={s.serviceCardBody}>
-                Ajustá horas, costos y cobertura. Te devolvemos ahorro mensual, anual y payback estimado.
+                Cargá un caso real por rubro o ajustá tus propios números. Devuelve horas, ahorro mensual y payback.
               </p>
               <div className={s.serviceCardFoot}>
-                <span className={s.muted} style={{ fontSize: 11 }}>Gratis · sin registro adicional</span>
+                <span className={s.muted} style={{ fontSize: 11 }}>6 escenarios reales</span>
                 <span className={s.linkText} style={{ fontSize: 12 }}>Calcular →</span>
               </div>
             </Link>
-            <a href="#" className={s.serviceCard}>
+            <Link href="/portal-hub/case-studies" className={s.serviceCard}>
+              <div className={s.serviceCardHead}>
+                <div
+                  className={s.serviceCardIcon}
+                  style={{ background: 'linear-gradient(135deg, #9b7ae0 0%, #5e6ad2 100%)' }}
+                />
+                <div>
+                  <h3 className={s.serviceCardName}>Case studies</h3>
+                  <p className={s.serviceCardTagline}>Cómo lo resolvimos en otras empresas</p>
+                </div>
+              </div>
+              <p className={s.serviceCardBody}>
+                Problema, solución, stack y métricas reales por rubro. Filtrá por industria para encontrar tu caso.
+              </p>
+              <div className={s.serviceCardFoot}>
+                <span className={s.muted} style={{ fontSize: 11 }}>8 casos · 8 rubros</span>
+                <span className={s.linkText} style={{ fontSize: 12 }}>Explorar →</span>
+              </div>
+            </Link>
+            <Link href="/portal-hub/consulting" className={s.serviceCard}>
               <span className={s.serviceCardBadge}>Gratis</span>
               <div className={s.serviceCardHead}>
                 <div
@@ -191,13 +210,13 @@ export default async function PortalDashboard() {
                 </div>
               </div>
               <p className={s.serviceCardBody}>
-                Revisamos tu empresa, entendemos tus desafíos y te contamos en qué podemos ayudarte. Sin costo y sin compromiso.
+                Revisamos tu empresa, identificamos oportunidades y te dejamos un resumen escrito. Sin compromiso.
               </p>
               <div className={s.serviceCardFoot}>
-                <span className={s.muted} style={{ fontSize: 11 }}>Sin costo · sin compromiso</span>
+                <span className={s.muted} style={{ fontSize: 11 }}>Sin costo · sin tarjeta</span>
                 <span className={s.linkText} style={{ fontSize: 12 }}>Agendar →</span>
               </div>
-            </a>
+            </Link>
           </div>
         </div>
       </Reveal>
