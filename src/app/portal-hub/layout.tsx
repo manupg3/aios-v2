@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import s from './portal-hub.module.css';
 import { ThemeShell } from './_components/ThemeShell';
 import { Sidebar } from './_components/Sidebar';
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 const AUTH_PATHS = ['/portal-hub/login', '/portal-hub/signup', '/portal-hub/auth'];
+const ONBOARDING_PATH = '/portal-hub/onboarding';
 
 const EMPTY_NOTIFICATIONS: Notification[] = [];
 
@@ -27,6 +29,15 @@ export default async function PortalLayout({ children }: { children: React.React
   }
 
   const profile = await getMyProfile();
+
+  if (profile && !profile.onboarding_completed_at && internalPath !== ONBOARDING_PATH) {
+    redirect('/onboarding');
+  }
+
+  if (internalPath === ONBOARDING_PATH) {
+    return <ThemeShell>{children}</ThemeShell>;
+  }
+
   const displayName = profile ? profileDisplayName(profile) : 'Cliente';
   const displayEmail = profile?.contact_email ?? '';
 

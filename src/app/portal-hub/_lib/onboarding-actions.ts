@@ -1,0 +1,53 @@
+'use server'
+
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import { createClient } from '@/lib/supabase/server'
+import {
+  onboardingFieldErrors,
+  onboardingSchema,
+  type OnboardingState,
+} from '@/lib/db/onboarding-schema'
+
+export async function completeOnboarding(
+  _prev: OnboardingState,
+  formData: FormData,
+): Promise<OnboardingState> {
+  const parsed = onboardingSchema.safeParse({
+    first_name: formData.get('first_name'),
+    last_name: formData.get('last_name'),
+    company_name: formData.get('company_name'),
+    industry: formData.get('industry'),
+    country: formData.get('country'),
+    phone: formData.get('phone'),
+    contact_email: formData.get('contact_email'),
+  })
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: onboardingFieldErrors(parsed.error) }
+  }
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    return { ok: false, formError: 'Sesión expirada. Volvé a iniciar sesión.' }
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      ...parsed.data,
+      contact_email: parsed.data.contact_email ?? user.email ?? null,
+      account_status: 'active',
+      onboarding_completed_at: new Date().toISOString(),
+    })
+    .eq('id', user.id)
+
+  if (error) {
+    console.error('[onboarding] update failed:', error)
+    return { ok: false, formError: 'No pudimos guardar tu información. Intentá de nuevo.' }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/profile')
+  redirect('/')
+}

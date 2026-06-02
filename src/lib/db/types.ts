@@ -27,6 +27,7 @@ export type Profile = {
   account_status: AccountStatus
   started_at: string | null
   next_renewal: string | null
+  onboarding_completed_at: string | null
 }
 
 export type Subscription = {

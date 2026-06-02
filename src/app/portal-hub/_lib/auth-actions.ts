@@ -44,16 +44,20 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   }
   const supabase = await createClient()
   const origin = await siteOrigin()
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { name: parsed.data.name, role: 'client' },
-      emailRedirectTo: `${origin}/auth/callback`,
+      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
     },
   })
   if (error) {
     return { ok: false, formError: error.message }
+  }
+  if (data.session) {
+    // Email confirmation disabled in Supabase: user is now signed in.
+    redirect('/onboarding')
   }
   return { ok: true, message: 'Cuenta creada. Revisá tu email para confirmarla.' }
 }
