@@ -1,12 +1,14 @@
 import s from '../portal-hub.module.css';
 import { catalog } from '../_lib/catalog';
-import { getCurrentClient } from '../_lib/current-client';
+import { getMySubscriptions } from '@/lib/db/portal';
 import { fmtMoney } from '../../admin-hub/_lib/format';
 import { Reveal } from '../_components/Reveal';
 
-export default function CatalogPage() {
-  const client = getCurrentClient();
-  const contracted = new Set(client.servicesContracted);
+export default async function CatalogPage() {
+  const subscriptions = await getMySubscriptions();
+  const contracted = new Set(
+    subscriptions.filter((sub) => sub.status === 'active').map((sub) => sub.unit),
+  );
 
   return (
     <>
@@ -18,9 +20,6 @@ export default function CatalogPage() {
               Conocé todos los servicios que ofrecemos · {contracted.size} ya contratados
             </p>
           </div>
-          <div className={s.pageHeadActions}>
-            <button className={s.btn}>Hablar con ventas</button>
-          </div>
         </header>
       </Reveal>
 
@@ -29,7 +28,7 @@ export default function CatalogPage() {
           <div className={s.heroCardContent}>
             <span className={s.heroEyebrow}>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>
+                <path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" />
               </svg>
               6 unidades de servicio
             </span>
@@ -76,11 +75,6 @@ export default function CatalogPage() {
                     <span className={s.serviceCardPrice}>{fmtMoney(item.startingPrice)}</span>
                     <span className={s.serviceCardCycle}> · {item.cycle === 'monthly' ? '/mes' : 'desde'}</span>
                   </div>
-                  {isContracted ? (
-                    <button className={s.btnGhost} style={{ fontSize: 12 }}>Gestionar</button>
-                  ) : (
-                    <button className={`${s.btn} ${s.btnPrimary}`}>Contratar</button>
-                  )}
                 </div>
               </div>
             </Reveal>

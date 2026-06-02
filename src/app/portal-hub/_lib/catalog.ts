@@ -1,4 +1,4 @@
-import type { ServiceUnit } from '../../admin-hub/_lib/types';
+import type { ServiceUnit } from '@/lib/db/types';
 
 export type CatalogItem = {
   unit: ServiceUnit;

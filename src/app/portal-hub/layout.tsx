@@ -4,8 +4,9 @@ import s from './portal-hub.module.css';
 import { ThemeShell } from './_components/ThemeShell';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
-import { getCurrentClient, incomingUpdates, incomingNotifications } from './_lib/current-client';
-import { createClient } from '@/lib/supabase/server';
+import { getMyProfile } from '@/lib/db/portal';
+import { profileDisplayName } from '@/lib/db/types';
+import type { Notification } from '../admin-hub/_lib/types';
 
 export const metadata: Metadata = {
   title: 'Aios · Portal',
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 };
 
 const AUTH_PATHS = ['/portal-hub/login', '/portal-hub/signup', '/portal-hub/auth'];
+
+const EMPTY_NOTIFICATIONS: Notification[] = [];
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const h = await headers();
@@ -23,20 +26,16 @@ export default async function PortalLayout({ children }: { children: React.React
     return <ThemeShell>{children}</ThemeShell>;
   }
 
-  const client = getCurrentClient();
-
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const sidebarName =
-    (user?.user_metadata?.name as string | undefined) ?? user?.email?.split('@')[0] ?? client.name;
-  const sidebarEmail = user?.email ?? client.contactEmail;
+  const profile = await getMyProfile();
+  const displayName = profile ? profileDisplayName(profile) : 'Cliente';
+  const displayEmail = profile?.contact_email ?? '';
 
   return (
     <ThemeShell>
       <div className={s.shell}>
-        <Sidebar clientName={sidebarName} clientEmail={sidebarEmail} />
+        <Sidebar clientName={displayName} clientEmail={displayEmail} />
         <div className={s.main}>
-          <Topbar updates={incomingUpdates} notifications={incomingNotifications} />
+          <Topbar updates={EMPTY_NOTIFICATIONS} notifications={EMPTY_NOTIFICATIONS} />
           <div className={s.content}>{children}</div>
         </div>
       </div>
