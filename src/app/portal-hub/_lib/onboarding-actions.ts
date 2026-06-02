@@ -34,17 +34,27 @@ export async function completeOnboarding(
 
   const { error } = await supabase
     .from('profiles')
-    .update({
-      ...parsed.data,
-      contact_email: parsed.data.contact_email ?? user.email ?? null,
-      account_status: 'active',
-      onboarding_completed_at: new Date().toISOString(),
-    })
-    .eq('id', user.id)
+    .upsert(
+      {
+        id: user.id,
+        ...parsed.data,
+        contact_email: parsed.data.contact_email ?? user.email ?? null,
+        account_status: 'active',
+        onboarding_completed_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' },
+    )
 
   if (error) {
-    console.error('[onboarding] update failed:', error)
-    return { ok: false, formError: 'No pudimos guardar tu información. Intentá de nuevo.' }
+    console.error('[onboarding] upsert failed:', error)
+    const hint =
+      error.code === '42703'
+        ? ' Probablemente falta correr la migración 0003 en Supabase.'
+        : ''
+    return {
+      ok: false,
+      formError: `No pudimos guardar tu información: ${error.message}.${hint}`,
+    }
   }
 
   revalidatePath('/')
