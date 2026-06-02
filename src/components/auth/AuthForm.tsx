@@ -40,14 +40,15 @@ export function AuthForm({
 
   return (
     <div className={s.shell}>
-      <div className={s.card}>
-        <div className={s.brand}>
-          <span className={s.brandMark} />
-          <span>Aios</span>
-          <span style={{ color: 'var(--text-3, #6f7689)', fontWeight: 400 }}>· {brandTag}</span>
+      <div className={s.inner}>
+        <div className={s.header}>
+          <div className={s.brand} aria-label="Aios">A</div>
+          <span className={s.tagLine}>Aios · {brandTag}</span>
+          <div className={s.headerText}>
+            <h1 className={s.title}>{title}</h1>
+            <p className={s.sub}>{subtitle}</p>
+          </div>
         </div>
-        <h1 className={s.title}>{title}</h1>
-        <p className={s.sub}>{subtitle}</p>
 
         <form className={s.form} action={formAction} noValidate>
           {mode === 'signup' && (
@@ -58,6 +59,7 @@ export function AuthForm({
                 name="name"
                 type="text"
                 autoComplete="name"
+                placeholder="Tu nombre"
                 className={`${s.input} ${fieldErrors.name ? s.inputError : ''}`}
                 required
               />
@@ -72,6 +74,7 @@ export function AuthForm({
               name="email"
               type="email"
               autoComplete="email"
+              placeholder="tu@email.com"
               className={`${s.input} ${fieldErrors.email ? s.inputError : ''}`}
               required
             />
@@ -85,6 +88,7 @@ export function AuthForm({
               name="password"
               type="password"
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              placeholder="Contraseña"
               className={`${s.input} ${fieldErrors.password ? s.inputError : ''}`}
               required
               minLength={8}
