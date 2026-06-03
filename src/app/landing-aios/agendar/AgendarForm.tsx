@@ -169,53 +169,114 @@ export function AgendarForm({ slots, tz }: Props) {
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
             <div
               style={{
-                fontSize: 11,
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color: 'var(--text-3)',
-                marginBottom: 10,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                marginBottom: 12,
               }}
             >
-              Lo que vas a encontrar adentro
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  color: 'var(--text-3)',
+                }}
+              >
+                Lo que vas a encontrar adentro
+              </span>
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  padding: '2px 7px',
+                  background: 'rgba(76, 183, 130, 0.15)',
+                  color: '#4cb782',
+                  borderRadius: 999,
+                }}
+              >
+                100% gratis
+              </span>
             </div>
-            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
+            <ul
+              style={{
+                margin: 0,
+                padding: 0,
+                listStyle: 'none',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: 10,
+              }}
+            >
               {[
                 {
-                  title: 'Calculadora de ROI por rubro',
-                  body: '6 casos reales pre-cargados (real estate, e-commerce, salud, finanzas, marketing, logística). Ajustá variables y mirá ahorro y payback en vivo.',
+                  title: 'Calculadora de ROI',
+                  body: '6 casos reales por rubro. Ajustá variables y mirá ahorro y payback en vivo.',
+                  icon: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <path d="M8 16l3-3 2 2 3-4" />
+                      <circle cx="8" cy="8" r="1" />
+                      <circle cx="16" cy="8" r="1" />
+                    </svg>
+                  ),
                 },
                 {
-                  title: 'Biblioteca de case studies',
-                  body: 'Problema, solución, stack y métricas de proyectos concretos. Filtrá por industria para encontrar tu caso.',
+                  title: 'Case studies',
+                  body: 'Problema, solución y métricas de proyectos reales. Filtrá por industria.',
+                  icon: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+                      <polyline points="14 3 14 8 19 8" />
+                      <line x1="8" y1="13" x2="16" y2="13" />
+                      <line x1="8" y1="17" x2="13" y2="17" />
+                    </svg>
+                  ),
                 },
                 {
-                  title: 'Tu consultoría gratuita',
-                  body: 'La call que acabás de agendar queda en tu panel con contexto y resumen pos-call.',
+                  title: 'Tu consultoría',
+                  body: 'La call que agendaste queda en tu panel con contexto y resumen pos-call.',
+                  icon: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                  ),
                 },
               ].map((item) => (
-                <li key={item.title} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <li
+                  key={item.title}
+                  style={{
+                    background: '#fff',
+                    border: '1px solid var(--border)',
+                    borderRadius: 10,
+                    padding: 12,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
                   <span
                     style={{
-                      width: 18,
-                      height: 18,
-                      borderRadius: '50%',
-                      background: 'rgba(76, 183, 130, 0.18)',
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      background: 'rgba(76, 183, 130, 0.12)',
                       color: '#4cb782',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      flexShrink: 0,
-                      marginTop: 1,
                     }}
                   >
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
+                    {item.icon}
                   </span>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{item.title}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.5 }}>{item.body}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text)' }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-3)', lineHeight: 1.5 }}>
+                    {item.body}
                   </div>
                 </li>
               ))}
