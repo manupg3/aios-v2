@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { linkBookingsToProfile } from '@/lib/db/bookings'
 import {
   onboardingFieldErrors,
   onboardingSchema,
@@ -55,6 +56,12 @@ export async function completeOnboarding(
       ok: false,
       formError: `No pudimos guardar tu información: ${error.message}.${hint}`,
     }
+  }
+
+  // Backfill any consultation bookings the user made before signing up so the
+  // admin sees the link between the lead and their portal profile.
+  if (user.email) {
+    await linkBookingsToProfile(user.email, user.id)
   }
 
   revalidatePath('/')

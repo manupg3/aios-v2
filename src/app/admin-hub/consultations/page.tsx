@@ -1,59 +1,62 @@
 import s from '../admin-hub.module.css';
-import { clients, defaultConsultations } from '../_lib/mock-data';
-import { ConsultationsTable } from './ConsultationsTable';
+import { listAllBookings } from '@/lib/db/bookings';
+import { BookingsTable } from './BookingsTable';
 
-export default function AdminConsultationsPage() {
-  const active = clients.filter((c) => c.status !== 'churned');
-  const initialCounts = {
-    unscheduled: 0,
-    scheduled: 0,
-    completed: 0,
+export const dynamic = 'force-dynamic';
+
+export default async function AdminBookingsPage() {
+  const bookings = await listAllBookings();
+  // Server component evaluated per request — the impurity is the desired
+  // behaviour (we *want* a fresh "now" on every render).
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
+
+  const counts = {
+    upcoming: bookings.filter(
+      (b) => (b.status === 'confirmed' || b.status === 'pending') && new Date(b.start_at).getTime() >= now,
+    ).length,
+    past: bookings.filter(
+      (b) => (b.status === 'confirmed' || b.status === 'pending') && new Date(b.start_at).getTime() < now,
+    ).length,
+    completed: bookings.filter((b) => b.status === 'completed').length,
+    cancelled: bookings.filter((b) => b.status === 'cancelled').length,
   };
-  for (const c of active) {
-    const cur = defaultConsultations[c.id];
-    if (!cur) initialCounts.unscheduled++;
-    else initialCounts[cur.status]++;
-  }
 
   return (
     <>
       <header className={s.pageHead}>
         <div>
-          <h1 className={s.pageTitle}>Consultorías</h1>
+          <h1 className={s.pageTitle}>Consultorías agendadas</h1>
           <p className={s.pageSub}>
-            Cada cliente que crea cuenta tiene una consultoría gratuita incluida.
-            Acá las gestionás y cargás los resultados.
+            Leads que reservaron desde <code>/agendar</code>. Marcá no-show, completá o cancelá desde acá.
           </p>
-        </div>
-        <div className={s.pageHeadActions}>
-          <button className={s.btn}>Exportar</button>
         </div>
       </header>
 
       <section className={s.kpiGrid}>
         <div className={s.kpiCard}>
-          <span className={s.kpiLabel}>Clientes con cuenta</span>
-          <span className={s.kpiValue}>{active.length}</span>
-          <span className={`${s.kpiDelta} ${s.kpiDeltaUp}`}>cada uno con su free</span>
+          <span className={s.kpiLabel}>Próximas</span>
+          <span className={s.kpiValue}>{counts.upcoming}</span>
+          <span className={s.kpiDelta}>en agenda</span>
         </div>
         <div className={s.kpiCard}>
-          <span className={s.kpiLabel}>Sin programar</span>
-          <span className={s.kpiValue}>{initialCounts.unscheduled}</span>
-          <span className={`${s.kpiDelta} ${s.kpiDeltaUp}`}>seguimiento manual</span>
-        </div>
-        <div className={s.kpiCard}>
-          <span className={s.kpiLabel}>Programadas</span>
-          <span className={s.kpiValue}>{initialCounts.scheduled}</span>
-          <span className={`${s.kpiDelta} ${s.kpiDeltaUp}`}>próximas en agenda</span>
+          <span className={s.kpiLabel}>Pasadas sin cerrar</span>
+          <span className={s.kpiValue}>{counts.past}</span>
+          <span className={s.kpiDelta}>completar o marcar no-show</span>
         </div>
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>Completadas</span>
-          <span className={s.kpiValue}>{initialCounts.completed}</span>
-          <span className={`${s.kpiDelta} ${s.kpiDeltaUp}`}>con resultados publicados</span>
+          <span className={s.kpiValue}>{counts.completed}</span>
+          <span className={s.kpiDelta}>histórico</span>
+        </div>
+        <div className={s.kpiCard}>
+          <span className={s.kpiLabel}>Canceladas</span>
+          <span className={s.kpiValue}>{counts.cancelled}</span>
+          <span className={s.kpiDelta}>incluye no-shows</span>
         </div>
       </section>
 
-      <ConsultationsTable clients={active} />
+      <BookingsTable bookings={bookings} />
     </>
   );
 }

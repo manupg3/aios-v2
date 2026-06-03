@@ -213,6 +213,160 @@ export async function getAvailableSlots(
   return Array.from(bucket.values()).sort((a, b) => a.start.localeCompare(b.start));
 }
 
+export type BookingWithMember = Booking & {
+  team_member_name: string | null;
+  team_member_email: string | null;
+};
+
+export async function listAllBookings(): Promise<BookingWithMember[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('*, team_members!inner(name, email)')
+    .order('start_at', { ascending: false });
+  if (error) {
+    console.error('[bookings] listAllBookings:', error);
+    return [];
+  }
+  type Row = Booking & { team_members: { name: string; email: string } | null };
+  return ((data ?? []) as unknown as Row[]).map((row) => ({
+    ...row,
+    team_member_name: row.team_members?.name ?? null,
+    team_member_email: row.team_members?.email ?? null,
+  }));
+}
+
+export async function updateBookingStatus(
+  bookingId: string,
+  status: Booking['status'],
+  extras: { cancel_reason?: string; notes?: string } = {},
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const supabase = createAdminClient();
+  const payload = {
+    status,
+    cancel_reason: extras.cancel_reason ?? null,
+    ...(extras.notes !== undefined ? { notes: extras.notes } : {}),
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await supabase
+    .from('bookings')
+    .update(payload as unknown as never)
+    .eq('id', bookingId);
+  if (error) {
+    console.error('[bookings] updateBookingStatus:', error);
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}
+
+export async function linkBookingsToProfile(email: string, profileId: string) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('bookings')
+    .update({ profile_id: profileId } as unknown as never)
+    .eq('client_email', email.toLowerCase())
+    .is('profile_id', null);
+  if (error) {
+    console.error('[bookings] linkBookingsToProfile:', error);
+  }
+}
+
+// ----------------------------------------------------------------
+// Team members admin CRUD
+// ----------------------------------------------------------------
+
+export type TeamMemberWithRules = TeamMember & {
+  rules: AvailabilityRule[];
+};
+
+export async function listAllTeamMembers(): Promise<TeamMemberWithRules[]> {
+  const supabase = createAdminClient();
+  const [{ data: members, error: mErr }, { data: rules, error: rErr }] = await Promise.all([
+    supabase.from('team_members').select('*').order('created_at', { ascending: true }),
+    supabase.from('availability_rules').select('*'),
+  ]);
+  if (mErr) {
+    console.error('[bookings] listAllTeamMembers members:', mErr);
+    return [];
+  }
+  if (rErr) {
+    console.error('[bookings] listAllTeamMembers rules:', rErr);
+  }
+  const ruleMap = new Map<string, AvailabilityRule[]>();
+  for (const r of (rules ?? []) as AvailabilityRule[]) {
+    const arr = ruleMap.get(r.team_member_id) ?? [];
+    arr.push(r);
+    ruleMap.set(r.team_member_id, arr);
+  }
+  return ((members ?? []) as TeamMember[]).map((m) => ({
+    ...m,
+    rules: ruleMap.get(m.id) ?? [],
+  }));
+}
+
+export async function createTeamMember(input: {
+  name: string;
+  email: string;
+  role?: string;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const supabase = createAdminClient();
+  const payload = {
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    role: input.role?.trim() || null,
+    active: true,
+  };
+  const { data, error } = await supabase
+    .from('team_members')
+    .insert(payload as unknown as never)
+    .select('id')
+    .single();
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? 'No se pudo crear el integrante' };
+  }
+  return { ok: true, id: (data as { id: string }).id };
+}
+
+export async function setTeamMemberActive(id: string, active: boolean) {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('team_members')
+    .update({ active } as unknown as never)
+    .eq('id', id);
+  if (error) {
+    return { ok: false as const, error: error.message };
+  }
+  return { ok: true as const };
+}
+
+export async function replaceAvailabilityRules(
+  teamMemberId: string,
+  rules: Array<Omit<AvailabilityRule, 'id' | 'team_member_id' | 'active'>>,
+) {
+  const supabase = createAdminClient();
+  const { error: delErr } = await supabase
+    .from('availability_rules')
+    .delete()
+    .eq('team_member_id', teamMemberId);
+  if (delErr) return { ok: false as const, error: delErr.message };
+
+  if (rules.length === 0) return { ok: true as const };
+
+  const payload = rules.map((r) => ({
+    team_member_id: teamMemberId,
+    day_of_week: r.day_of_week,
+    start_time: r.start_time,
+    end_time: r.end_time,
+    slot_minutes: r.slot_minutes,
+    active: true,
+  }));
+  const { error: insErr } = await supabase
+    .from('availability_rules')
+    .insert(payload as unknown as never);
+  if (insErr) return { ok: false as const, error: insErr.message };
+  return { ok: true as const };
+}
+
 export type CreateBookingInput = {
   startAt: string;
   endAt: string;

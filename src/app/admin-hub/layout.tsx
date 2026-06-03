@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import s from './admin-hub.module.css';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
 import {
   clients,
-  projects,
   invoices,
   notifications,
-  defaultConsultations,
   activeProjectsCount,
 } from './_lib/mock-data';
+import { listAllBookings } from '@/lib/db/bookings';
 import { createClient } from '@/lib/supabase/server';
+import { isAdminUser } from '@/lib/auth/admin';
 
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).slice(0, 2);
@@ -40,12 +41,14 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
     return <div className={s.root}>{children}</div>;
   }
 
-  const consultationsPending = clients
-    .filter((c) => c.status !== 'churned')
-    .filter((c) => {
-      const cur = defaultConsultations[c.id];
-      return !cur || cur.status !== 'completed';
-    }).length;
+  const bookings = await listAllBookings();
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
+  const consultationsPending = bookings.filter(
+    (b) =>
+      (b.status === 'confirmed' || b.status === 'pending') &&
+      new Date(b.start_at).getTime() >= now,
+  ).length;
 
   const counts = {
     clients: clients.filter((c) => c.status === 'active').length,
@@ -57,6 +60,11 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!isAdminUser(user)) {
+    // The proxy already forces auth on hub.aioshq.cloud; this catches the case
+    // where a non-admin portal user happens to land on an admin URL.
+    redirect('/login');
+  }
   const displayName =
     (user?.user_metadata?.name as string | undefined) ?? user?.email?.split('@')[0] ?? 'Admin';
   const sidebarUser = user
