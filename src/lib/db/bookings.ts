@@ -311,7 +311,9 @@ export async function provisionLeadAccount(input: {
     console.error('[provisionLeadAccount] listUsers:', err);
   }
 
-  // Create the auth user if we didn't find one.
+  // Create the auth user if we didn't find one. has_password=false signals
+  // that the user only has magic-link access until they set one — the portal
+  // surfaces a reminder banner while it stays false.
   if (!userId) {
     try {
       const { data, error } = await admin.auth.admin.createUser({
@@ -321,6 +323,7 @@ export async function provisionLeadAccount(input: {
           role: 'client',
           name: input.clientName,
           source: 'booking',
+          has_password: false,
         },
       });
       if (error) {

@@ -140,9 +140,31 @@ export async function resetPassword(
       formError: 'El link expiró. Pedí uno nuevo desde "Olvidé mi contraseña".',
     }
   }
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+    data: { ...(user.user_metadata ?? {}), has_password: true },
+  })
   if (error) {
     return { ok: false, formError: error.message }
   }
   redirect('/')
+}
+
+/**
+ * Records that the user dismissed the booking-flow welcome modal so it
+ * doesn't show up on every dashboard visit. Stored in user_metadata so it
+ * survives across devices without needing a profile column.
+ */
+export async function dismissBookingWelcome() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false as const }
+  const { error } = await supabase.auth.updateUser({
+    data: { ...(user.user_metadata ?? {}), booking_welcome_seen_at: new Date().toISOString() },
+  })
+  if (error) {
+    console.error('[dismissBookingWelcome]', error)
+    return { ok: false as const }
+  }
+  return { ok: true as const }
 }

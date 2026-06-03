@@ -1,19 +1,33 @@
 import Link from 'next/link';
 import s from './portal-hub.module.css';
+import { createClient } from '@/lib/supabase/server';
 import { getMyProfile, getMySubscriptions, getMyProjects, getMyInvoices } from '@/lib/db/portal';
 import { profileDisplayName } from '@/lib/db/types';
 import { getCatalogItem } from './_lib/catalog';
 import { fmtMoney, fmtDate, SERVICE_LABEL } from '../admin-hub/_lib/format';
 import { StatusPill } from './_components/StatusPill';
 import { Reveal } from './_components/Reveal';
+import { BookingWelcomeModal } from './_components/BookingWelcomeModal';
+import { PasswordReminderBanner } from './_components/PasswordReminderBanner';
 
 export default async function PortalDashboard() {
-  const [profile, subscriptions, projects, invoices] = await Promise.all([
+  const supabase = await createClient();
+  const [{ data: { user } }, profile, subscriptions, projects, invoices] = await Promise.all([
+    supabase.auth.getUser(),
     getMyProfile(),
     getMySubscriptions(),
     getMyProjects(),
     getMyInvoices(),
   ]);
+
+  const meta = (user?.user_metadata ?? {}) as {
+    source?: string;
+    has_password?: boolean;
+    booking_welcome_seen_at?: string;
+  };
+  const cameFromBooking = meta.source === 'booking';
+  const needsPassword = cameFromBooking && meta.has_password === false;
+  const showWelcomeModal = cameFromBooking && !meta.booking_welcome_seen_at;
 
   const activeSubs = subscriptions.filter(
     (sub) => sub.status === 'active' && sub.unit !== 'consulting',
@@ -32,6 +46,10 @@ export default async function PortalDashboard() {
 
   return (
     <>
+      {needsPassword && <PasswordReminderBanner />}
+      {showWelcomeModal && (
+        <BookingWelcomeModal firstName={firstName} needsPassword={needsPassword} />
+      )}
       <Reveal variant="fadeUp" delay={0}>
         <section className={s.heroCard}>
           <div className={s.heroCardContent}>
