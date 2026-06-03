@@ -15,7 +15,9 @@ export default async function PortalDashboard() {
     getMyInvoices(),
   ]);
 
-  const activeSubs = subscriptions.filter((sub) => sub.status === 'active');
+  const activeSubs = subscriptions.filter(
+    (sub) => sub.status === 'active' && sub.unit !== 'consulting',
+  );
   const activeProjects = projects.filter((p) => p.status !== 'shipped');
   const shippedProjects = projects.filter((p) => p.status === 'shipped');
   const pendingInvoices = invoices.filter((i) => i.status === 'sent' || i.status === 'overdue');
@@ -248,36 +250,6 @@ export default async function PortalDashboard() {
                 const cat = getCatalogItem(sub.unit);
                 if (!cat) return null;
                 const relProjects = projects.filter((p) => p.unit === sub.unit);
-                const isConsulting = sub.unit === 'consulting';
-
-                if (isConsulting) {
-                  return (
-                    <Reveal key={sub.id} variant="scaleIn" delay={(6 + Math.min(i, 2)) as 6 | 7 | 8}>
-                      <div className={s.serviceCard}>
-                        <span className={s.serviceCardBadge}>Gratis</span>
-                        <div className={s.serviceCardHead}>
-                          <div
-                            className={s.serviceCardIcon}
-                            style={{ background: `linear-gradient(135deg, ${cat.accent} 0%, var(--purple) 100%)` }}
-                          />
-                          <div>
-                            <h3 className={s.serviceCardName}>{cat.title}</h3>
-                            <p className={s.serviceCardTagline}>Call de 1 hora para revisar tu empresa</p>
-                          </div>
-                        </div>
-                        <p className={s.serviceCardBody}>
-                          Agendá una llamada gratuita de una hora con nuestro equipo. Revisamos tu empresa y te contamos en qué te podemos ayudar — sin compromiso.
-                        </p>
-                        <div className={s.serviceCardFoot}>
-                          <span className={s.muted} style={{ fontSize: 11 }}>Sin costo</span>
-                          <a href="#" className={`${s.btn} ${s.btnPrimary}`} style={{ fontSize: 12 }}>
-                            Agendar consultoría gratis
-                          </a>
-                        </div>
-                      </div>
-                    </Reveal>
-                  );
-                }
 
                 return (
                   <Reveal key={sub.id} variant="scaleIn" delay={(6 + Math.min(i, 2)) as 6 | 7 | 8}>

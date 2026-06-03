@@ -8,7 +8,9 @@ import { Reveal } from '../_components/Reveal';
 
 export default async function ServicesPage() {
   const [subscriptions, projects] = await Promise.all([getMySubscriptions(), getMyProjects()]);
-  const activeSubs = subscriptions.filter((sub) => sub.status === 'active');
+  const activeSubs = subscriptions.filter(
+    (sub) => sub.status === 'active' && sub.unit !== 'consulting',
+  );
 
   return (
     <>
@@ -56,43 +58,6 @@ export default async function ServicesPage() {
             if (!cat) return null;
             const relProjects = projects.filter((p) => p.unit === sub.unit);
             const activeProjects = relProjects.filter((p) => p.status !== 'shipped');
-            const isConsulting = sub.unit === 'consulting';
-
-            if (isConsulting) {
-              return (
-                <Reveal key={sub.id} variant="fadeUp" delay={(i + 2) as 2 | 3 | 4}>
-                  <div className={s.myServiceCard}>
-                    <div className={s.myServiceHead}>
-                      <div
-                        className={s.myServiceIcon}
-                        style={{ background: `linear-gradient(135deg, ${cat.accent} 0%, var(--purple) 100%)` }}
-                      />
-                      <div style={{ flex: 1 }}>
-                        <h2 className={s.myServiceTitle}>{cat.title}</h2>
-                        <p className={s.myServiceMeta}>
-                          Call de 1 hora gratuita · Sin compromiso
-                        </p>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <span className={s.consultationFreeTag}>Gratis</span>
-                      </div>
-                    </div>
-
-                    <div className={s.myServiceBody}>
-                      <p className={s.serviceCardBody}>
-                        Agendá una llamada gratuita de una hora con nuestro equipo. Revisamos tu empresa, entendemos tus desafíos y te contamos en qué podemos ayudarte. Sin costo y sin compromiso.
-                      </p>
-
-                      <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-                        <a href="#" className={`${s.btn} ${s.btnPrimary}`}>
-                          Agendar consultoría gratis
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            }
 
             return (
               <Reveal key={sub.id} variant="fadeUp" delay={(i + 2) as 2 | 3 | 4}>
