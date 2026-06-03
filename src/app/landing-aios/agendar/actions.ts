@@ -1,0 +1,71 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { createBooking } from '@/lib/db/bookings';
+
+export type SubmitBookingState =
+  | { status: 'idle' }
+  | { status: 'success'; booking: { id: string; startAt: string; endAt: string; clientEmail: string; teamMemberName: string } }
+  | { status: 'error'; message: string };
+
+const INDUSTRIES = [
+  'real-estate',
+  'e-commerce',
+  'salud',
+  'finanzas',
+  'marketing',
+  'saas',
+  'educacion',
+  'logistica',
+  'otra',
+];
+
+export async function submitBooking(
+  _prev: SubmitBookingState,
+  form: FormData,
+): Promise<SubmitBookingState> {
+  const startAt = String(form.get('startAt') ?? '');
+  const endAt = String(form.get('endAt') ?? '');
+  const clientName = String(form.get('clientName') ?? '');
+  const clientEmail = String(form.get('clientEmail') ?? '');
+  const company = String(form.get('company') ?? '');
+  const industry = String(form.get('industry') ?? '');
+  const problem = String(form.get('problem') ?? '');
+
+  if (!startAt || !endAt) {
+    return { status: 'error', message: 'Elegí un horario antes de continuar.' };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+    return { status: 'error', message: 'Necesitamos un email válido para confirmarte.' };
+  }
+  if (industry && !INDUSTRIES.includes(industry)) {
+    return { status: 'error', message: 'Rubro inválido.' };
+  }
+
+  const result = await createBooking({
+    startAt,
+    endAt,
+    clientName,
+    clientEmail,
+    company: company || undefined,
+    industry: industry || undefined,
+    problem: problem || undefined,
+  });
+
+  if (!result.ok) {
+    return { status: 'error', message: result.error };
+  }
+
+  revalidatePath('/landing-aios/agendar');
+
+  return {
+    status: 'success',
+    booking: {
+      id: result.booking.id,
+      startAt: result.booking.start_at,
+      endAt: result.booking.end_at,
+      clientEmail: result.booking.client_email,
+      teamMemberName: result.teamMember.name,
+    },
+  };
+}

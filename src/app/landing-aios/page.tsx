@@ -103,7 +103,7 @@ function Hero() {
             </h1>
             <p className={s.subhead}>{t('hero.sub')}</p>
             <div className={s.heroCtas}>
-              <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+              <Link href="/agendar" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 {t('common.bookCall')} <ArrowInCircle />
               </Link>
               <Link href="/portal-hub/signup" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
@@ -1093,7 +1093,7 @@ function FinalCTA() {
           <h2 className={s.h2}>{t('cta.title')}</h2>
           <p className={s.ctaSub}>{t('cta.sub')}</p>
           <div className={s.ctaButtons}>
-            <Link href="/contact" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+            <Link href="/agendar" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
               {t('cta.primary')} <ArrowInCircle />
             </Link>
             <Link href="/landing-new" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>

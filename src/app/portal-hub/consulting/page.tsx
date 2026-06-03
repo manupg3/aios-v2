@@ -1,5 +1,6 @@
 import s from '../portal-hub.module.css';
 import { Reveal } from '../_components/Reveal';
+import { BOOKING_URL } from '../_lib/links';
 
 export const metadata = { title: 'Aios · Portal · Consultoría gratuita' };
 
@@ -37,7 +38,7 @@ export default function ConsultingPage() {
             </p>
           </div>
           <div className={s.pageHeadActions}>
-            <a href="#" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+            <a href={BOOKING_URL} className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
               Agendar consultoría
             </a>
           </div>
@@ -156,7 +157,7 @@ export default function ConsultingPage() {
               <h2 className={s.panelTitle}>¿Listo para hablar?</h2>
               <span className={s.panelSub}>Reservá el horario que mejor te quede.</span>
             </div>
-            <a href="#" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
+            <a href={BOOKING_URL} className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
               Agendar consultoría gratis
             </a>
           </div>
