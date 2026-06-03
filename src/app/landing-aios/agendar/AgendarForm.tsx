@@ -78,54 +78,150 @@ export function AgendarForm({ slots, tz }: Props) {
           border: '1px solid var(--border)',
           borderRadius: 16,
           padding: 32,
-          textAlign: 'center',
           boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
         }}
       >
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            margin: '0 auto 16px',
-            borderRadius: '50%',
-            background: 'rgba(76, 183, 130, 0.15)',
-            color: '#4cb782',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              margin: '0 auto 16px',
+              borderRadius: '50%',
+              background: 'rgba(76, 183, 130, 0.15)',
+              color: '#4cb782',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h2 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 8px' }}>
+            ¡Listo! Tu llamada está reservada.
+          </h2>
+          <div
+            style={{
+              display: 'inline-flex',
+              flexDirection: 'column',
+              gap: 4,
+              padding: '14px 18px',
+              background: 'var(--surface, #f5f5f3)',
+              borderRadius: 12,
+              fontSize: 14,
+              color: 'var(--text)',
+              marginTop: 6,
+            }}
+          >
+            <span style={{ fontWeight: 600 }}>{fullDayFmt.format(start)}</span>
+            <span>{timeFmt.format(start)} · {tz.replace(/_/g, ' ')}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-3)' }}>con {state.booking.teamMemberName}</span>
+          </div>
         </div>
-        <h2 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 8px' }}>¡Listo! Tu llamada está reservada.</h2>
-        <p style={{ fontSize: 14, color: 'var(--text-2)', margin: '0 0 18px', lineHeight: 1.55 }}>
-          Te confirmamos a <strong>{state.booking.clientEmail}</strong> con los datos de la videollamada.
-        </p>
+
         <div
           style={{
-            display: 'inline-flex',
-            flexDirection: 'column',
-            gap: 4,
-            padding: '14px 18px',
-            background: 'var(--surface, #f5f5f3)',
+            border: '1px solid var(--border)',
             borderRadius: 12,
-            fontSize: 14,
-            color: 'var(--text)',
+            padding: 22,
+            background: 'linear-gradient(135deg, rgba(94, 106, 210, 0.04) 0%, rgba(76, 183, 130, 0.04) 100%)',
           }}
         >
-          <span style={{ fontWeight: 600 }}>{fullDayFmt.format(start)}</span>
-          <span>{timeFmt.format(start)} · {tz.replace(/_/g, ' ')}</span>
-          <span style={{ fontSize: 12, color: 'var(--text-3)' }}>con {state.booking.teamMemberName}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                padding: '3px 8px',
+                background: 'var(--text)',
+                color: '#fff',
+                borderRadius: 4,
+              }}
+            >
+              Próximo paso
+            </span>
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>
+              Ya te creamos tu cuenta gratis en el portal Aios
+            </h3>
+          </div>
+          <p style={{ fontSize: 13.5, color: 'var(--text-2)', margin: '0 0 14px', lineHeight: 1.55 }}>
+            {state.booking.magicLinkSent ? (
+              <>
+                Te mandamos un <strong>link mágico</strong> a{' '}
+                <strong>{state.booking.clientEmail}</strong>. Clickealo y entrás al portal sin
+                contraseña — usalo cuando quieras.
+              </>
+            ) : (
+              <>
+                Tu cuenta queda lista para{' '}
+                <strong>{state.booking.clientEmail}</strong>. Si no recibís el link mágico, podés{' '}
+                <a href="/portal-hub/login" style={{ color: 'var(--text)', textDecoration: 'underline' }}>
+                  iniciar sesión acá
+                </a>{' '}
+                con tu email.
+              </>
+            )}
+          </p>
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                color: 'var(--text-3)',
+                marginBottom: 10,
+              }}
+            >
+              Lo que vas a encontrar adentro
+            </div>
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
+              {[
+                {
+                  title: 'Calculadora de ROI por rubro',
+                  body: '6 casos reales pre-cargados (real estate, e-commerce, salud, finanzas, marketing, logística). Ajustá variables y mirá ahorro y payback en vivo.',
+                },
+                {
+                  title: 'Biblioteca de case studies',
+                  body: 'Problema, solución, stack y métricas de proyectos concretos. Filtrá por industria para encontrar tu caso.',
+                },
+                {
+                  title: 'Tu consultoría gratuita',
+                  body: 'La call que acabás de agendar queda en tu panel con contexto y resumen pos-call.',
+                },
+              ].map((item) => (
+                <li key={item.title} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                  <span
+                    style={{
+                      width: 18,
+                      height: 18,
+                      borderRadius: '50%',
+                      background: 'rgba(76, 183, 130, 0.18)',
+                      color: '#4cb782',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      marginTop: 1,
+                    }}
+                  >
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{item.title}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.5 }}>{item.body}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <p style={{ fontSize: 12.5, color: 'var(--text-3)', marginTop: 20, lineHeight: 1.55 }}>
-          Mientras tanto, podés crear tu cuenta gratis en{' '}
-          <a href="/portal-hub/signup" style={{ color: 'var(--text)', textDecoration: 'underline' }}>
-            tu portal Aios
-          </a>{' '}
-          — vas a encontrar la calculadora de ROI y los case studies de tu rubro.
-        </p>
       </section>
     );
   }

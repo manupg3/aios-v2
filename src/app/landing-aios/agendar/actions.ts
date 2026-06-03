@@ -1,12 +1,35 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { createBooking } from '@/lib/db/bookings';
+import { createBooking, provisionLeadAccount } from '@/lib/db/bookings';
 
 export type SubmitBookingState =
   | { status: 'idle' }
-  | { status: 'success'; booking: { id: string; startAt: string; endAt: string; clientEmail: string; teamMemberName: string } }
+  | {
+      status: 'success';
+      booking: {
+        id: string;
+        startAt: string;
+        endAt: string;
+        clientEmail: string;
+        teamMemberName: string;
+        magicLinkSent: boolean;
+        accountCreated: boolean;
+      };
+    }
   | { status: 'error'; message: string };
+
+async function portalOrigin() {
+  const h = await headers();
+  const host = h.get('host') ?? 'aioshq.cloud';
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
+  if (host.startsWith('localhost')) return `${proto}://${host}`;
+  // The booking lives on the landing domain; the portal redirect needs to
+  // land on the app subdomain. Override with NEXT_PUBLIC_PORTAL_URL when
+  // running staging/preview deployments.
+  return process.env.NEXT_PUBLIC_PORTAL_URL ?? 'https://app.aioshq.cloud';
+}
 
 const INDUSTRIES = [
   'real-estate',
@@ -56,6 +79,16 @@ export async function submitBooking(
     return { status: 'error', message: result.error };
   }
 
+  const origin = await portalOrigin();
+  const provision = await provisionLeadAccount({
+    bookingId: result.booking.id,
+    clientName,
+    clientEmail,
+    company: company || null,
+    industry: industry || null,
+    redirectTo: `${origin}/auth/callback?next=/`,
+  });
+
   revalidatePath('/landing-aios/agendar');
 
   return {
@@ -66,6 +99,8 @@ export async function submitBooking(
       endAt: result.booking.end_at,
       clientEmail: result.booking.client_email,
       teamMemberName: result.teamMember.name,
+      magicLinkSent: provision.magicLinkSent,
+      accountCreated: provision.accountCreated,
     },
   };
 }

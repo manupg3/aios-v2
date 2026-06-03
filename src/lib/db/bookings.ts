@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient as createPublicClient } from '@/lib/supabase/server';
 
 export const BOOKING_TZ = 'America/Argentina/Buenos_Aires';
 
@@ -264,6 +265,126 @@ export async function updateBookingStatus(
     return { ok: false, error: error.message };
   }
   return { ok: true };
+}
+
+export type ProvisionLeadResult = {
+  profileId: string | null;
+  accountCreated: boolean;
+  magicLinkSent: boolean;
+};
+
+/**
+ * Provisions a portal account for a lead that just booked a call. Creates the
+ * Supabase auth user if it doesn't exist, upserts a profile row pre-filled
+ * with the booking context (so onboarding shows their data already), links
+ * the booking to the new profile, and asks Supabase Auth to email a magic
+ * link so the lead can enter the portal in one click.
+ *
+ * Failures here never abort the booking — we log and continue. The booking
+ * exists; the lead can still create a portal account manually later.
+ */
+export async function provisionLeadAccount(input: {
+  bookingId: string;
+  clientName: string;
+  clientEmail: string;
+  company?: string | null;
+  industry?: string | null;
+  redirectTo: string;
+}): Promise<ProvisionLeadResult> {
+  const admin = createAdminClient();
+  const email = input.clientEmail.toLowerCase();
+  const result: ProvisionLeadResult = { profileId: null, accountCreated: false, magicLinkSent: false };
+
+  // Look up an existing auth user by email. Supabase admin SDK has no
+  // get-by-email helper, so we page through listUsers — fine at our volume.
+  let userId: string | null = null;
+  try {
+    const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
+    if (error) throw error;
+    const match = data.users.find((u) => u.email?.toLowerCase() === email);
+    userId = match?.id ?? null;
+  } catch (err) {
+    console.error('[provisionLeadAccount] listUsers:', err);
+  }
+
+  // Create the auth user if we didn't find one.
+  if (!userId) {
+    try {
+      const { data, error } = await admin.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        user_metadata: {
+          role: 'client',
+          name: input.clientName,
+          source: 'booking',
+        },
+      });
+      if (error) {
+        // Race condition: another booking just created the same user.
+        const msg = error.message?.toLowerCase() ?? '';
+        if (!msg.includes('already') && !msg.includes('exists')) {
+          console.error('[provisionLeadAccount] createUser:', error);
+        }
+      }
+      userId = data.user?.id ?? null;
+      if (userId) result.accountCreated = true;
+    } catch (err) {
+      console.error('[provisionLeadAccount] createUser threw:', err);
+    }
+  }
+
+  // Pre-fill profile so onboarding shows their data already.
+  if (userId) {
+    const [firstName, ...rest] = input.clientName.trim().split(/\s+/);
+    const profilePayload = {
+      id: userId,
+      first_name: firstName ?? null,
+      last_name: rest.join(' ') || null,
+      company_name: input.company ?? null,
+      industry: input.industry ?? null,
+      contact_email: email,
+      account_status: 'lead',
+    };
+    const { error: upsertErr } = await admin
+      .from('profiles')
+      .upsert(profilePayload as unknown as never, { onConflict: 'id' });
+    if (upsertErr) {
+      console.error('[provisionLeadAccount] profiles upsert:', upsertErr);
+    } else {
+      result.profileId = userId;
+    }
+
+    // Link the booking we just created to this profile.
+    const { error: linkErr } = await admin
+      .from('bookings')
+      .update({ profile_id: userId } as unknown as never)
+      .eq('id', input.bookingId);
+    if (linkErr) {
+      console.error('[provisionLeadAccount] booking link:', linkErr);
+    }
+  }
+
+  // Send the magic link via Supabase Auth (uses their built-in email service —
+  // no Resend setup needed). shouldCreateUser=false because we already did.
+  try {
+    const supabase = await createPublicClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: !userId,
+        emailRedirectTo: input.redirectTo,
+      },
+    });
+    if (error) {
+      console.error('[provisionLeadAccount] signInWithOtp:', error);
+    } else {
+      result.magicLinkSent = true;
+    }
+  } catch (err) {
+    console.error('[provisionLeadAccount] signInWithOtp threw:', err);
+  }
+
+  return result;
 }
 
 export async function linkBookingsToProfile(email: string, profileId: string) {
