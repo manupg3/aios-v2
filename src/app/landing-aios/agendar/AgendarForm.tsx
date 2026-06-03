@@ -149,23 +149,40 @@ export function AgendarForm({ slots, tz }: Props) {
             </h3>
           </div>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', margin: '0 0 14px', lineHeight: 1.55 }}>
-            {state.booking.magicLinkSent ? (
-              <>
-                Te mandamos un <strong>link mágico</strong> a{' '}
-                <strong>{state.booking.clientEmail}</strong>. Clickealo y entrás al portal sin
-                contraseña — usalo cuando quieras.
-              </>
-            ) : (
-              <>
-                Tu cuenta queda lista para{' '}
-                <strong>{state.booking.clientEmail}</strong>. Si no recibís el link mágico, podés{' '}
-                <a href="/portal-hub/login" style={{ color: 'var(--text)', textDecoration: 'underline' }}>
-                  iniciar sesión acá
-                </a>{' '}
-                con tu email.
-              </>
-            )}
+            Tu cuenta queda lista para <strong>{state.booking.clientEmail}</strong>. Entrá directo
+            con el botón de acá abajo — no hace falta contraseña.
           </p>
+          {state.booking.magicLink ? (
+            <a
+              href={state.booking.magicLink}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                background: 'var(--text)',
+                color: '#fff',
+                padding: '11px 20px',
+                borderRadius: 10,
+                textDecoration: 'none',
+                fontSize: 14,
+                fontWeight: 600,
+                marginBottom: 18,
+              }}
+            >
+              Entrar al portal ahora
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+          ) : (
+            <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: '0 0 18px' }}>
+              Si el botón no aparece, entrá a{' '}
+              <a href="/portal-hub/login" style={{ color: 'var(--text)', textDecoration: 'underline' }}>
+                /portal-hub/login
+              </a>{' '}
+              con tu email y pedinos un link nuevo.
+            </p>
+          )}
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
             <div
               style={{

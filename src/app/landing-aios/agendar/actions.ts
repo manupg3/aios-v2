@@ -14,7 +14,7 @@ export type SubmitBookingState =
         endAt: string;
         clientEmail: string;
         teamMemberName: string;
-        magicLinkSent: boolean;
+        magicLink: string | null;
         accountCreated: boolean;
       };
     }
@@ -99,7 +99,7 @@ export async function submitBooking(
       endAt: result.booking.end_at,
       clientEmail: result.booking.client_email,
       teamMemberName: result.teamMember.name,
-      magicLinkSent: provision.magicLinkSent,
+      magicLink: provision.magicLink,
       accountCreated: provision.accountCreated,
     },
   };

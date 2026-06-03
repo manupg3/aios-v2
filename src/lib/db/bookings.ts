@@ -1,5 +1,4 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient as createPublicClient } from '@/lib/supabase/server';
 
 export const BOOKING_TZ = 'America/Argentina/Buenos_Aires';
 
@@ -270,7 +269,12 @@ export async function updateBookingStatus(
 export type ProvisionLeadResult = {
   profileId: string | null;
   accountCreated: boolean;
-  magicLinkSent: boolean;
+  /**
+   * One-time magic link the lead can use to enter the portal. We hand it
+   * back to the success page so the user can click straight in — no email
+   * round-trip required and no PKCE cookie dependency.
+   */
+  magicLink: string | null;
 };
 
 /**
@@ -293,7 +297,7 @@ export async function provisionLeadAccount(input: {
 }): Promise<ProvisionLeadResult> {
   const admin = createAdminClient();
   const email = input.clientEmail.toLowerCase();
-  const result: ProvisionLeadResult = { profileId: null, accountCreated: false, magicLinkSent: false };
+  const result: ProvisionLeadResult = { profileId: null, accountCreated: false, magicLink: null };
 
   // Look up an existing auth user by email. Supabase admin SDK has no
   // get-by-email helper, so we page through listUsers — fine at our volume.
@@ -364,24 +368,26 @@ export async function provisionLeadAccount(input: {
     }
   }
 
-  // Send the magic link via Supabase Auth (uses their built-in email service —
-  // no Resend setup needed). shouldCreateUser=false because we already did.
+  // Generate a non-PKCE magic link with the admin client. signInWithOtp would
+  // have triggered Supabase to send the email, but it uses a PKCE flow that
+  // requires the verifier cookie to be present in the user's browser at
+  // callback time — which fails when the link is initiated server-side from
+  // the landing domain and clicked on the app subdomain. generateLink
+  // returns a token_hash URL that the /auth/callback route already handles
+  // via verifyOtp, no cookies needed.
   try {
-    const supabase = await createPublicClient();
-    const { error } = await supabase.auth.signInWithOtp({
+    const { data, error } = await admin.auth.admin.generateLink({
+      type: 'magiclink',
       email,
-      options: {
-        shouldCreateUser: !userId,
-        emailRedirectTo: input.redirectTo,
-      },
+      options: { redirectTo: input.redirectTo },
     });
     if (error) {
-      console.error('[provisionLeadAccount] signInWithOtp:', error);
+      console.error('[provisionLeadAccount] generateLink:', error);
     } else {
-      result.magicLinkSent = true;
+      result.magicLink = data.properties?.action_link ?? null;
     }
   } catch (err) {
-    console.error('[provisionLeadAccount] signInWithOtp threw:', err);
+    console.error('[provisionLeadAccount] generateLink threw:', err);
   }
 
   return result;
