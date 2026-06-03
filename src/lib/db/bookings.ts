@@ -368,13 +368,13 @@ export async function provisionLeadAccount(input: {
     }
   }
 
-  // Generate a non-PKCE magic link with the admin client. signInWithOtp would
-  // have triggered Supabase to send the email, but it uses a PKCE flow that
-  // requires the verifier cookie to be present in the user's browser at
-  // callback time — which fails when the link is initiated server-side from
-  // the landing domain and clicked on the app subdomain. generateLink
-  // returns a token_hash URL that the /auth/callback route already handles
-  // via verifyOtp, no cookies needed.
+  // Build a magic link that bypasses Supabase's /auth/v1/verify endpoint
+  // entirely. generateLink hands us the hashed_token; we paste it straight
+  // into our /auth/callback URL along with type=magiclink. The callback
+  // route calls verifyOtp({ token_hash, type }) which authenticates the
+  // user without any PKCE state or hash-fragment client-side parsing — both
+  // of which broke when the link was initiated server-side on the landing
+  // domain and clicked on the app subdomain.
   try {
     const { data, error } = await admin.auth.admin.generateLink({
       type: 'magiclink',
@@ -383,8 +383,11 @@ export async function provisionLeadAccount(input: {
     });
     if (error) {
       console.error('[provisionLeadAccount] generateLink:', error);
-    } else {
-      result.magicLink = data.properties?.action_link ?? null;
+    } else if (data.properties?.hashed_token) {
+      const url = new URL(input.redirectTo);
+      url.searchParams.set('token_hash', data.properties.hashed_token);
+      url.searchParams.set('type', 'magiclink');
+      result.magicLink = url.toString();
     }
   } catch (err) {
     console.error('[provisionLeadAccount] generateLink threw:', err);
