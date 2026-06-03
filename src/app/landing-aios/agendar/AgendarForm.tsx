@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import s from '../landing-aios.module.css';
 import { submitBooking, type SubmitBookingState } from './actions';
 import type { AvailableSlot } from '@/lib/db/bookings';
@@ -145,105 +145,34 @@ export function AgendarForm({ slots, tz }: Props) {
     >
       <section>
         <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 6px', color: 'var(--text)' }}>
-          1. Elegí un día
+          1. Elegí día y horario
         </h2>
         <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: '0 0 14px' }}>
-          Horarios en {tz.replace(/_/g, ' ')} · L-V 10:00-18:00
+          {tz.replace(/_/g, ' ')} · L-V 10:00-18:00
         </p>
+
         {grouped.length === 0 ? (
           <div
             style={{
-              padding: 24,
+              padding: 20,
               border: '1px dashed var(--border)',
-              borderRadius: 12,
+              borderRadius: 10,
               textAlign: 'center',
               fontSize: 13,
               color: 'var(--text-3)',
             }}
           >
-            No hay horarios disponibles en las próximas dos semanas. Escribinos a{' '}
-            <a href="mailto:hola@aios.studio">hola@aios.studio</a> y te buscamos uno.
+            No hay horarios en las próximas dos semanas. Escribinos a{' '}
+            <a href="mailto:hola@aios.studio">hola@aios.studio</a>.
           </div>
         ) : (
-          <>
-            <div
-              style={{
-                display: 'flex',
-                gap: 8,
-                overflowX: 'auto',
-                paddingBottom: 4,
-                marginBottom: 16,
-              }}
-            >
-              {grouped.map(([day, daySlots]) => {
-                const active = day === activeDay;
-                const sample = new Date(daySlots[0].start);
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    onClick={() => setActiveDay(day)}
-                    aria-pressed={active}
-                    style={{
-                      flex: '0 0 auto',
-                      padding: '10px 14px',
-                      border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
-                      background: active ? 'var(--text)' : '#fff',
-                      color: active ? '#fff' : 'var(--text)',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      textTransform: 'capitalize',
-                      transition: 'background 80ms, border-color 80ms',
-                    }}
-                  >
-                    {dayFmt.format(sample)} · {daySlots.length}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
-                gap: 8,
-              }}
-            >
-              {(grouped.find(([d]) => d === activeDay)?.[1] ?? []).map((slot) => {
-                const start = new Date(slot.start);
-                const value = `${slot.start}|${slot.end}`;
-                const active = selectedSlot === value;
-                return (
-                  <label
-                    key={value}
-                    style={{
-                      padding: '10px 12px',
-                      border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
-                      borderRadius: 10,
-                      textAlign: 'center',
-                      fontSize: 13,
-                      cursor: 'pointer',
-                      background: active ? 'var(--text)' : '#fff',
-                      color: active ? '#fff' : 'var(--text)',
-                      transition: 'background 80ms, border-color 80ms',
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="slot"
-                      value={value}
-                      checked={active}
-                      onChange={() => setSelectedSlot(value)}
-                      style={{ display: 'none' }}
-                    />
-                    {timeFmt.format(start)}
-                  </label>
-                );
-              })}
-            </div>
-          </>
+          <SlotSelector
+            grouped={grouped}
+            activeDay={activeDay}
+            setActiveDay={setActiveDay}
+            selectedSlot={selectedSlot}
+            setSelectedSlot={setSelectedSlot}
+          />
         )}
       </section>
 
@@ -357,5 +286,254 @@ export function AgendarForm({ slots, tz }: Props) {
         </button>
       </div>
     </form>
+  );
+}
+
+type SlotSelectorProps = {
+  grouped: Array<[string, AvailableSlot[]]>;
+  activeDay: string;
+  setActiveDay: (d: string) => void;
+  selectedSlot: string;
+  setSelectedSlot: (v: string) => void;
+};
+
+function SlotSelector({
+  grouped,
+  activeDay,
+  setActiveDay,
+  selectedSlot,
+  setSelectedSlot,
+}: SlotSelectorProps) {
+  const [openMenu, setOpenMenu] = useState<'day' | 'time' | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!wrapperRef.current?.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [openMenu]);
+
+  const dayEntry = grouped.find(([d]) => d === activeDay) ?? grouped[0];
+  const daySample = dayEntry ? new Date(dayEntry[1][0].start) : null;
+  const slotsForDay = dayEntry?.[1] ?? [];
+  const selectedDate = selectedSlot ? new Date(selectedSlot.split('|')[0]) : null;
+
+  return (
+    <div
+      ref={wrapperRef}
+      style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, position: 'relative' }}
+    >
+      <Trigger
+        label="Día"
+        value={daySample ? dayFmt.format(daySample) : 'Elegí día'}
+        open={openMenu === 'day'}
+        onClick={() => setOpenMenu(openMenu === 'day' ? null : 'day')}
+      />
+      <Trigger
+        label="Horario"
+        value={selectedDate ? timeFmt.format(selectedDate) : 'Elegí horario'}
+        muted={!selectedDate}
+        open={openMenu === 'time'}
+        onClick={() => setOpenMenu(openMenu === 'time' ? null : 'time')}
+      />
+
+      {openMenu === 'day' && (
+        <Popover>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))',
+              gap: 6,
+            }}
+          >
+            {grouped.map(([day, daySlots]) => {
+              const active = day === activeDay;
+              const sample = new Date(daySlots[0].start);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => {
+                    setActiveDay(day);
+                    setSelectedSlot('');
+                    setOpenMenu('time');
+                  }}
+                  style={{
+                    padding: '9px 10px',
+                    border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
+                    background: active ? 'var(--text)' : '#fff',
+                    color: active ? '#fff' : 'var(--text)',
+                    borderRadius: 8,
+                    fontSize: 12.5,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    textTransform: 'capitalize',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div>{dayFmt.format(sample)}</div>
+                  <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 1 }}>
+                    {daySlots.length} {daySlots.length === 1 ? 'slot' : 'slots'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </Popover>
+      )}
+
+      {openMenu === 'time' && (
+        <Popover>
+          {slotsForDay.length === 0 ? (
+            <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0, padding: '4px 2px' }}>
+              Elegí primero un día para ver los horarios.
+            </p>
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))',
+                gap: 6,
+              }}
+            >
+              {slotsForDay.map((slot) => {
+                const start = new Date(slot.start);
+                const value = `${slot.start}|${slot.end}`;
+                const active = selectedSlot === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlot(value);
+                      setOpenMenu(null);
+                    }}
+                    style={{
+                      padding: '8px 10px',
+                      border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
+                      background: active ? 'var(--text)' : '#fff',
+                      color: active ? '#fff' : 'var(--text)',
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {timeFmt.format(start)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Popover>
+      )}
+    </div>
+  );
+}
+
+function Trigger({
+  label,
+  value,
+  muted,
+  open,
+  onClick,
+}: {
+  label: string;
+  value: string;
+  muted?: boolean;
+  open: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        padding: '11px 14px',
+        background: '#fff',
+        border: '1px solid ' + (open ? 'var(--text)' : 'var(--border)'),
+        borderRadius: 10,
+        cursor: 'pointer',
+        fontSize: 13,
+        textAlign: 'left',
+        boxShadow: open ? '0 0 0 3px rgba(10,10,10,0.06)' : 'none',
+        transition: 'border-color 120ms, box-shadow 120ms',
+      }}
+    >
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <span style={{ fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-3)', fontWeight: 600 }}>
+          {label}
+        </span>
+        <span
+          style={{
+            fontSize: 13,
+            fontWeight: 500,
+            color: muted ? 'var(--text-3)' : 'var(--text)',
+            textTransform: 'capitalize',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {value}
+        </span>
+      </span>
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{
+          color: 'var(--text-3)',
+          transform: open ? 'rotate(180deg)' : 'none',
+          transition: 'transform 120ms',
+          flexShrink: 0,
+        }}
+      >
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
+  );
+}
+
+function Popover({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="dialog"
+      style={{
+        position: 'absolute',
+        top: 'calc(100% + 6px)',
+        left: 0,
+        right: 0,
+        background: '#fff',
+        border: '1px solid var(--border)',
+        borderRadius: 12,
+        boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+        padding: 12,
+        zIndex: 20,
+        maxHeight: 280,
+        overflowY: 'auto',
+      }}
+    >
+      {children}
+    </div>
   );
 }
