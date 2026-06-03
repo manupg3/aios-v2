@@ -118,10 +118,17 @@ export function generateCandidateSlots(
   slotDurationMinutes: number,
 ): Slot[] {
   const slots: Slot[] = [];
-  const cursor = new Date(from);
+  const DAY_MS = 24 * 60 * 60_000;
+  // Iterate from one UTC day before `from` to one UTC day after `to`. Reason:
+  // for negative-offset timezones (ART is UTC-3) the UTC midnight of day D
+  // maps to local 21:00 of day D-1, so a naïve `from → to` UTC sweep can skip
+  // an entire local day at the boundary. The inner filter (`slotStart < from
+  // || slotEnd > to`) drops anything outside the requested range anyway.
+  const cursor = new Date(from.getTime() - DAY_MS);
   cursor.setUTCHours(0, 0, 0, 0);
+  const stopAt = to.getTime() + DAY_MS;
 
-  while (cursor < to) {
+  while (cursor.getTime() < stopAt) {
     const parts = localPartsAt(cursor);
     const dailyRules = rules.filter((r) => r.day_of_week === parts.dayOfWeek);
 
