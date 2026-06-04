@@ -193,55 +193,19 @@ export default function PricingPage() {
                     <tr>
                       <th scope="col">{t('pricing.compare.col.feature')}</th>
                       <th scope="col">{t('pricing.cards.projects.name')}</th>
-                      <th scope="col" className={s.compareThPopular}>
-                        {t('pricing.cards.subs.name')}
-                      </th>
+                      <th scope="col">{t('pricing.cards.subs.name')}</th>
                       <th scope="col">{t('pricing.cards.scale.name')}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {/* MODELO Y COMPROMISO */}
-                    <tr>
-                      <td colSpan={4} className={s.compareSection}>
-                        {t('pricing.compare.sec.model')}
-                      </td>
-                    </tr>
-                    <CompareRow t={t} k="billing" />
-                    <CompareRow t={t} k="commitment" />
-                    <CompareRow t={t} k="timeline" />
-                    <CompareRow t={t} k="scope" />
-
-                    {/* EQUIPO Y PROCESO */}
-                    <tr>
-                      <td colSpan={4} className={s.compareSection}>
-                        {t('pricing.compare.sec.team')}
-                      </td>
-                    </tr>
-                    <CompareRow t={t} k="team" />
-                    <CompareRow t={t} k="demos" />
-                    <CompareRow t={t} k="iterations" />
-                    <CompareRow t={t} k="docs" />
-
-                    {/* SOPORTE Y GARANTÍAS */}
-                    <tr>
-                      <td colSpan={4} className={s.compareSection}>
-                        {t('pricing.compare.sec.support')}
-                      </td>
-                    </tr>
-                    <CompareRow t={t} k="support" />
-                    <CompareRow t={t} k="response" />
-                    <CompareRow t={t} k="warranty" />
-
-                    {/* COMUNICACIÓN */}
-                    <tr>
-                      <td colSpan={4} className={s.compareSection}>
-                        {t('pricing.compare.sec.comms')}
-                      </td>
-                    </tr>
-                    <CompareRow t={t} k="reports" />
-                    <CompareRow t={t} k="meetings" />
-                    <CompareRow t={t} k="founders" />
-                    <CompareRow t={t} k="portal" />
+                    <AreaRow t={t} k="ai_agents" />
+                    <AreaRow t={t} k="automations" />
+                    <AreaRow t={t} k="ai_apps" />
+                    <AreaRow t={t} k="web" />
+                    <AreaRow t={t} k="strategy" />
+                    <AreaRow t={t} k="training" />
+                    <AreaRow t={t} k="support" />
+                    <AreaRow t={t} k="quality" />
                   </tbody>
                 </table>
               </div>
@@ -288,21 +252,36 @@ export default function PricingPage() {
   );
 }
 
-function CompareRow({ t, k }: { t: (key: string) => string; k: string }) {
+function AreaRow({ t, k }: { t: (key: string) => string; k: string }) {
   return (
     <tr>
       <th scope="row">{t(`pricing.compare.row.${k}.label`)}</th>
       <td>{renderCell(t(`pricing.compare.row.${k}.projects`))}</td>
-      <td className={s.compareTdPopular}>
-        {renderCell(t(`pricing.compare.row.${k}.subs`))}
-      </td>
+      <td>{renderCell(t(`pricing.compare.row.${k}.subs`))}</td>
       <td>{renderCell(t(`pricing.compare.row.${k}.scale`))}</td>
     </tr>
   );
 }
 
 function renderCell(value: string) {
-  if (value === '✓') return <span style={{ color: 'var(--green)', fontWeight: 700 }}>✓</span>;
-  if (value === '—') return <span style={{ color: 'var(--text-3)' }}>—</span>;
-  return value;
+  if (value === '—' || !value.trim())
+    return <span style={{ color: 'var(--text-3)' }}>—</span>;
+  // Bullet-separated values render as a stacked list so each offering is
+  // legible — e.g. "Asistente IA · Diagnóstico de IA".
+  const parts = value.split(' · ').filter(Boolean);
+  if (parts.length <= 1) return value;
+  return (
+    <span
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        textAlign: 'left',
+      }}
+    >
+      {parts.map((p) => (
+        <span key={p}>{p}</span>
+      ))}
+    </span>
+  );
 }
