@@ -6,6 +6,7 @@ import s from '../portal-hub.module.css';
 import { fmtMoney } from '../../admin-hub/_lib/format';
 import type { CatalogItem } from '../_lib/catalog';
 import { requestService, type RequestServiceState } from './actions';
+import { useTheme } from '../_components/ThemeShell';
 
 type Tab = 'projects' | 'subscriptions';
 
@@ -321,6 +322,7 @@ function CatalogItemDrawer({
   const isSubscription = item.kind === 'subscription';
   const ctaLabel = isSubscription ? 'Suscribirse' : 'Solicitar presupuesto';
   const reqType: 'subscribe' | 'quote' = isSubscription ? 'subscribe' : 'quote';
+  const { theme } = useTheme();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -350,7 +352,10 @@ function CatalogItemDrawer({
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <>
+    // themeScope re-declares the --surface/--text/etc tokens that .root
+    // owns, so var(...) lookups inside the drawer resolve even though we're
+    // outside the portal-hub root subtree now that we portaled to body.
+    <div className={s.themeScope} data-theme={theme}>
       <div
         className={s.drawerOverlay}
         onClick={onClose}
@@ -560,7 +565,7 @@ function CatalogItemDrawer({
           </p>
         )}
       </aside>
-    </>,
+    </div>,
     document.body,
   );
 }

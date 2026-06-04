@@ -55,6 +55,51 @@
   --glow:     radial-gradient(60% 60% at 30% 0%, rgba(80,84,216,0.05), transparent 70%);
 }
 
+/* themeScope — same variables as .root, no layout. Use on a wrapper around
+ * content rendered via createPortal into document.body (drawers, modals)
+ * so the var(--surface) / var(--text) / etc lookups still resolve when the
+ * children sit outside the .root subtree. */
+.themeScope {
+  --bg:       #08090a;
+  --surface:  #0f1011;
+  --surface-2:#16181b;
+  --surface-3:#1c1f23;
+  --border:   #23262b;
+  --border-2: #2c3037;
+  --text:     #f7f8f8;
+  --text-2:   #b4bcd0;
+  --text-3:   #6f7689;
+  --text-4:   #4a5160;
+  --accent:   #5e6ad2;
+  --accent-2: #7c84e0;
+  --accent-soft: rgba(94, 106, 210, 0.15);
+  --green:    #4cb782;
+  --amber:    #f2994a;
+  --pink:     #eb5757;
+  --blue:     #4ea1f3;
+  --purple:   #9b7ae0;
+  --shadow:   0 1px 0 rgba(255,255,255,0.02), 0 12px 36px -16px rgba(0,0,0,0.5);
+  color: var(--text);
+  font-family: 'Inter Tight', var(--font-inter-tight), var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.themeScope[data-theme="light"] {
+  --bg:       #fdfdfd;
+  --surface:  #ffffff;
+  --surface-2:#f5f6f8;
+  --surface-3:#eceff3;
+  --border:   #e4e7ec;
+  --border-2: #d4d9e0;
+  --text:     #0c0d10;
+  --text-2:   #3b3f47;
+  --text-3:   #6c727d;
+  --text-4:   #9aa0aa;
+  --accent:   #5054d8;
+  --accent-2: #7176e0;
+  --accent-soft: rgba(80, 84, 216, 0.10);
+  --shadow:   0 1px 2px rgba(15, 17, 21, 0.05), 0 12px 32px -18px rgba(15, 17, 21, 0.18);
+}
+
 /* ----------------------------------------- Shell layout */
 
 .shell {
