@@ -9,8 +9,8 @@ type Perk = { title: string; body: string; href: string; icon: React.ReactNode; 
 
 const PERKS: Perk[] = [
   {
-    title: 'Calculadora de ROI',
-    body: '6 casos reales por rubro. Ajustá variables y mirá ahorro y payback en vivo.',
+    title: 'Calculadora de retorno',
+    body: '6 casos reales por industria. Ajustá variables y mirá el ahorro mensual al instante.',
     href: '/portal-hub/roi-calculator',
     color: '#4cb782',
     icon: (
@@ -23,8 +23,8 @@ const PERKS: Perk[] = [
     ),
   },
   {
-    title: 'Case studies',
-    body: 'Problema, solución y métricas de proyectos concretos. Filtrá por industria.',
+    title: 'Casos de éxito',
+    body: 'Problemas, soluciones y resultados de proyectos reales. Filtrá por tu industria.',
     href: '/portal-hub/case-studies',
     color: '#9b7ae0',
     icon: (
@@ -38,7 +38,7 @@ const PERKS: Perk[] = [
   },
   {
     title: 'Tu consultoría',
-    body: 'La call que agendaste queda acá con el contexto y el resumen pos-call.',
+    body: 'La llamada que agendaste queda acá con el contexto y el resumen luego de la reunión.',
     href: '/portal-hub/consulting',
     color: '#5e6ad2',
     icon: (

@@ -34,13 +34,13 @@ export default async function CatalogPage() {
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" />
               </svg>
-              Modelo Aios
+              Cómo trabajamos
             </span>
-            <h2 className={s.heroTitle}>Build → Maintain</h2>
+            <h2 className={s.heroTitle}>Implementamos y acompañamos</h2>
             <p className={s.heroSub}>
-              Los <strong>proyectos</strong> tienen alcance y plazo definidos. Las{' '}
-              <strong>suscripciones</strong> mantienen vivo lo que construimos: monitoreo, ajustes,
-              soporte. La combinación es la que asegura que la IA siga sirviendo a 6 meses.
+              Los <strong>proyectos</strong> resuelven un problema concreto en un plazo definido.
+              Las <strong>suscripciones</strong> se aseguran que la solución siga dando resultados
+              mes a mes. La combinación es la que hace que el cambio realmente quede.
             </p>
           </div>
         </div>

@@ -68,8 +68,8 @@ function buildHtml({ name, email, password, loginUrl, callDateTime }: Omit<SendA
               <td style="padding:18px 32px;background:#fafaf8;border-top:1px solid #e6e6e3;">
                 <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#3a3a36;">Lo que vas a encontrar en el portal — todo gratis</p>
                 <p style="margin:0;font-size:12px;line-height:1.55;color:#8a8a82;">
-                  · Calculadora de ROI con 6 casos reales por rubro<br>
-                  · Biblioteca de case studies filtrable por industria<br>
+                  · Calculadora de retorno con 6 casos reales por industria<br>
+                  · Biblioteca de casos de éxito filtrable por industria<br>
                   · El detalle de tu consultoría agendada
                 </p>
               </td>
@@ -101,8 +101,8 @@ function buildText({ name, email, password, loginUrl, callDateTime }: Omit<SendA
     'Te recomendamos cambiar la contraseña la primera vez que entrés (Perfil → Cambiar contraseña).',
     '',
     'Lo que vas a encontrar adentro, todo gratis:',
-    '· Calculadora de ROI con 6 casos reales por rubro',
-    '· Biblioteca de case studies filtrable por industria',
+    '· Calculadora de retorno con 6 casos reales por industria',
+    '· Biblioteca de casos de éxito filtrable por industria',
     '· El detalle de tu consultoría agendada',
     '',
     'Si no agendaste una consultoría con Aios, ignorá este mail.',

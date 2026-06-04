@@ -57,8 +57,8 @@ export function CatalogTabs({
 
       <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: '0 0 16px' }}>
         {tab === 'projects'
-          ? 'A presupuestar según alcance. Entregables definidos, plazo cerrado.'
-          : 'Costo mensual fijo. Valor continuo, MRR predecible, alta inmediata.'}
+          ? 'Una solución concreta, plazo y alcance definidos.'
+          : 'Costo mensual fijo. Cuidamos las soluciones que ya están funcionando.'}
       </p>
 
       <div className={s.cardGrid}>

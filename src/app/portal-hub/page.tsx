@@ -180,12 +180,12 @@ export default async function PortalDashboard() {
                   style={{ background: 'linear-gradient(135deg, #4cb782 0%, #5e6ad2 100%)' }}
                 />
                 <div>
-                  <h3 className={s.serviceCardName}>Calculadora de ROI</h3>
+                  <h3 className={s.serviceCardName}>Calculadora de retorno</h3>
                   <p className={s.serviceCardTagline}>Cuánto te ahorra automatizar un proceso</p>
                 </div>
               </div>
               <p className={s.serviceCardBody}>
-                Cargá un caso real por rubro o ajustá tus propios números. Devuelve horas, ahorro mensual y payback.
+                Cargá un caso real por industria o ajustá tus propios números. Devuelve horas y ahorro mensual al instante.
               </p>
               <div className={s.serviceCardFoot}>
                 <span className={s.muted} style={{ fontSize: 11 }}>6 escenarios reales</span>
@@ -199,15 +199,15 @@ export default async function PortalDashboard() {
                   style={{ background: 'linear-gradient(135deg, #9b7ae0 0%, #5e6ad2 100%)' }}
                 />
                 <div>
-                  <h3 className={s.serviceCardName}>Case studies</h3>
+                  <h3 className={s.serviceCardName}>Casos de éxito</h3>
                   <p className={s.serviceCardTagline}>Cómo lo resolvimos en otras empresas</p>
                 </div>
               </div>
               <p className={s.serviceCardBody}>
-                Problema, solución, stack y métricas reales por rubro. Filtrá por industria para encontrar tu caso.
+                Problema, solución y resultados reales por industria. Filtrá para encontrar tu caso.
               </p>
               <div className={s.serviceCardFoot}>
-                <span className={s.muted} style={{ fontSize: 11 }}>8 casos · 8 rubros</span>
+                <span className={s.muted} style={{ fontSize: 11 }}>8 casos · 8 industrias</span>
                 <span className={s.linkText} style={{ fontSize: 12 }}>Explorar →</span>
               </div>
             </Link>

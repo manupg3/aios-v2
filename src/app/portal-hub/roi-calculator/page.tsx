@@ -10,7 +10,7 @@ export default function RoiCalculatorPage() {
       <Reveal variant="fadeUp" delay={0}>
         <header className={s.pageHead}>
           <div>
-            <h1 className={s.pageTitle}>Calculadora de ROI</h1>
+            <h1 className={s.pageTitle}>Calculadora de retorno</h1>
             <p className={s.pageSub}>
               Estimá cuánto te ahorra automatizar un proceso interno. Ajustá las variables y mirá el impacto mensual y anual.
             </p>

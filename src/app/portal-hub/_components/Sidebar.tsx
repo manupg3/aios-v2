@@ -33,8 +33,8 @@ export function Sidebar({ clientName, clientEmail }: { clientName: string; clien
     { href: '/catalog', label: 'Catálogo Aios', icon: ICON.catalog },
   ];
   const resources: Item[] = [
-    { href: '/portal-hub/roi-calculator', label: 'Calculadora ROI', icon: ICON.roi },
-    { href: '/portal-hub/case-studies', label: 'Case studies', icon: ICON.cases },
+    { href: '/portal-hub/roi-calculator', label: 'Calculadora de retorno', icon: ICON.roi },
+    { href: '/portal-hub/case-studies', label: 'Casos de éxito', icon: ICON.cases },
     { href: '/portal-hub/consulting', label: 'Consultoría gratuita', icon: ICON.consult },
   ];
   const account: Item[] = [
