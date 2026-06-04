@@ -184,12 +184,34 @@ function CatalogCard({
           className={s.serviceCardIcon}
           style={{ background: `linear-gradient(135deg, ${item.accent} 0%, var(--purple) 100%)` }}
         />
-        <div>
+        <div style={{ minWidth: 0, flex: 1 }}>
           <h3 className={s.serviceCardName}>{item.title}</h3>
-          <p className={s.serviceCardTagline}>{item.tagline}</p>
+          <p
+            className={s.serviceCardTagline}
+            style={{
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              minHeight: '2.6em',
+            }}
+          >
+            {item.tagline}
+          </p>
         </div>
       </div>
-      <p className={s.serviceCardBody}>{item.description}</p>
+      <p
+        className={s.serviceCardBody}
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+          minHeight: '4.6em',
+        }}
+      >
+        {item.description}
+      </p>
 
       <div>
         <div
@@ -204,7 +226,15 @@ function CatalogCard({
         >
           Incluye
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 4,
+            minHeight: 52,
+            alignContent: 'flex-start',
+          }}
+        >
           {item.deliverables.map((d) => (
             <span key={d} className={s.tag}>
               {d}

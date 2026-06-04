@@ -34,9 +34,9 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     unit: 'ai_ops',
     kind: 'subscription',
     title: 'Mantenimiento de IA',
-    tagline: 'Tus soluciones funcionando bien todo el año',
+    tagline: 'Soluciones IA funcionando siempre',
     description:
-      'Cuidamos las soluciones de IA y automatizaciones que tenés en marcha para que sigan dando resultados mes a mes. Vigilamos, ajustamos y mejoramos sin que tu equipo se tenga que ocupar.',
+      'Vigilamos y ajustamos tus soluciones IA en marcha para que sigan dando resultados, mes a mes.',
     monthlyPrice: 1800,
     deliverables: ['Vigilancia 24/7', 'Ajustes continuos', 'Control de gastos', 'Informe mensual'],
     accent: '#5e6ad2',
@@ -60,11 +60,11 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     unit: 'cto_fractional',
     kind: 'subscription',
     title: 'Dirección técnica part-time',
-    tagline: 'Liderazgo tecnológico sin contratar full-time',
+    tagline: 'Liderazgo tech sin contratar full-time',
     description:
-      'Una dirección técnica senior dedicada a tu empresa entre 3 y 5 días por semana. Define el plan tecnológico, acompaña al equipo y se asegura que cada peso invertido en software dé resultados.',
+      'Una dirección técnica senior 3 a 5 días por semana para definir el plan y acompañar al equipo.',
     monthlyPrice: 4800,
-    deliverables: ['Plan tecnológico trimestral', 'Acompañamiento al equipo', 'Selección de proveedores y talento', 'Reporte mensual a fundadores'],
+    deliverables: ['Plan trimestral', 'Acompañamiento técnico', 'Selección de talento', 'Reporte mensual'],
     accent: '#9b7ae0',
     timeline: 'Mensual · mínimo 3 meses',
     idealFor:
@@ -86,11 +86,11 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     unit: 'support_sla',
     kind: 'subscription',
     title: 'Soporte garantizado',
-    tagline: 'Respuesta rápida y app siempre actualizada',
+    tagline: 'Respuesta rápida y app al día',
     description:
-      'Garantía mensual sobre las aplicaciones que construimos para vos. Respondemos en menos de 4 horas si algo falla, mantenemos todo seguro y al día, y dejamos 10 horas mensuales para mejoras.',
+      'Respondemos en menos de 4 horas, mantenemos todo seguro y dejamos 10 horas mensuales para mejoras.',
     monthlyPrice: 1200,
-    deliverables: ['Respuesta urgente < 4 h', 'Actualizaciones de seguridad', '10 h de mejoras mensuales', 'Atención prioritaria'],
+    deliverables: ['Respuesta < 4 h', 'Updates de seguridad', '10 h mejoras/mes', 'Atención prioritaria'],
     accent: '#eb5757',
     timeline: 'Mensual · alta inmediata',
     idealFor:
@@ -111,12 +111,12 @@ const SUBSCRIPTIONS: CatalogItem[] = [
   {
     unit: 'team_training',
     kind: 'subscription',
-    title: 'Capacitación continua del equipo',
-    tagline: 'Tu equipo dominando IA en pocas semanas',
+    title: 'Capacitación del equipo',
+    tagline: 'Tu equipo dominando IA',
     description:
-      'Tu equipo aprende a usar inteligencia artificial en su día a día. Sesiones prácticas mensuales, atención semanal para resolver dudas y una biblioteca de recursos siempre disponible.',
+      'Sesiones prácticas mensuales y atención semanal para que tu equipo use IA en su día a día.',
     monthlyPrice: 1500,
-    deliverables: ['Sesiones prácticas mensuales', 'Atención semanal', 'Biblioteca interna', 'Soporte continuo'],
+    deliverables: ['Sesiones mensuales', 'Atención semanal', 'Biblioteca interna', 'Soporte continuo'],
     accent: '#f2994a',
     timeline: 'Mensual · resultados en 3-6 meses',
     idealFor:
@@ -138,11 +138,11 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     unit: 'quality_audit',
     kind: 'subscription',
     title: 'Revisión mensual de calidad',
-    tagline: 'Auditoría continua de tus soluciones IA',
+    tagline: 'Auditoría continua de tus soluciones',
     description:
-      'Cada mes revisamos cómo está funcionando tu inteligencia artificial en la realidad. Detectamos desvíos, comparamos contra los resultados esperados y te dejamos un informe con prioridades.',
+      'Cada mes revisamos tu IA en producción y te entregamos un informe con desvíos y prioridades.',
     monthlyPrice: 1200,
-    deliverables: ['Análisis de muestra real', 'Detección de desvíos', 'Informe ejecutivo', 'Mejoras aplicadas'],
+    deliverables: ['Análisis mensual', 'Detección de desvíos', 'Informe ejecutivo', 'Mejoras aplicadas'],
     accent: '#4ea1f3',
     timeline: 'Mensual · primer informe a las 3 semanas',
     idealFor:
@@ -171,11 +171,11 @@ const PROJECTS: CatalogItem[] = [
     unit: 'ai_audit',
     kind: 'project',
     title: 'Diagnóstico de IA',
-    tagline: 'Identificamos dónde la IA te da más resultados',
+    tagline: 'Dónde la IA te da más resultados',
     description:
-      'En dos semanas auditamos tu operación, identificamos las 3 oportunidades de mayor impacto y entregamos una versión funcional sobre el caso más prometedor. El primer paso ideal si todavía no sabés por dónde empezar.',
+      'Auditamos tu operación, priorizamos 3 oportunidades y entregamos una versión funcional en 2 semanas.',
     monthlyPrice: null,
-    deliverables: ['Auditoría de operaciones', '3 oportunidades priorizadas', 'Versión funcional', 'Plan de implementación'],
+    deliverables: ['Auditoría operativa', '3 oportunidades', 'Versión funcional', 'Plan a 6 meses'],
     accent: '#4cb782',
     timeline: '2 semanas',
     idealFor:
@@ -197,11 +197,11 @@ const PROJECTS: CatalogItem[] = [
     unit: 'agents',
     kind: 'project',
     title: 'Asistente inteligente a medida',
-    tagline: 'Un trabajador IA dedicado a tu operación',
+    tagline: 'Un trabajador IA para tu operación',
     description:
-      'Diseñamos, construimos y dejamos en marcha un asistente inteligente que ejecuta tareas reales de tu operación — atención a clientes, ventas, soporte, lo que necesites. Trabaja 24/7 sin sumar personal.',
+      'Diseñamos y dejamos en marcha un asistente que ejecuta tareas reales de tu operación, 24/7.',
     monthlyPrice: null,
-    deliverables: ['Diseño a medida', 'Conexión a tus sistemas', 'Panel de control', 'Capacitación a tu equipo'],
+    deliverables: ['Diseño a medida', 'Conexión a sistemas', 'Panel de control', 'Capacitación al equipo'],
     accent: '#5e6ad2',
     timeline: '5–8 semanas',
     idealFor:
@@ -223,9 +223,9 @@ const PROJECTS: CatalogItem[] = [
     unit: 'automations',
     kind: 'project',
     title: 'Automatización de procesos',
-    tagline: 'Tus sistemas conectados, sin trabajo manual',
+    tagline: 'Tus sistemas conectados sin trabajo manual',
     description:
-      'Automatizamos los procesos repetitivos entre tus sistemas — facturación, ventas, gestión de clientes, comunicaciones. Tu equipo deja de copiar y pegar entre aplicaciones.',
+      'Automatizamos procesos repetitivos entre tus sistemas. Tu equipo deja de copiar y pegar entre apps.',
     monthlyPrice: null,
     deliverables: ['Mapeo de procesos', 'Implementación', 'Documentación', 'Capacitación al equipo'],
     accent: '#f2994a',
@@ -249,11 +249,11 @@ const PROJECTS: CatalogItem[] = [
     unit: 'ai_apps',
     kind: 'project',
     title: 'Aplicación con IA a medida',
-    tagline: 'Productos digitales potenciados por inteligencia artificial',
+    tagline: 'Productos digitales potenciados por IA',
     description:
-      'Construimos aplicaciones a medida donde la inteligencia artificial es protagonista — asistentes con conocimiento privado, generación automática de documentos, recomendaciones inteligentes y más.',
+      'Construimos apps a medida donde la IA es protagonista — asistentes, generación de docs, recomendaciones.',
     monthlyPrice: null,
-    deliverables: ['Diagnóstico y diseño', 'Diseño de experiencia', 'Desarrollo completo', 'Puesta en producción'],
+    deliverables: ['Diseño y arquitectura', 'Experiencia (UX)', 'Desarrollo completo', 'Puesta en producción'],
     accent: '#9b7ae0',
     timeline: '8–12 semanas',
     idealFor:
@@ -275,11 +275,11 @@ const PROJECTS: CatalogItem[] = [
     unit: 'products',
     kind: 'project',
     title: 'Plataforma digital a medida',
-    tagline: 'De idea a producto en producción en 2-3 meses',
+    tagline: 'De idea a producto en 2-3 meses',
     description:
-      'Diseñamos y construimos productos digitales completos — desde la base hasta la facturación y el panel de administración. Listos para escalar desde el primer cliente.',
+      'Construimos tu producto digital completo — base, facturación y panel admin. Listo para escalar.',
     monthlyPrice: null,
-    deliverables: ['Arquitectura', 'Producto funcional', 'Panel de administración', 'Plan a 6 meses'],
+    deliverables: ['Arquitectura', 'Producto funcional', 'Panel admin', 'Plan a 6 meses'],
     accent: '#eb5757',
     timeline: '8–14 semanas',
     idealFor:
@@ -301,11 +301,11 @@ const PROJECTS: CatalogItem[] = [
     unit: 'web',
     kind: 'project',
     title: 'Sitio web o tienda online',
-    tagline: 'Sitios y tiendas que convierten visitantes en clientes',
+    tagline: 'Sitios y tiendas que convierten',
     description:
-      'Sitios web de alta conversión, tiendas online optimizadas y plataformas a medida. Diseño y desarrollo enfocado en velocidad, posicionamiento en buscadores y resultados de negocio.',
+      'Sitios web de alta conversión y tiendas online optimizadas. Velocidad, posicionamiento y resultados.',
     monthlyPrice: null,
-    deliverables: ['Diseño', 'Desarrollo', 'Posicionamiento en buscadores', 'Optimización de velocidad'],
+    deliverables: ['Diseño', 'Desarrollo', 'Posicionamiento SEO', 'Velocidad optimizada'],
     accent: '#4ea1f3',
     timeline: '3–6 semanas',
     idealFor:
@@ -329,9 +329,9 @@ const PROJECTS: CatalogItem[] = [
     title: 'Diagnóstico estratégico',
     tagline: 'Plan claro antes de invertir',
     description:
-      'Para empresas medianas y grandes que necesitan claridad antes de comprometer presupuesto. 3 semanas de entrevistas, análisis y un plan a 6-12 meses con estimaciones realistas.',
+      '3 semanas de entrevistas y análisis para entregarte un plan a 6-12 meses con estimaciones reales.',
     monthlyPrice: null,
-    deliverables: ['Entrevistas con referentes', 'Análisis de situación actual', 'Metas medibles', 'Plan a 6-12 meses'],
+    deliverables: ['Entrevistas a referentes', 'Análisis de situación', 'Metas medibles', 'Plan 6-12 meses'],
     accent: '#9b7ae0',
     timeline: '3 semanas',
     idealFor:
@@ -353,11 +353,11 @@ const PROJECTS: CatalogItem[] = [
     unit: 'sprint',
     kind: 'project',
     title: 'Implementación rápida acotada',
-    tagline: 'Una mejora puntual, entregada en un mes',
+    tagline: 'Una mejora puntual en un mes',
     description:
-      'Para cuando sabés exactamente qué necesitás pero no tenés tiempo de ejecutarlo. Alcance fijo, plazo fijo, sin sorpresas.',
+      'Para cuando sabés qué necesitás pero no tenés tiempo. Alcance fijo, plazo fijo, sin sorpresas.',
     monthlyPrice: null,
-    deliverables: ['Alcance acotado', 'Entrega en 4 semanas', 'Avances semanales', 'Documentación'],
+    deliverables: ['Alcance acotado', '4 semanas', 'Avances semanales', 'Documentación'],
     accent: '#f2a93b',
     timeline: '4 semanas',
     idealFor:
