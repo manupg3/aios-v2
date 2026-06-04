@@ -1,16 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { Reveal } from '../_components/Reveal';
 import { useT } from '../_lib/i18n';
 import s from '../landing-aios.module.css';
 import { catalog } from '@/app/portal-hub/_lib/catalog';
+import { RequestModal, type RequestModalMode } from './RequestModal';
 
 const freeItem = catalog.find((c) => c.kind === 'free');
 
 export default function PricingPage() {
   const t = useT();
   const faqs = ['1', '2', '3', '4'];
+  const [modal, setModal] = useState<RequestModalMode>(null);
   return (
     <>
       <section className={`${s.pageHero} ${s.gridBg}`}>
@@ -112,19 +115,19 @@ export default function PricingPage() {
                   <li>{t('pricing.cards.projects.i3')}</li>
                   <li>{t('pricing.cards.projects.i4')}</li>
                 </ul>
-                <Link
-                  href="/agendar"
+                <button
+                  type="button"
+                  onClick={() => setModal('project')}
                   className={`${s.btn} ${s.btnGhost}`}
                   style={{ justifyContent: 'center' }}
                 >
                   {t('pricing.cards.projects.cta')}
-                </Link>
+                </button>
               </div>
             </Reveal>
 
             <Reveal delay={120}>
-              <div className={`${s.engageCard} ${s.engagePop}`}>
-                <span className={s.engagePopBadge}>{t('engage.popular')}</span>
+              <div className={s.engageCard}>
                 <p className={s.engageName}>{t('pricing.cards.subs.name')}</p>
                 <p className={s.engagePrice}>
                   {t('pricing.cards.subs.price')}
@@ -137,13 +140,14 @@ export default function PricingPage() {
                   <li>{t('pricing.cards.subs.i3')}</li>
                   <li>{t('pricing.cards.subs.i4')}</li>
                 </ul>
-                <Link
-                  href="/agendar"
-                  className={`${s.btn} ${s.btnPrimary}`}
+                <button
+                  type="button"
+                  onClick={() => setModal('subscription')}
+                  className={`${s.btn} ${s.btnGhost}`}
                   style={{ justifyContent: 'center' }}
                 >
                   {t('pricing.cards.subs.cta')}
-                </Link>
+                </button>
               </div>
             </Reveal>
 
@@ -248,6 +252,8 @@ export default function PricingPage() {
           </Reveal>
         </div>
       </section>
+
+      <RequestModal key={modal ?? 'closed'} mode={modal} onClose={() => setModal(null)} />
     </>
   );
 }
