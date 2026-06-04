@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import { createPortal } from 'react-dom';
 import s from '../portal-hub.module.css';
 import { fmtMoney } from '../../admin-hub/_lib/format';
 import type { CatalogItem } from '../_lib/catalog';
@@ -163,7 +164,6 @@ function CatalogCard({
   const [state, setState] = useState<RequestServiceState>({ status: 'idle' });
 
   const isSubscription = item.kind === 'subscription';
-  const ctaLabel = isSubscription ? 'Suscribirse' : 'Presupuestar';
   const reqType: 'subscribe' | 'quote' = isSubscription ? 'subscribe' : 'quote';
 
   const doRequest = () => {
@@ -212,6 +212,13 @@ function CatalogCard({
         </div>
       </div>
 
+      {isSubscription && item.monthlyPrice !== null && (
+        <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--text-3)' }}>
+          <span className={s.serviceCardPrice}>{fmtMoney(item.monthlyPrice)}</span>
+          <span className={s.serviceCardCycle}> /mes</span>
+        </div>
+      )}
+
       <div
         style={{
           display: 'flex',
@@ -224,7 +231,13 @@ function CatalogCard({
           flexWrap: 'wrap',
         }}
       >
-        <PriceLabel item={item} />
+        <ActionButton
+          item={item}
+          contracted={contracted}
+          requested={requested}
+          pending={pending}
+          onClick={doRequest}
+        />
         <button
           type="button"
           onClick={onDetails}
@@ -241,28 +254,6 @@ function CatalogCard({
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={doRequest}
-        disabled={contracted || requested || pending}
-        className={`${s.btn} ${s.btnPrimary}`}
-        style={{
-          marginTop: 10,
-          width: '100%',
-          justifyContent: 'center',
-          opacity: contracted || requested || pending ? 0.6 : 1,
-          cursor: contracted || requested ? 'default' : pending ? 'wait' : 'pointer',
-        }}
-      >
-        {contracted
-          ? 'Ya contratado'
-          : requested
-          ? '✓ Solicitud enviada'
-          : pending
-          ? 'Enviando…'
-          : ctaLabel}
-      </button>
-
       {state.status === 'error' && (
         <p style={{ marginTop: 8, fontSize: 11.5, color: 'var(--pink, #eb5757)' }}>
           {state.message}
@@ -272,21 +263,42 @@ function CatalogCard({
   );
 }
 
-function PriceLabel({ item }: { item: CatalogItem }) {
-  if (item.kind === 'subscription' && item.monthlyPrice !== null) {
-    return (
-      <div>
-        <span className={s.serviceCardPrice}>{fmtMoney(item.monthlyPrice)}</span>
-        <span className={s.serviceCardCycle}> /mes</span>
-      </div>
-    );
-  }
+function ActionButton({
+  item,
+  contracted,
+  requested,
+  pending,
+  onClick,
+}: {
+  item: CatalogItem;
+  contracted: boolean;
+  requested: boolean;
+  pending: boolean;
+  onClick: () => void;
+}) {
+  const isSubscription = item.kind === 'subscription';
+  const baseLabel = isSubscription ? 'Suscribirse' : 'Presupuestar';
+  const label = contracted
+    ? 'Ya contratado'
+    : requested
+    ? '✓ Solicitud enviada'
+    : pending
+    ? 'Enviando…'
+    : baseLabel;
+
   return (
-    <div>
-      <span className={s.serviceCardPrice} style={{ fontSize: 15, fontWeight: 600 }}>
-        Presupuestar
-      </span>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={contracted || requested || pending}
+      className={`${s.btn} ${s.btnPrimary}`}
+      style={{
+        opacity: contracted || requested || pending ? 0.6 : 1,
+        cursor: contracted || requested ? 'default' : pending ? 'wait' : 'pointer',
+      }}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -332,15 +344,28 @@ function CatalogItemDrawer({
     });
   };
 
-  return (
+  // The drawer is only opened on user interaction (post-hydration), so
+  // document.body is always available by the time this branch runs. Guard
+  // against SSR rendering just in case some parent renders us eagerly.
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <>
-      <div className={s.drawerOverlay} onClick={onClose} aria-hidden="true" />
+      <div
+        className={s.drawerOverlay}
+        onClick={onClose}
+        aria-hidden="true"
+        // Sit above sidebar (sticky, no explicit z-index) and topbar (z-index 5).
+        style={{ zIndex: 1000 }}
+      />
       <aside
         className={s.drawerPanel}
         role="dialog"
         aria-modal="true"
         aria-label={`${item.title} — Cómo funciona`}
-        style={{ maxWidth: 540 }}
+        // The base panel CSS uses width: 400px; widen it and float it above
+        // every chrome layer (topbar 5, sidebar sticky, drawer overlay 1000).
+        style={{ width: 'min(720px, 96vw)', maxWidth: 'none', zIndex: 1001 }}
       >
         <div className={s.drawerHead}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flex: 1, minWidth: 0 }}>
@@ -491,7 +516,16 @@ function CatalogItemDrawer({
             background: 'var(--surface)',
           }}
         >
-          <PriceLabel item={item} />
+          {isSubscription && item.monthlyPrice !== null ? (
+            <div>
+              <span className={s.serviceCardPrice}>{fmtMoney(item.monthlyPrice)}</span>
+              <span className={s.serviceCardCycle}> /mes</span>
+            </div>
+          ) : (
+            <span style={{ fontSize: 12, color: 'var(--text-3)' }}>
+              A presupuestar según alcance
+            </span>
+          )}
           <button
             type="button"
             onClick={doRequest}
@@ -526,7 +560,8 @@ function CatalogItemDrawer({
           </p>
         )}
       </aside>
-    </>
+    </>,
+    document.body,
   );
 }
 
