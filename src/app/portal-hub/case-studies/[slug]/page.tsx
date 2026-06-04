@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const c = getCaseStudy(slug);
-  if (!c) return { title: 'Aios · Portal · Case study' };
+  if (!c) return { title: 'Aios · Portal · Caso de éxito' };
   return { title: `Aios · ${c.title}` };
 }
 
@@ -34,7 +34,7 @@ export default async function CaseStudyDetailPage({
               className={s.btnGhost}
               style={{ fontSize: 12, marginBottom: 8, display: 'inline-block' }}
             >
-              ← Volver a case studies
+              ← Volver a casos de éxito
             </Link>
             <h1 className={s.pageTitle}>{c.title}</h1>
             <p className={s.pageSub}>
@@ -80,10 +80,22 @@ export default async function CaseStudyDetailPage({
           </div>
           <div className={s.panelBodyPadded}>
             <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.6, margin: '0 0 16px' }}>{c.solution}</p>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: '0.05em',
+                textTransform: 'uppercase',
+                color: 'var(--text-3)',
+                marginBottom: 8,
+              }}
+            >
+              Qué hace la solución
+            </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {c.stack.map((tech) => (
+              {c.capabilities.map((capability) => (
                 <span
-                  key={tech}
+                  key={capability}
                   style={{
                     fontSize: 11.5,
                     padding: '4px 10px',
@@ -93,7 +105,7 @@ export default async function CaseStudyDetailPage({
                     color: 'var(--text-2)',
                   }}
                 >
-                  {tech}
+                  {capability}
                 </span>
               ))}
             </div>
@@ -110,7 +122,7 @@ export default async function CaseStudyDetailPage({
                 Si tu operación se parece a esta, podemos diseñar algo similar para vos.
               </span>
             </div>
-            <Link href="/portal-hub/services" className={`${s.btn} ${s.btnPrimary}`}>
+            <Link href="/portal-hub/catalog" className={`${s.btn} ${s.btnPrimary}`}>
               Quiero algo así
             </Link>
           </div>

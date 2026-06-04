@@ -19,6 +19,9 @@ const LABELS: Record<string, string> = {
   profile: 'Perfil',
   referrals: 'Referidos',
   partners: 'Partners',
+  'case-studies': 'Casos de éxito',
+  'roi-calculator': 'Calculadora de retorno',
+  consulting: 'Consultoría gratuita',
 };
 
 const DRAWER_META: Record<DrawerKind, { title: string; emptyText: string }> = {

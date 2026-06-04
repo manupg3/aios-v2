@@ -1,42 +1,35 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import s from '../portal-hub.module.css';
 import { CASE_STUDIES, INDUSTRY_LABEL, type Industry, serviceLabel } from './_data';
 
 type Filter = Industry | 'all';
 
+const industriesPresent = (() => {
+  const present = new Set<Industry>();
+  CASE_STUDIES.forEach((c) => present.add(c.industry));
+  return Array.from(present);
+})();
+
 export function CaseStudiesIndex() {
   const [filter, setFilter] = useState<Filter>('all');
 
-  const industries = useMemo(() => {
-    const present = new Set<Industry>();
-    CASE_STUDIES.forEach((c) => present.add(c.industry));
-    return Array.from(present);
-  }, []);
-
-  const filtered = useMemo(
-    () => (filter === 'all' ? CASE_STUDIES : CASE_STUDIES.filter((c) => c.industry === filter)),
-    [filter],
-  );
+  const filtered =
+    filter === 'all' ? CASE_STUDIES : CASE_STUDIES.filter((c) => c.industry === filter);
 
   return (
     <>
       <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 6,
-          marginBottom: 18,
-        }}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}
         role="tablist"
-        aria-label="Filtrar por rubro"
+        aria-label="Filtrar por industria"
       >
         <Chip active={filter === 'all'} onClick={() => setFilter('all')}>
           Todos · {CASE_STUDIES.length}
         </Chip>
-        {industries.map((it) => {
+        {industriesPresent.map((it) => {
           const count = CASE_STUDIES.filter((c) => c.industry === it).length;
           return (
             <Chip key={it} active={filter === it} onClick={() => setFilter(it)}>
@@ -57,7 +50,7 @@ export function CaseStudiesIndex() {
             fontSize: 13,
           }}
         >
-          Todavía no tenemos casos publicados para este rubro.
+          Todavía no tenemos casos publicados para esta industria.
         </div>
       ) : (
         <div
@@ -68,54 +61,137 @@ export function CaseStudiesIndex() {
           }}
         >
           {filtered.map((c) => (
-            <Link key={c.slug} href={`/portal-hub/case-studies/${c.slug}`} className={s.serviceCard}>
-              <span
-                className={s.serviceCardBadge}
-                style={{ background: 'rgba(94, 106, 210, 0.12)', color: 'var(--accent)' }}
-              >
-                {INDUSTRY_LABEL[c.industry]}
-              </span>
-              <div className={s.serviceCardHead}>
-                <div
-                  className={s.serviceCardIcon}
-                  style={{ background: `linear-gradient(135deg, ${c.accent} 0%, var(--purple) 100%)` }}
-                />
-                <div>
-                  <h3 className={s.serviceCardName}>{c.title}</h3>
-                  <p className={s.serviceCardTagline}>
-                    {serviceLabel(c.service)} · {c.timelineWeeks} semanas
-                  </p>
-                </div>
-              </div>
-              <p className={s.serviceCardBody}>{c.problem}</p>
+            <Link
+              key={c.slug}
+              href={`/portal-hub/case-studies/${c.slug}`}
+              className={s.serviceCard}
+              style={{ textDecoration: 'none' }}
+            >
+              {/* Top row: icon + industry chip. Title sits below, so it never collides
+                  with the chip and can take all available width. */}
               <div
                 style={{
                   display: 'flex',
-                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div
+                  className={s.serviceCardIcon}
+                  style={{
+                    background: `linear-gradient(135deg, ${c.accent} 0%, var(--purple) 100%)`,
+                  }}
+                />
+                <span
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    padding: '3px 8px',
+                    background: `${c.accent}1f`,
+                    color: c.accent,
+                    borderRadius: 4,
+                  }}
+                >
+                  {INDUSTRY_LABEL[c.industry]}
+                </span>
+              </div>
+
+              <div style={{ minWidth: 0 }}>
+                <h3
+                  className={s.serviceCardName}
+                  style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    minHeight: '2.8em',
+                  }}
+                >
+                  {c.title}
+                </h3>
+                <p className={s.serviceCardTagline} style={{ marginTop: 2 }}>
+                  {serviceLabel(c.service)} · {c.timelineWeeks} semanas
+                </p>
+              </div>
+
+              <p
+                className={s.serviceCardBody}
+                style={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: 3,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                  minHeight: '4.65em',
+                  margin: 0,
+                }}
+              >
+                {c.problem}
+              </p>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
                   gap: 6,
-                  padding: '10px 0',
+                  paddingTop: 10,
                   borderTop: '1px solid var(--border)',
                 }}
               >
-                {c.outcomes.map((o) => (
-                  <span
+                {c.outcomes.slice(0, 3).map((o) => (
+                  <div
                     key={o.label}
                     style={{
-                      fontSize: 11,
-                      padding: '3px 8px',
-                      background: 'var(--surface-2)',
-                      borderRadius: 4,
-                      color: 'var(--text-2)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 2,
+                      minWidth: 0,
                     }}
                   >
-                    <strong style={{ color: 'var(--text)' }}>{o.value}</strong> {o.label.toLowerCase()}
-                  </span>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 700,
+                        color: 'var(--text)',
+                        letterSpacing: '-0.01em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title={o.value}
+                    >
+                      {o.value}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        color: 'var(--text-3)',
+                        lineHeight: 1.3,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                        minHeight: '2.6em',
+                      }}
+                      title={o.label}
+                    >
+                      {o.label.toLowerCase()}
+                    </span>
+                  </div>
                 ))}
               </div>
-              <div className={s.serviceCardFoot}>
-                <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
-                  Stack: {c.stack.slice(0, 2).join(' · ')}
-                </span>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'flex-end',
+                  paddingTop: 4,
+                  marginTop: 'auto',
+                }}
+              >
                 <span className={s.linkText} style={{ fontSize: 12 }}>
                   Leer caso →
                 </span>
