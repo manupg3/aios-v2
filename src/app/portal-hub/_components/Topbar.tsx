@@ -44,12 +44,16 @@ export function Topbar({
   const [openDrawer, setOpenDrawer] = useState<DrawerKind | null>(null);
 
   const segments = path.split('/').filter(Boolean);
-  const crumbs = segments.map((seg, i) => {
+  // Synthetic root crumb so the dashboard ("/") always shows "Mi Portal"
+  // and deeper pages get a clickable parent.
+  const root = { href: '/', label: 'Mi Portal', isLast: segments.length === 0 };
+  const childCrumbs = segments.map((seg, i) => {
     const href = '/' + segments.slice(0, i + 1).join('/');
     const isLast = i === segments.length - 1;
     const label = LABELS[seg] ?? seg.replace(/[-_]/g, ' ');
     return { href, label, isLast };
   });
+  const crumbs = [root, ...childCrumbs];
 
   useEffect(() => {
     if (!openDrawer) return;
