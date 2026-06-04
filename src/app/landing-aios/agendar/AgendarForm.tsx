@@ -149,40 +149,49 @@ export function AgendarForm({ slots, tz }: Props) {
             </h3>
           </div>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', margin: '0 0 14px', lineHeight: 1.55 }}>
-            Tu cuenta queda lista para <strong>{state.booking.clientEmail}</strong>. Entrá directo
-            con el botón de acá abajo — no hace falta contraseña.
+            {state.booking.emailSent ? (
+              <>
+                Te mandamos las credenciales a{' '}
+                <strong>{state.booking.clientEmail}</strong>. Revisá tu bandeja (y promociones por
+                las dudas) y entrá al portal con esos datos.
+              </>
+            ) : (
+              <>
+                Tu cuenta queda lista para <strong>{state.booking.clientEmail}</strong>. Anotá la
+                contraseña temporal de acá abajo — te la dejamos disponible un único momento.
+              </>
+            )}
           </p>
-          {state.booking.magicLink ? (
-            <a
-              href={state.booking.magicLink}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: 'var(--text)',
-                color: '#fff',
-                padding: '11px 20px',
-                borderRadius: 10,
-                textDecoration: 'none',
-                fontSize: 14,
-                fontWeight: 600,
-                marginBottom: 18,
-              }}
-            >
-              Entrar al portal ahora
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14M13 5l7 7-7 7" />
-              </svg>
-            </a>
-          ) : (
-            <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: '0 0 18px' }}>
-              Si el botón no aparece, entrá a{' '}
-              <a href="/portal-hub/login" style={{ color: 'var(--text)', textDecoration: 'underline' }}>
-                /portal-hub/login
-              </a>{' '}
-              con tu email y pedinos un link nuevo.
-            </p>
+
+          {state.booking.initialPassword && (
+            <CredentialsBlock
+              email={state.booking.clientEmail}
+              password={state.booking.initialPassword}
+              emailSent={state.booking.emailSent}
+            />
           )}
+
+          <a
+            href={state.booking.loginUrl}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              background: 'var(--text)',
+              color: '#fff',
+              padding: '11px 20px',
+              borderRadius: 10,
+              textDecoration: 'none',
+              fontSize: 14,
+              fontWeight: 600,
+              marginBottom: 18,
+            }}
+          >
+            Entrar al portal
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 5l7 7-7 7" />
+            </svg>
+          </a>
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
             <div
               style={{
@@ -708,6 +717,112 @@ function Popover({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+    </div>
+  );
+}
+
+function CredentialsBlock({
+  email,
+  password,
+  emailSent,
+}: {
+  email: string;
+  password: string;
+  emailSent: boolean;
+}) {
+  const [copied, setCopied] = useState<'email' | 'password' | null>(null);
+
+  const copy = (value: string, key: 'email' | 'password') => {
+    navigator.clipboard?.writeText(value).then(() => {
+      setCopied(key);
+      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
+    });
+  };
+
+  return (
+    <div
+      style={{
+        background: '#fff',
+        border: '1px solid var(--border)',
+        borderRadius: 10,
+        marginBottom: 16,
+        overflow: 'hidden',
+      }}
+    >
+      <CredentialRow label="Email" value={email} copied={copied === 'email'} onCopy={() => copy(email, 'email')} />
+      <div style={{ height: 1, background: 'var(--border)' }} />
+      <CredentialRow
+        label="Contraseña temporal"
+        value={password}
+        mono
+        copied={copied === 'password'}
+        onCopy={() => copy(password, 'password')}
+      />
+      {!emailSent && (
+        <div
+          style={{
+            padding: '8px 14px',
+            background: 'rgba(242, 169, 59, 0.10)',
+            borderTop: '1px solid var(--border)',
+            fontSize: 11.5,
+            color: 'var(--text-3)',
+          }}
+        >
+          No pudimos enviar el mail (ver consola). Copiá la contraseña ahora — esta pantalla no se vuelve a mostrar.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CredentialRow({
+  label,
+  value,
+  mono,
+  copied,
+  onCopy,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-3)' }}>
+          {label}
+        </div>
+        <div
+          style={{
+            fontSize: 14,
+            color: 'var(--text)',
+            marginTop: 1,
+            fontFamily: mono ? "'SF Mono', Menlo, Consolas, monospace" : undefined,
+            letterSpacing: mono ? '0.02em' : undefined,
+            wordBreak: 'break-all',
+          }}
+        >
+          {value}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onCopy}
+        style={{
+          padding: '6px 10px',
+          fontSize: 11.5,
+          background: copied ? 'rgba(76, 183, 130, 0.18)' : '#fff',
+          color: copied ? '#4cb782' : 'var(--text-2)',
+          border: '1px solid var(--border)',
+          borderRadius: 6,
+          cursor: 'pointer',
+          flexShrink: 0,
+        }}
+      >
+        {copied ? 'Copiado' : 'Copiar'}
+      </button>
     </div>
   );
 }

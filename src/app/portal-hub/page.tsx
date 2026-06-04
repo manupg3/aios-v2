@@ -8,7 +8,6 @@ import { fmtMoney, fmtDate, SERVICE_LABEL } from '../admin-hub/_lib/format';
 import { StatusPill } from './_components/StatusPill';
 import { Reveal } from './_components/Reveal';
 import { BookingWelcomeModal } from './_components/BookingWelcomeModal';
-import { PasswordReminderBanner } from './_components/PasswordReminderBanner';
 
 export default async function PortalDashboard() {
   const supabase = await createClient();
@@ -22,11 +21,9 @@ export default async function PortalDashboard() {
 
   const meta = (user?.user_metadata ?? {}) as {
     source?: string;
-    has_password?: boolean;
     booking_welcome_seen_at?: string;
   };
   const cameFromBooking = meta.source === 'booking';
-  const needsPassword = cameFromBooking && meta.has_password === false;
   const showWelcomeModal = cameFromBooking && !meta.booking_welcome_seen_at;
 
   const activeSubs = subscriptions.filter(
@@ -46,10 +43,7 @@ export default async function PortalDashboard() {
 
   return (
     <>
-      {needsPassword && <PasswordReminderBanner />}
-      {showWelcomeModal && (
-        <BookingWelcomeModal firstName={firstName} needsPassword={needsPassword} />
-      )}
+      {showWelcomeModal && <BookingWelcomeModal firstName={firstName} />}
       <Reveal variant="fadeUp" delay={0}>
         <section className={s.heroCard}>
           <div className={s.heroCardContent}>

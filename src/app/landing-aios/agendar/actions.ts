@@ -14,8 +14,10 @@ export type SubmitBookingState =
         endAt: string;
         clientEmail: string;
         teamMemberName: string;
-        magicLink: string | null;
         accountCreated: boolean;
+        initialPassword: string | null;
+        emailSent: boolean;
+        loginUrl: string;
       };
     }
   | { status: 'error'; message: string };
@@ -80,13 +82,24 @@ export async function submitBooking(
   }
 
   const origin = await portalOrigin();
+  const callDateTime = new Intl.DateTimeFormat('es-AR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Argentina/Buenos_Aires',
+    hourCycle: 'h23',
+  }).format(new Date(result.booking.start_at));
+
   const provision = await provisionLeadAccount({
     bookingId: result.booking.id,
     clientName,
     clientEmail,
     company: company || null,
     industry: industry || null,
-    redirectTo: `${origin}/auth/callback?next=/`,
+    portalOrigin: origin,
+    callDateTime,
   });
 
   revalidatePath('/landing-aios/agendar');
@@ -99,8 +112,10 @@ export async function submitBooking(
       endAt: result.booking.end_at,
       clientEmail: result.booking.client_email,
       teamMemberName: result.teamMember.name,
-      magicLink: provision.magicLink,
       accountCreated: provision.accountCreated,
+      initialPassword: provision.initialPassword,
+      emailSent: provision.emailSent,
+      loginUrl: provision.loginUrl,
     },
   };
 }

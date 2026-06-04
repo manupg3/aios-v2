@@ -49,13 +49,7 @@ const PERKS: Perk[] = [
   },
 ];
 
-export function BookingWelcomeModal({
-  firstName,
-  needsPassword,
-}: {
-  firstName: string;
-  needsPassword: boolean;
-}) {
+export function BookingWelcomeModal({ firstName }: { firstName: string }) {
   const [open, setOpen] = useState(true);
   const [pending, startTransition] = useTransition();
 
@@ -179,48 +173,23 @@ export function BookingWelcomeModal({
           ))}
         </div>
 
-        {needsPassword && (
-          <div
-            style={{
-              margin: '0 26px 18px',
-              padding: 14,
-              border: '1px solid rgba(242, 169, 59, 0.3)',
-              background: 'rgba(242, 169, 59, 0.08)',
-              borderRadius: 10,
-              display: 'flex',
-              gap: 12,
-              alignItems: 'flex-start',
-            }}
-          >
-            <span
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                background: 'rgba(242, 169, 59, 0.18)',
-                color: 'var(--amber, #f2a93b)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </span>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
-                Pendiente: creá tu contraseña
-              </div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.5 }}>
-                Por ahora entrás con link mágico cada vez. Con una contraseña vas a poder entrar
-                directo a <code>app.aioshq.cloud/login</code>.
-              </div>
-            </div>
-          </div>
-        )}
+        <div
+          style={{
+            margin: '0 26px 18px',
+            padding: 12,
+            background: 'var(--surface-2, rgba(0,0,0,0.03))',
+            borderRadius: 8,
+            fontSize: 12.5,
+            color: 'var(--text-3)',
+            lineHeight: 1.5,
+          }}
+        >
+          Tip: si querés cambiar la contraseña que te mandamos por mail, andá a{' '}
+          <Link href="/reset-password" style={{ color: 'var(--text)', textDecoration: 'underline' }}>
+            Perfil → Cambiar contraseña
+          </Link>
+          .
+        </div>
 
         <div
           style={{
@@ -235,29 +204,10 @@ export function BookingWelcomeModal({
             type="button"
             onClick={close}
             disabled={pending}
-            className={`${s.btn}`}
-            style={{ background: 'transparent', borderColor: 'transparent', color: 'var(--text-2)' }}
+            className={`${s.btn} ${s.btnPrimary}`}
           >
-            Lo veo después
+            Empezar a explorar
           </button>
-          {needsPassword ? (
-            <Link
-              href="/reset-password"
-              onClick={close}
-              className={`${s.btn} ${s.btnPrimary}`}
-            >
-              Crear contraseña ahora
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={close}
-              disabled={pending}
-              className={`${s.btn} ${s.btnPrimary}`}
-            >
-              Empezar
-            </button>
-          )}
         </div>
       </div>
     </div>

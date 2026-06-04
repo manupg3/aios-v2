@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordLogin } from '@/lib/db/logins'
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -29,10 +30,22 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { ok: false, fieldErrors: zodToFieldErrors(parsed.error) }
   }
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data)
   if (error) {
+    await recordLogin({
+      email: parsed.data.email,
+      method: 'password',
+      success: false,
+      failureReason: error.message,
+    })
     return { ok: false, formError: 'Email o contraseña incorrectos.' }
   }
+  await recordLogin({
+    email: parsed.data.email,
+    userId: data.user?.id ?? null,
+    method: 'password',
+    success: true,
+  })
   redirect('/')
 }
 
@@ -140,10 +153,7 @@ export async function resetPassword(
       formError: 'El link expiró. Pedí uno nuevo desde "Olvidé mi contraseña".',
     }
   }
-  const { error } = await supabase.auth.updateUser({
-    password: parsed.data.password,
-    data: { ...(user.user_metadata ?? {}), has_password: true },
-  })
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) {
     return { ok: false, formError: error.message }
   }

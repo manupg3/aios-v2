@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { sendBookingCredentialsEmail } from '@/lib/email/booking-credentials';
 
 export const BOOKING_TZ = 'America/Argentina/Buenos_Aires';
 
@@ -270,12 +272,31 @@ export type ProvisionLeadResult = {
   profileId: string | null;
   accountCreated: boolean;
   /**
-   * One-time magic link the lead can use to enter the portal. We hand it
-   * back to the success page so the user can click straight in — no email
-   * round-trip required and no PKCE cookie dependency.
+   * Plaintext default password we set on the new account. Returned to the
+   * success page only when accountCreated=true so the user has a fallback
+   * if the credential email fails to deliver. Never persisted server-side.
    */
-  magicLink: string | null;
+  initialPassword: string | null;
+  /** True when the credentials email was successfully handed off to Resend. */
+  emailSent: boolean;
+  loginUrl: string;
 };
+
+const PASSWORD_CHARS =
+  'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+
+/**
+ * 14 chars, mixed-case alphanumeric. Skips look-alike characters
+ * (0/O/I/l/1) so anyone reading from email can type it without confusion.
+ */
+function generateInitialPassword(): string {
+  const bytes = randomBytes(14);
+  let out = '';
+  for (const b of bytes) {
+    out += PASSWORD_CHARS[b % PASSWORD_CHARS.length];
+  }
+  return `Aios-${out}`;
+}
 
 /**
  * Provisions a portal account for a lead that just booked a call. Creates the
@@ -293,11 +314,21 @@ export async function provisionLeadAccount(input: {
   clientEmail: string;
   company?: string | null;
   industry?: string | null;
-  redirectTo: string;
+  /** Used for the login URL in the credentials email + button. */
+  portalOrigin: string;
+  /** Human-friendly date/time string to show in the email body. */
+  callDateTime: string;
 }): Promise<ProvisionLeadResult> {
   const admin = createAdminClient();
   const email = input.clientEmail.toLowerCase();
-  const result: ProvisionLeadResult = { profileId: null, accountCreated: false, magicLink: null };
+  const loginUrl = `${input.portalOrigin}/login`;
+  const result: ProvisionLeadResult = {
+    profileId: null,
+    accountCreated: false,
+    initialPassword: null,
+    emailSent: false,
+    loginUrl,
+  };
 
   // Look up an existing auth user by email. Supabase admin SDK has no
   // get-by-email helper, so we page through listUsers — fine at our volume.
@@ -311,30 +342,33 @@ export async function provisionLeadAccount(input: {
     console.error('[provisionLeadAccount] listUsers:', err);
   }
 
-  // Create the auth user if we didn't find one. has_password=false signals
-  // that the user only has magic-link access until they set one — the portal
-  // surfaces a reminder banner while it stays false.
+  // Create the auth user with an auto-generated password. The lead receives
+  // those credentials by email and is expected to change the password from
+  // their profile after the first login. If a user with that email already
+  // exists (returning lead) we leave their password untouched.
   if (!userId) {
+    const password = generateInitialPassword();
     try {
       const { data, error } = await admin.auth.admin.createUser({
         email,
+        password,
         email_confirm: true,
         user_metadata: {
           role: 'client',
           name: input.clientName,
           source: 'booking',
-          has_password: false,
         },
       });
       if (error) {
-        // Race condition: another booking just created the same user.
         const msg = error.message?.toLowerCase() ?? '';
         if (!msg.includes('already') && !msg.includes('exists')) {
           console.error('[provisionLeadAccount] createUser:', error);
         }
+      } else if (data.user?.id) {
+        userId = data.user.id;
+        result.accountCreated = true;
+        result.initialPassword = password;
       }
-      userId = data.user?.id ?? null;
-      if (userId) result.accountCreated = true;
     } catch (err) {
       console.error('[provisionLeadAccount] createUser threw:', err);
     }
@@ -371,29 +405,19 @@ export async function provisionLeadAccount(input: {
     }
   }
 
-  // Build a magic link that bypasses Supabase's /auth/v1/verify endpoint
-  // entirely. generateLink hands us the hashed_token; we paste it straight
-  // into our /auth/callback URL along with type=magiclink. The callback
-  // route calls verifyOtp({ token_hash, type }) which authenticates the
-  // user without any PKCE state or hash-fragment client-side parsing — both
-  // of which broke when the link was initiated server-side on the landing
-  // domain and clicked on the app subdomain.
-  try {
-    const { data, error } = await admin.auth.admin.generateLink({
-      type: 'magiclink',
+  // Send the credentials email via Resend. Best-effort: if RESEND_API_KEY is
+  // unset or the API fails the booking still goes through and the success
+  // page falls back to displaying the password inline.
+  if (result.initialPassword) {
+    const send = await sendBookingCredentialsEmail({
+      to: email,
+      name: input.clientName,
       email,
-      options: { redirectTo: input.redirectTo },
+      password: result.initialPassword,
+      loginUrl,
+      callDateTime: input.callDateTime,
     });
-    if (error) {
-      console.error('[provisionLeadAccount] generateLink:', error);
-    } else if (data.properties?.hashed_token) {
-      const url = new URL(input.redirectTo);
-      url.searchParams.set('token_hash', data.properties.hashed_token);
-      url.searchParams.set('type', 'magiclink');
-      result.magicLink = url.toString();
-    }
-  } catch (err) {
-    console.error('[provisionLeadAccount] generateLink threw:', err);
+    result.emailSent = send.ok;
   }
 
   return result;
