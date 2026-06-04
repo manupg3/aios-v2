@@ -1221,6 +1221,108 @@
   flex-shrink: 0;
 }
 
+/* ─── Pricing comparison table ─── */
+.compareWrap {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.compareScroll {
+  overflow-x: auto;
+}
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 720px;
+}
+.compareTable thead th {
+  text-align: left;
+  padding: 18px 18px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.compareTable thead th:first-child {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-bottom: 16px;
+}
+.compareTable thead th:not(:first-child) {
+  text-align: center;
+  width: 22%;
+}
+.compareThPopular {
+  position: relative;
+  background: #fafaf6 !important;
+}
+.compareThPopular::before {
+  content: 'Más elegido';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  font-weight: 600;
+  background: var(--text);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+.compareTable tbody td,
+.compareTable tbody th {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  color: var(--text-2);
+  vertical-align: middle;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.compareTable tbody th {
+  text-align: left;
+  color: var(--text);
+  font-weight: 500;
+  width: 28%;
+  background: var(--surface);
+}
+.compareTable tbody td:not(:first-child) {
+  text-align: center;
+}
+.compareTable tbody td.compareTdPopular {
+  background: #fafaf6;
+}
+.compareTable tbody tr:last-child td,
+.compareTable tbody tr:last-child th {
+  border-bottom: none;
+}
+.compareSection {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3) !important;
+  background: var(--surface-2, #f5f5f3);
+  padding: 10px 18px !important;
+}
+.compareCheck {
+  color: var(--green);
+  font-weight: 700;
+}
+.compareDash {
+  color: var(--text-3);
+}
+
 /* ─── Trust strip / logos ─── */
 .logoStrip {
   display: grid;
