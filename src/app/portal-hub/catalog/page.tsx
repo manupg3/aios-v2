@@ -38,7 +38,7 @@ export default async function CatalogPage() {
             </span>
             <h2 className={s.heroTitle}>Build → Maintain</h2>
             <p className={s.heroSub}>
-              Los <strong>proyectos</strong> tienen scope cerrado y cobranza adelantada. Las{' '}
+              Los <strong>proyectos</strong> tienen alcance y plazo definidos. Las{' '}
               <strong>suscripciones</strong> mantienen vivo lo que construimos: monitoreo, ajustes,
               soporte. La combinación es la que asegura que la IA siga sirviendo a 6 meses.
             </p>
