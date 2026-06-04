@@ -185,15 +185,27 @@ function CatalogCard({
           style={{ background: `linear-gradient(135deg, ${item.accent} 0%, var(--purple) 100%)` }}
         />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <h3 className={s.serviceCardName}>{item.title}</h3>
+          <h3
+            className={s.serviceCardName}
+            style={{
+              display: '-webkit-box',
+              WebkitLineClamp: 1,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              minHeight: '1.4em',
+            }}
+          >
+            {item.title}
+          </h3>
           <p
             className={s.serviceCardTagline}
             style={{
               display: '-webkit-box',
-              WebkitLineClamp: 2,
+              WebkitLineClamp: 1,
               WebkitBoxOrient: 'vertical',
               overflow: 'hidden',
-              minHeight: '2.6em',
+              minHeight: '1.4em',
+              marginTop: 2,
             }}
           >
             {item.tagline}
@@ -207,7 +219,8 @@ function CatalogCard({
           WebkitLineClamp: 3,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          minHeight: '4.6em',
+          minHeight: '4.65em',
+          margin: 0,
         }}
       >
         {item.description}
@@ -228,15 +241,23 @@ function CatalogCard({
         </div>
         <div
           style={{
-            display: 'flex',
-            flexWrap: 'wrap',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
             gap: 4,
-            minHeight: 52,
-            alignContent: 'flex-start',
           }}
         >
-          {item.deliverables.map((d) => (
-            <span key={d} className={s.tag}>
+          {item.deliverables.slice(0, 4).map((d) => (
+            <span
+              key={d}
+              className={s.tag}
+              style={{
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                textAlign: 'center',
+              }}
+              title={d}
+            >
               {d}
             </span>
           ))}
