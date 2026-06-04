@@ -27,12 +27,22 @@ export function fmtRelative(iso: string, now = new Date('2026-05-31T16:00:00Z'))
 }
 
 export const SERVICE_LABEL: Record<string, string> = {
-  agents: 'Agentes',
-  automations: 'Automatizaciones',
-  ai_apps: 'Apps con IA',
-  products: 'Productos',
-  consulting: 'Consultoría',
-  web: 'Web',
+  // Projects
+  agents: 'Build de agente',
+  automations: 'Build de automatización',
+  ai_apps: 'App con IA',
+  products: 'MVP SaaS',
+  web: 'Web / e-commerce',
+  ai_audit: 'AI audit',
+  discovery: 'Discovery + roadmap',
+  sprint: 'Sprint de implementación',
+  // Subscriptions
+  ai_ops: 'AI Ops & mantenimiento',
+  cto_fractional: 'CTO fraccional',
+  team_training: 'Capacitación equipo',
+  support_sla: 'Soporte & SLA premium',
+  quality_audit: 'Audit mensual',
+  consulting: 'Consultoría gratuita',
 };
 
 export const STATUS_LABEL: Record<string, string> = {

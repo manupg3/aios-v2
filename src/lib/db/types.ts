@@ -1,10 +1,20 @@
 export type ServiceUnit =
+  // Project (presupuestado): scope cerrado, cobranza adelantada.
   | 'agents'
   | 'automations'
   | 'ai_apps'
   | 'products'
-  | 'consulting'
   | 'web'
+  | 'ai_audit'
+  | 'discovery'
+  | 'sprint'
+  // Subscription (mensual): valor continuo + mantenimiento + soporte.
+  | 'ai_ops'
+  | 'cto_fractional'
+  | 'team_training'
+  | 'support_sla'
+  | 'quality_audit'
+  | 'consulting'
 
 export type AccountStatus = 'lead' | 'active' | 'paused' | 'churned'
 export type SubscriptionStatus = 'active' | 'paused' | 'cancelled'

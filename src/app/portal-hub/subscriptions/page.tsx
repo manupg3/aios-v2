@@ -16,8 +16,11 @@ export default async function SubscriptionsPage() {
   const activeSubs = subscriptions.filter((sub) => sub.status === 'active');
   const monthlyServices = activeSubs
     .map((sub) => getCatalogItem(sub.unit))
-    .filter((c): c is NonNullable<typeof c> => !!c && c.cycle === 'monthly');
-  const monthlyTotal = monthlyServices.reduce((a, c) => a + c.startingPrice, 0);
+    .filter(
+      (c): c is NonNullable<typeof c> =>
+        !!c && c.kind === 'subscription' && c.monthlyPrice !== null,
+    );
+  const monthlyTotal = monthlyServices.reduce((a, c) => a + (c.monthlyPrice ?? 0), 0);
 
   const planName =
     monthlyServices.length === 0

@@ -70,7 +70,7 @@ export default async function ServicesPage() {
                     <div style={{ flex: 1 }}>
                       <h2 className={s.myServiceTitle}>{cat.title}</h2>
                       <p className={s.myServiceMeta}>
-                        {cat.tagline} · {cat.cycle === 'monthly' ? 'Suscripción mensual' : 'Por proyecto'}
+                        {cat.tagline} · {cat.kind === 'subscription' ? 'Suscripción mensual' : 'Proyecto a medida'}
                       </p>
                     </div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

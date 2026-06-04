@@ -282,7 +282,7 @@ export default async function PortalDashboard() {
                       </p>
                       <div className={s.serviceCardFoot}>
                         <span className={s.muted} style={{ fontSize: 11 }}>
-                          {cat.cycle === 'monthly' ? 'Plan mensual' : 'Por proyecto'}
+                          {cat.kind === 'subscription' ? 'Suscripción' : 'Proyecto'}
                         </span>
                         <span className={s.linkText} style={{ fontSize: 12 }}>Ver →</span>
                       </div>
