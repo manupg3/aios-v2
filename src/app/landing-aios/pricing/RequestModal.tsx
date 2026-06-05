@@ -53,24 +53,118 @@ const subscriptions = catalog.filter((c) => c.kind === 'subscription');
 const POPULAR_UNITS: Record<string, string> = {};
 
 // Project categories — tabs shown above the slider in step 1.
-// Each category lists at least 4 services; items can appear in more than one
-// category when they genuinely fit (e.g. automations for IA and for Sistemas).
+// Each `cards` entry maps to an underlying ServiceUnit but can override the
+// title/tagline/timeline so we can showcase a specific use-case (e.g. a
+// custom "Tienda online" card backed by the generic `web` unit) without
+// repeating literal catalog items across categories.
 type ProjectCategoryId = 'ai' | 'web' | 'strategy';
-const PROJECT_CATEGORIES: Array<{ id: ProjectCategoryId; label: string; units: ServiceUnit[] }> = [
+type ShowcaseCard = {
+  id: string;
+  unit: ServiceUnit;
+  title?: string;
+  tagline?: string;
+  timeline?: string;
+};
+const PROJECT_CATEGORIES: Array<{
+  id: ProjectCategoryId;
+  label: string;
+  cards: ShowcaseCard[];
+}> = [
   {
     id: 'ai',
     label: 'IA & Automatización',
-    units: ['ai_audit', 'agents', 'ai_apps', 'automations'],
+    cards: [
+      { id: 'ai_audit', unit: 'ai_audit' },
+      { id: 'agents', unit: 'agents' },
+      { id: 'ai_apps', unit: 'ai_apps' },
+      { id: 'automations', unit: 'automations' },
+      {
+        id: 'ai-chatbot',
+        unit: 'agents',
+        title: 'Chatbot de atención 24/7',
+        tagline: 'Resolvé consultas sin sumar headcount',
+        timeline: '4–6 semanas',
+      },
+      {
+        id: 'ai-analytics',
+        unit: 'ai_apps',
+        title: 'Análisis predictivo con IA',
+        tagline: 'Modelos que anticipan demanda y churn',
+        timeline: '8–10 semanas',
+      },
+    ],
   },
   {
     id: 'web',
     label: 'Web, Ecommerce & Sistemas',
-    units: ['web', 'products', 'ai_apps', 'automations', 'agents', 'ai_audit'],
+    cards: [
+      { id: 'web', unit: 'web' },
+      { id: 'products', unit: 'products' },
+      {
+        id: 'ecommerce',
+        unit: 'web',
+        title: 'Tienda online (ecommerce)',
+        tagline: 'Catálogo, checkout y pagos integrados',
+        timeline: '6–10 semanas',
+      },
+      {
+        id: 'landing',
+        unit: 'web',
+        title: 'Landing de alta conversión',
+        tagline: 'Página orientada a captar leads o ventas',
+        timeline: '3–5 semanas',
+      },
+      {
+        id: 'crm-erp',
+        unit: 'products',
+        title: 'CRM o ERP a medida',
+        tagline: 'Gestión interna sin atarte a un SaaS',
+        timeline: '10–14 semanas',
+      },
+      {
+        id: 'portal-clientes',
+        unit: 'products',
+        title: 'Portal de clientes',
+        tagline: 'Autoservicio para tus usuarios y partners',
+        timeline: '8–12 semanas',
+      },
+    ],
   },
   {
     id: 'strategy',
     label: 'Estrategia & Sprints',
-    units: ['discovery', 'sprint', 'ai_audit', 'agents'],
+    cards: [
+      { id: 'discovery', unit: 'discovery' },
+      { id: 'sprint', unit: 'sprint' },
+      {
+        id: 'roadmap',
+        unit: 'discovery',
+        title: 'Roadmap de producto',
+        tagline: 'Plan a 6 meses validado con datos',
+        timeline: '3 semanas',
+      },
+      {
+        id: 'workshop',
+        unit: 'discovery',
+        title: 'Workshop de descubrimiento',
+        tagline: 'Alineá producto + negocio en una semana',
+        timeline: '1 semana',
+      },
+      {
+        id: 'mvp',
+        unit: 'sprint',
+        title: 'MVP en 4 semanas',
+        tagline: 'Validá una idea con usuarios reales',
+        timeline: '4 semanas',
+      },
+      {
+        id: 'prototype',
+        unit: 'sprint',
+        title: 'Sprint de prototipado',
+        tagline: 'Diseño funcional listo para mostrar',
+        timeline: '2–3 semanas',
+      },
+    ],
   },
 ];
 
@@ -109,6 +203,10 @@ export function RequestPanel({
   const [tab, setTab] = useState<Tab>(isScale ? 'schedule' : 'know');
   const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<ServiceUnit | ''>('');
+  // The slider shows multiple showcase cards that can share the same
+  // underlying ServiceUnit. We track which card is highlighted by its id so
+  // a click on a sibling card doesn't visually look "already selected".
+  const [selectedCardId, setSelectedCardId] = useState<string>('');
   const [knownState, setKnownState] = useState<KnownRequestState>({ status: 'idle' });
   const [pending, setPending] = useState(false);
 
@@ -213,7 +311,16 @@ export function RequestPanel({
               <Step1Selection
                 items={items}
                 selected={selected}
-                onSelect={(u) => setSelected((prev) => (prev === u ? '' : u))}
+                selectedCardId={selectedCardId}
+                onToggle={(card) => {
+                  if (selectedCardId === card.id) {
+                    setSelectedCardId('');
+                    setSelected('');
+                  } else {
+                    setSelectedCardId(card.id);
+                    setSelected(card.unit);
+                  }
+                }}
               />
             ) : (
               <Step2Form
@@ -567,51 +674,64 @@ function StepIndicator({
 
 // ─── Step 1: catalog ───────────────────────────────────────────────
 
+type DisplayCard = {
+  id: string;
+  unit: ServiceUnit;
+  item: CatalogItem;
+};
+
 function Step1Selection({
   items,
   selected,
-  onSelect,
+  selectedCardId,
+  onToggle,
 }: {
   items: CatalogItem[];
   selected: ServiceUnit | '';
-  onSelect: (u: ServiceUnit) => void;
+  selectedCardId: string;
+  onToggle: (card: DisplayCard) => void;
 }) {
-  // Group items by category — only categorize when we have the full project
-  // catalog; subscriptions still render in a plain row.
+  // Build category groups with display cards. For each showcase entry, we
+  // start from the real catalog item for the underlying unit and merge in
+  // any title/tagline/timeline overrides, so the card looks consistent with
+  // the rest of the form (kind, price formatting, etc.).
   const grouped = useMemo(() => {
     const byUnit = new Map(items.map((it) => [it.unit, it] as const));
-    const groups = PROJECT_CATEGORIES.map((cat) => ({
-      ...cat,
-      items: cat.units
-        .map((u) => byUnit.get(u))
-        .filter((x): x is CatalogItem => Boolean(x)),
-    })).filter((g) => g.items.length > 0);
-    const uncategorized = items.filter(
-      (it) => !PROJECT_CATEGORIES.some((cat) => cat.units.includes(it.unit)),
-    );
-    if (uncategorized.length > 0) {
-      groups.push({ id: 'other' as ProjectCategoryId, label: 'Otros', units: [], items: uncategorized });
-    }
-    return groups;
+    return PROJECT_CATEGORIES.map((cat) => {
+      const cards: DisplayCard[] = cat.cards
+        .map((c) => {
+          const base = byUnit.get(c.unit);
+          if (!base) return null;
+          const item: CatalogItem = {
+            ...base,
+            title: c.title ?? base.title,
+            tagline: c.tagline ?? base.tagline,
+            timeline: c.timeline ?? base.timeline,
+          };
+          return { id: c.id, unit: c.unit, item };
+        })
+        .filter((x): x is DisplayCard => Boolean(x));
+      return { id: cat.id, label: cat.label, cards };
+    }).filter((g) => g.cards.length > 0);
   }, [items]);
 
-  const useCategories = grouped.length > 1;
+  // Subscriptions fall back to the original flat grid — categories only
+  // apply to the project catalog.
+  const useCategories = grouped.length > 0 && items.some((it) => it.kind === 'project');
 
-  // Track selected category — auto-jump when the user picks something
-  // outside the current tab (e.g. on hydration with a preselected unit).
   const [activeCat, setActiveCat] = useState<ProjectCategoryId>(grouped[0]?.id ?? 'ai');
-  // Only jump tabs when the current selection is NOT visible in the active
-  // category — otherwise picking an overlapping item would yank the user
-  // out of the tab they intentionally opened.
+  // Jump tabs only when the currently selected card lives outside the
+  // active category. Two cards can share an underlying unit, so we key the
+  // check on the card id rather than the unit.
   useEffect(() => {
-    if (!selected) return;
+    if (!selectedCardId) return;
     const inCurrent = grouped
       .find((g) => g.id === activeCat)
-      ?.items.some((i) => i.unit === selected);
+      ?.cards.some((c) => c.id === selectedCardId);
     if (inCurrent) return;
-    const found = grouped.find((g) => g.items.some((i) => i.unit === selected));
+    const found = grouped.find((g) => g.cards.some((c) => c.id === selectedCardId));
     if (found) setActiveCat(found.id);
-  }, [selected, grouped, activeCat]);
+  }, [selectedCardId, grouped, activeCat]);
 
   const activeGroup = grouped.find((g) => g.id === activeCat) ?? grouped[0];
 
@@ -621,7 +741,7 @@ function Step1Selection({
 
       {useCategories && (
         <CategoryTabs
-          categories={grouped.map((g) => ({ id: g.id, label: g.label, count: g.items.length }))}
+          categories={grouped.map((g) => ({ id: g.id, label: g.label, count: g.cards.length }))}
           active={activeCat}
           onChange={setActiveCat}
         />
@@ -630,9 +750,9 @@ function Step1Selection({
       {useCategories ? (
         <CardSlider
           key={activeGroup?.id}
-          items={activeGroup?.items ?? []}
-          selected={selected}
-          onSelect={onSelect}
+          cards={activeGroup?.cards ?? []}
+          selectedCardId={selectedCardId}
+          onToggle={onToggle}
         />
       ) : (
         <div
@@ -647,7 +767,7 @@ function Step1Selection({
               key={it.unit}
               item={it}
               active={selected === it.unit}
-              onClick={() => onSelect(it.unit)}
+              onClick={() => onToggle({ id: it.unit, unit: it.unit, item: it })}
             />
           ))}
         </div>
@@ -732,91 +852,108 @@ function CategoryTabs({
 }
 
 function CardSlider({
-  items,
-  selected,
-  onSelect,
+  cards,
+  selectedCardId,
+  onToggle,
 }: {
-  items: CatalogItem[];
-  selected: ServiceUnit | '';
-  onSelect: (u: ServiceUnit) => void;
+  cards: DisplayCard[];
+  selectedCardId: string;
+  onToggle: (card: DisplayCard) => void;
 }) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  // `step` is the index of the leftmost visible card; with 3 visible per
-  // viewport the centered card is `step + 1`. We snap card-by-card so the
-  // centered position smoothly walks across the row.
-  const [step, setStep] = useState(0);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const N = cards.length;
   const perView = 3;
-  const maxStep = Math.max(0, items.length - perView);
-  const hasOverflow = items.length > perView;
-  const centerIndex = step + 1;
-  // Extra vertical breathing room reserved below the row for the centered
-  // card to push into without clipping or overlapping the slider controls.
+  const hasOverflow = N > perView;
+  const GAP = 16;
   const CENTER_OFFSET = 18;
-
-  const goTo = (next: number) => {
-    const clamped = Math.max(0, Math.min(maxStep, next));
-    setStep(clamped);
-    const track = trackRef.current;
-    if (track) {
-      const firstCard = track.firstElementChild as HTMLElement | null;
-      if (!firstCard) return;
-      const cardWidth = firstCard.getBoundingClientRect().width;
-      const gap = 12;
-      track.scrollTo({ left: clamped * (cardWidth + gap), behavior: 'smooth' });
-    }
-  };
-
-  // Side arrows live outside the scrolling track so they never overlap a
-  // card. We reserve room on both sides with horizontal padding.
   const SIDE_GUTTER = 52;
+
+  // Track viewport width so we can compute pixel-perfect card widths and
+  // translate offsets — using percentages alone breaks because the inner row
+  // grows beyond 100%.
+  const [vpWidth, setVpWidth] = useState(0);
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const update = () => setVpWidth(el.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // `step` is the logical index of the leftmost visible card. We let it run
+  // outside [0, N) and silently snap it back after the transition so the
+  // user experiences a seamless loop.
+  const [step, setStep] = useState(0);
+  const [withTransition, setWithTransition] = useState(true);
+
+  useEffect(() => {
+    if (!hasOverflow) return;
+    if (step >= 0 && step < N) return;
+    const t = window.setTimeout(() => {
+      setWithTransition(false);
+      setStep(((step % N) + N) % N);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setWithTransition(true));
+      });
+    }, 320);
+    return () => window.clearTimeout(t);
+  }, [step, N, hasOverflow]);
+
+  const cardWidth = vpWidth > 0 ? (vpWidth - (perView - 1) * GAP) / perView : 0;
+  // Render two copies of the deck back-to-back so the row can advance past
+  // the end without hitting empty space before we silently rewind.
+  const rendered = hasOverflow ? [...cards, ...cards] : cards;
+  const offsetPx = step * (cardWidth + GAP);
+  // The card visually in the centre of the viewport — used to raise it.
+  const visualCenter = (((step + 1) % N) + N) % N;
 
   return (
     <div style={{ position: 'relative', paddingLeft: SIDE_GUTTER, paddingRight: SIDE_GUTTER }}>
       <div
-        ref={trackRef}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          const firstCard = el.firstElementChild as HTMLElement | null;
-          if (!firstCard) return;
-          const cardWidth = firstCard.getBoundingClientRect().width;
-          const gap = 16;
-          const unit = cardWidth + gap;
-          if (unit <= 0) return;
-          const next = Math.round(el.scrollLeft / unit);
-          if (next !== step) setStep(Math.max(0, Math.min(maxStep, next)));
-        }}
+        ref={viewportRef}
         style={{
-          display: 'grid',
-          gridAutoFlow: 'column',
-          gridAutoColumns: 'calc((100% - 32px) / 3)',
-          gap: 16,
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          scrollbarWidth: 'none',
+          overflow: 'hidden',
           paddingTop: 8,
           paddingBottom: CENTER_OFFSET + 8,
         }}
       >
-        {items.map((it, i) => {
-          const isCenter = i === centerIndex;
-          return (
-            <div
-              key={it.unit}
-              style={{
-                scrollSnapAlign: 'start',
-                transform: isCenter ? `translateY(${CENTER_OFFSET}px)` : 'translateY(0)',
-                transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
-                display: 'flex',
-              }}
-            >
-              <CatalogChoice
-                item={it}
-                active={selected === it.unit}
-                onClick={() => onSelect(it.unit)}
-              />
-            </div>
-          );
-        })}
+        <div
+          style={{
+            display: 'flex',
+            gap: GAP,
+            transform: `translateX(-${offsetPx}px)`,
+            transition: withTransition
+              ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
+              : 'none',
+            willChange: 'transform',
+          }}
+        >
+          {rendered.map((card, i) => {
+            const logicalIndex = i % N;
+            const isCenter = logicalIndex === visualCenter;
+            const isActive = selectedCardId === card.id;
+            return (
+              <div
+                key={`${card.id}-${i}`}
+                style={{
+                  flex: `0 0 ${cardWidth}px`,
+                  maxWidth: cardWidth,
+                  transform: isCenter ? `translateY(${CENTER_OFFSET}px)` : 'translateY(0)',
+                  transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  display: 'flex',
+                }}
+              >
+                <CatalogChoice
+                  item={card.item}
+                  active={isActive}
+                  onClick={() => onToggle(card)}
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {hasOverflow && (
@@ -831,7 +968,7 @@ function CardSlider({
               alignItems: 'center',
             }}
           >
-            <SliderArrow direction="prev" disabled={step === 0} onClick={() => goTo(step - 1)} />
+            <SliderArrow direction="prev" onClick={() => setStep((s) => s - 1)} />
           </div>
           <div
             style={{
@@ -843,7 +980,7 @@ function CardSlider({
               alignItems: 'center',
             }}
           >
-            <SliderArrow direction="next" disabled={step >= maxStep} onClick={() => goTo(step + 1)} />
+            <SliderArrow direction="next" onClick={() => setStep((s) => s + 1)} />
           </div>
 
           <div
@@ -854,24 +991,27 @@ function CardSlider({
             }}
           >
             <div style={{ display: 'inline-flex', gap: 6 }}>
-              {Array.from({ length: maxStep + 1 }).map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Ir a la posición ${i + 1}`}
-                  onClick={() => goTo(i)}
-                  style={{
-                    width: i === step ? 20 : 6,
-                    height: 6,
-                    borderRadius: 999,
-                    border: 'none',
-                    padding: 0,
-                    background: i === step ? TEXT : 'rgba(10,10,10,0.18)',
-                    cursor: 'pointer',
-                    transition: 'width 160ms, background 160ms',
-                  }}
-                />
-              ))}
+              {Array.from({ length: N }).map((_, i) => {
+                const normalized = ((step % N) + N) % N;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Ir a la posición ${i + 1}`}
+                    onClick={() => setStep(i)}
+                    style={{
+                      width: i === normalized ? 20 : 6,
+                      height: 6,
+                      borderRadius: 999,
+                      border: 'none',
+                      padding: 0,
+                      background: i === normalized ? TEXT : 'rgba(10,10,10,0.18)',
+                      cursor: 'pointer',
+                      transition: 'width 160ms, background 160ms',
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
         </>
@@ -882,18 +1022,15 @@ function CardSlider({
 
 function SliderArrow({
   direction,
-  disabled,
   onClick,
 }: {
   direction: 'prev' | 'next';
-  disabled: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
       aria-label={direction === 'prev' ? 'Anterior' : 'Siguiente'}
       style={{
         width: 36,
@@ -901,14 +1038,13 @@ function SliderArrow({
         borderRadius: '50%',
         border: `1px solid ${BORDER}`,
         background: '#fff',
-        color: disabled ? TEXT_3 : TEXT,
+        color: TEXT,
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        cursor: disabled ? 'default' : 'pointer',
-        opacity: disabled ? 0.4 : 1,
-        boxShadow: disabled ? 'none' : '0 6px 14px -6px rgba(10,10,10,0.18)',
-        transition: 'background 140ms, border-color 140ms, opacity 140ms',
+        cursor: 'pointer',
+        boxShadow: '0 6px 14px -6px rgba(10,10,10,0.18)',
+        transition: 'background 140ms, border-color 140ms',
       }}
     >
       <ArrowIcon flip={direction === 'prev'} />
@@ -1398,8 +1534,8 @@ function CatalogChoice({
         flexDirection: 'column',
         gap: 8,
         boxShadow: active
-          ? `${SELECTED_RING}, 0 10px 24px -10px rgba(10,10,10,0.20)`
-          : '0 1px 2px rgba(10,10,10,0.03)',
+          ? `${SELECTED_RING}, 0 18px 36px -14px rgba(10,10,10,0.28)`
+          : '0 8px 20px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.04)',
         transition: 'background 160ms, border-color 160ms, box-shadow 160ms',
         minHeight: 168,
         width: '100%',
@@ -1407,13 +1543,15 @@ function CatalogChoice({
       }}
       onMouseEnter={(e) => {
         if (active) return;
-        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.18)';
-        e.currentTarget.style.boxShadow = '0 6px 14px -6px rgba(10,10,10,0.10)';
+        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.22)';
+        e.currentTarget.style.boxShadow =
+          '0 14px 30px -12px rgba(10,10,10,0.22), 0 3px 6px rgba(10,10,10,0.05)';
       }}
       onMouseLeave={(e) => {
         if (active) return;
         e.currentTarget.style.borderColor = BORDER;
-        e.currentTarget.style.boxShadow = '0 1px 2px rgba(10,10,10,0.03)';
+        e.currentTarget.style.boxShadow =
+          '0 8px 20px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.04)';
       }}
     >
       {/* Popular badge — uses the page's monochrome 'Más elegido' style */}
