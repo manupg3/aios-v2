@@ -19,18 +19,19 @@ export type RequestModalMode = 'project' | 'subscription' | null;
 
 // ─── Tokens ────────────────────────────────────────────────────────
 
-const ACCENT = '#5e6ad2';
-const ACCENT_DARK = '#4a55b8';
-const ACCENT_SOFT = 'rgba(94, 106, 210, 0.10)';
-const ACCENT_RING = '0 0 0 4px rgba(94, 106, 210, 0.18)';
-const GREEN = '#3a9269';
-const GREEN_SOFT = 'rgba(76, 183, 130, 0.15)';
-const AMBER = '#b47a1d';
-const BORDER = '#e6e6e3';
+// Monochrome page palette — no violet, no green badges. The only highlight
+// colors are the dark text colour and a tinted neutral surface for the
+// selected/active states.
 const TEXT = '#0c0d10';
 const TEXT_2 = '#3a3a36';
 const TEXT_3 = '#6f7689';
+const BORDER = '#e6e6e3';
 const SURFACE = '#fafaf6';
+const SURFACE_2 = '#f0f0eb';
+const SELECTED_SOFT = 'rgba(10, 10, 10, 0.04)';
+const SELECTED_RING = '0 0 0 4px rgba(10, 10, 10, 0.06)';
+// Error stays in a muted brick tone so people see what went wrong.
+const ERROR = '#b94646';
 
 const INDUSTRIES = [
   { value: '', label: 'Elegí tu rubro' },
@@ -193,7 +194,7 @@ export function RequestModal({
             maxWidth: 1040,
             maxHeight: '92vh',
             background: '#ffffff',
-            borderRadius: 16,
+            borderRadius: 10,
             border: '1px solid rgba(10, 10, 10, 0.08)',
             display: 'flex',
             flexDirection: 'column',
@@ -328,21 +329,17 @@ function Header({
         }}
       >
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Pill color={ACCENT} variant="solid" icon={isProject ? <FolderIcon /> : <RepeatIcon />}>
+          <Pill variant="solid" icon={isProject ? <FolderIcon /> : <RepeatIcon />}>
             {eyebrow}
           </Pill>
-          {!success && tab === 'know' && (
-            <Pill color={TEXT} variant="outline">
-              Paso {step} de 2
-            </Pill>
-          )}
+          {!success && tab === 'know' && <Pill variant="outline">Paso {step} de 2</Pill>}
           {!success && tab === 'schedule' && (
-            <Pill color={GREEN} variant="soft" icon={<ClockIcon />}>
+            <Pill variant="soft" icon={<ClockIcon />}>
               Llamada de 1 hora
             </Pill>
           )}
           {success && (
-            <Pill color={GREEN} variant="solid" icon={<CheckIcon />}>
+            <Pill variant="solid" icon={<CheckIcon />}>
               Listo
             </Pill>
           )}
@@ -436,7 +433,7 @@ function SegmentedTabs({
         gap: 4,
         background: '#fff',
         border: `1px solid ${BORDER}`,
-        borderRadius: 11,
+        borderRadius: 8,
       }}
     >
       <SegmentedTab
@@ -481,17 +478,14 @@ function SegmentedTab({
         gap: 8,
         padding: '9px 14px',
         border: 'none',
-        background: active
-          ? `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DARK} 100%)`
-          : 'transparent',
+        background: active ? TEXT : 'transparent',
         color: active ? '#fff' : TEXT_2,
         fontSize: 13,
         fontWeight: active ? 600 : 500,
         cursor: 'pointer',
-        borderRadius: 8,
+        borderRadius: 6,
         letterSpacing: '-0.005em',
         transition: 'background 160ms, color 160ms',
-        boxShadow: active ? '0 4px 14px -4px rgba(94,106,210,0.45)' : 'none',
       }}
     >
       <span style={{ display: 'inline-flex', opacity: active ? 1 : 0.8 }}>{icon}</span>
@@ -564,11 +558,7 @@ function StepIndicator({
                   width: 28,
                   height: 28,
                   borderRadius: '50%',
-                  background: active
-                    ? `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DARK} 100%)`
-                    : done
-                    ? GREEN
-                    : '#fff',
+                  background: active || done ? TEXT : '#fff',
                   border: active || done ? 'none' : `1.5px solid ${BORDER}`,
                   color: active || done ? '#fff' : TEXT_3,
                   fontSize: 12,
@@ -576,8 +566,7 @@ function StepIndicator({
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: active ? ACCENT_RING : 'none',
-                  transition: 'background 160ms, box-shadow 160ms',
+                  transition: 'background 160ms',
                 }}
               >
                 {done ? <SmallCheckIcon /> : n}
@@ -585,7 +574,7 @@ function StepIndicator({
               {labels[n - 1]}
             </button>
             {n === 1 && (
-              <span style={{ width: 42, height: 1, background: done ? GREEN : BORDER }} />
+              <span style={{ width: 42, height: 1, background: done ? TEXT : BORDER }} />
             )}
           </span>
         );
@@ -652,9 +641,9 @@ function Step2Form({
             alignItems: 'center',
             gap: 14,
             padding: '14px 16px',
-            background: ACCENT_SOFT,
-            border: `1.5px solid ${ACCENT}`,
-            borderRadius: 12,
+            background: SURFACE,
+            border: `1px solid ${BORDER}`,
+            borderRadius: 8,
             marginBottom: 22,
           }}
         >
@@ -662,14 +651,13 @@ function Step2Form({
             style={{
               width: 38,
               height: 38,
-              borderRadius: 10,
-              background: `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DARK} 100%)`,
+              borderRadius: 8,
+              background: TEXT,
               color: '#fff',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 12px -4px rgba(94,106,210,0.45)',
             }}
           >
             <CheckIcon />
@@ -680,7 +668,7 @@ function Step2Form({
                 fontSize: 10.5,
                 fontWeight: 700,
                 letterSpacing: '0.08em',
-                color: ACCENT,
+                color: TEXT_3,
                 marginBottom: 2,
               }}
             >
@@ -700,13 +688,13 @@ function Step2Form({
             onClick={onChangeSelected}
             style={{
               background: '#fff',
-              border: `1px solid ${ACCENT}`,
-              color: ACCENT,
+              border: `1px solid ${BORDER}`,
+              color: TEXT,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
               padding: '7px 12px',
-              borderRadius: 8,
+              borderRadius: 6,
               flexShrink: 0,
               display: 'inline-flex',
               alignItems: 'center',
@@ -840,7 +828,7 @@ function ScheduleBody({
                 border: active ? `1.5px solid ${TEXT}` : `1px solid ${BORDER}`,
                 background: active ? TEXT : '#fff',
                 color: active ? '#fff' : TEXT_2,
-                borderRadius: 9,
+                borderRadius: 6,
                 fontSize: 13,
                 fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
@@ -872,19 +860,16 @@ function ScheduleBody({
               key={value}
               style={{
                 padding: '11px 8px',
-                border: active ? `2px solid ${ACCENT}` : `1px solid ${BORDER}`,
-                background: active
-                  ? `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DARK} 100%)`
-                  : '#fff',
+                border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
+                background: active ? TEXT : '#fff',
                 color: active ? '#fff' : TEXT_2,
-                borderRadius: 9,
+                borderRadius: 6,
                 textAlign: 'center',
                 fontSize: 13,
                 fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
                 letterSpacing: '-0.005em',
-                boxShadow: active ? ACCENT_RING : 'none',
-                transition: 'background 160ms, color 160ms, border-color 160ms, box-shadow 160ms',
+                transition: 'background 160ms, color 160ms, border-color 160ms',
               }}
             >
               <input
@@ -1072,7 +1057,7 @@ function HelperLine({
         display: 'inline-flex',
         alignItems: 'center',
         gap: 8,
-        color: accent ? ACCENT : TEXT_3,
+        color: accent ? TEXT : TEXT_3,
         maxWidth: 460,
         fontSize: 12.5,
         lineHeight: 1.5,
@@ -1106,15 +1091,15 @@ function CatalogChoice({
         textAlign: 'left',
         padding: '16px 16px 14px',
         paddingRight: 42,
-        borderRadius: 14,
-        border: active ? `2px solid ${ACCENT}` : `1px solid ${BORDER}`,
-        background: active ? ACCENT_SOFT : '#fff',
+        borderRadius: 8,
+        border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
+        background: active ? SELECTED_SOFT : '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
         boxShadow: active
-          ? `${ACCENT_RING}, 0 12px 28px -12px rgba(94,106,210,0.35)`
+          ? `${SELECTED_RING}, 0 10px 24px -10px rgba(10,10,10,0.20)`
           : '0 1px 2px rgba(10,10,10,0.03)',
         transform: active ? 'translateY(-2px)' : 'translateY(0)',
         transition: 'background 160ms, border-color 160ms, box-shadow 160ms, transform 160ms',
@@ -1156,7 +1141,7 @@ function CatalogChoice({
         style={{
           fontSize: 14,
           fontWeight: 600,
-          color: active ? ACCENT : TEXT,
+          color: TEXT,
           letterSpacing: '-0.01em',
           lineHeight: 1.3,
           display: '-webkit-box',
@@ -1199,8 +1184,8 @@ function CatalogChoice({
             fontSize: 11,
             fontWeight: 700,
             padding: '3px 8px',
-            borderRadius: 6,
-            background: active ? ACCENT : 'rgba(10,10,10,0.06)',
+            borderRadius: 4,
+            background: active ? TEXT : 'rgba(10,10,10,0.06)',
             color: active ? '#fff' : TEXT_2,
             letterSpacing: '-0.005em',
           }}
@@ -1220,14 +1205,14 @@ function CatalogChoice({
           width: 22,
           height: 22,
           borderRadius: '50%',
-          background: active ? ACCENT : '#fff',
-          border: active ? `2px solid ${ACCENT}` : `1.5px solid ${BORDER}`,
+          background: active ? TEXT : '#fff',
+          border: active ? `2px solid ${TEXT}` : `1.5px solid ${BORDER}`,
           color: '#fff',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           transition: 'background 160ms, border-color 160ms',
-          boxShadow: active ? '0 0 0 3px rgba(94,106,210,0.25)' : 'none',
+          boxShadow: active ? '0 0 0 3px rgba(10,10,10,0.10)' : 'none',
         }}
         aria-hidden="true"
       >
@@ -1264,8 +1249,8 @@ function RequestSuccess({ state }: { state: SuccessState }) {
             width: 48,
             height: 48,
             borderRadius: '50%',
-            background: GREEN_SOFT,
-            color: GREEN,
+            background: TEXT,
+            color: '#fff',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1357,19 +1342,16 @@ function PrimaryButton({
         alignItems: 'center',
         gap: 6,
         padding: '11px 22px',
-        background: disabled
-          ? 'rgba(10,10,10,0.30)'
-          : `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DARK} 100%)`,
+        background: disabled ? 'rgba(10,10,10,0.25)' : TEXT,
         color: '#fff',
         border: 'none',
-        borderRadius: 10,
+        borderRadius: 6,
         fontSize: 13.5,
         fontWeight: 600,
         cursor: disabled ? 'not-allowed' : 'pointer',
         letterSpacing: '-0.005em',
-        transition: 'opacity 120ms',
-        opacity: disabled ? 0.7 : 1,
-        boxShadow: disabled ? 'none' : '0 4px 14px -4px rgba(94,106,210,0.55)',
+        transition: 'opacity 120ms, background 120ms',
+        opacity: disabled ? 0.8 : 1,
       }}
     >
       {children}
@@ -1396,7 +1378,7 @@ function GhostButton({
         background: '#fff',
         color: TEXT_2,
         border: `1px solid ${BORDER}`,
-        borderRadius: 10,
+        borderRadius: 6,
         fontSize: 13,
         fontWeight: 500,
         cursor: 'pointer',
@@ -1411,37 +1393,22 @@ function GhostButton({
 // ─── Pills ─────────────────────────────────────────────────────────
 
 function Pill({
-  color,
   variant,
   icon,
   children,
 }: {
-  color: string;
   variant: 'solid' | 'soft' | 'outline';
   icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const styles: React.CSSProperties = (() => {
     if (variant === 'solid') {
-      return {
-        background: `linear-gradient(135deg, ${color} 0%, ${shade(color)} 100%)`,
-        color: '#fff',
-        border: 'none',
-        boxShadow: `0 4px 10px -4px ${color}80`,
-      };
+      return { background: TEXT, color: '#fff', border: 'none' };
     }
     if (variant === 'soft') {
-      return {
-        background: hexAlpha(color, 0.14),
-        color,
-        border: 'none',
-      };
+      return { background: SURFACE_2, color: TEXT_2, border: 'none' };
     }
-    return {
-      background: '#fff',
-      color: color,
-      border: `1px solid ${hexAlpha(color, 0.3)}`,
-    };
+    return { background: '#fff', color: TEXT_2, border: `1px solid ${BORDER}` };
   })();
   return (
     <span
@@ -1450,10 +1417,10 @@ function Pill({
         alignItems: 'center',
         gap: 5,
         padding: icon ? '4px 9px 4px 6px' : '4px 9px',
-        borderRadius: 999,
+        borderRadius: 6,
         fontSize: 10.5,
         fontWeight: 700,
-        letterSpacing: '0.05em',
+        letterSpacing: '0.06em',
         textTransform: 'uppercase',
         ...styles,
       }}
@@ -1462,23 +1429,6 @@ function Pill({
       {children}
     </span>
   );
-}
-
-function hexAlpha(hex: string, a: number) {
-  // Accept named accent + greens we use here.
-  if (hex === ACCENT) return `rgba(94,106,210,${a})`;
-  if (hex === GREEN) return `rgba(76,183,130,${a})`;
-  if (hex === TEXT) return `rgba(10,10,10,${a})`;
-  if (hex === AMBER) return `rgba(242,169,59,${a})`;
-  return hex;
-}
-
-function shade(hex: string): string {
-  if (hex === ACCENT) return ACCENT_DARK;
-  if (hex === GREEN) return '#2f7d59';
-  if (hex === TEXT) return '#000';
-  if (hex === AMBER) return '#946018';
-  return hex;
 }
 
 // ─── Form atoms ────────────────────────────────────────────────────
@@ -1550,7 +1500,7 @@ function SelectField({
 const inputStyle: React.CSSProperties = {
   background: '#ffffff',
   border: `1px solid ${BORDER}`,
-  borderRadius: 9,
+  borderRadius: 6,
   padding: '11px 13px',
   fontSize: 13.5,
   color: TEXT,
@@ -1571,17 +1521,17 @@ const textareaStyle: React.CSSProperties = {
 
 const errorBoxStyle: React.CSSProperties = {
   padding: '12px 14px',
-  border: '1px solid rgba(235, 87, 87, 0.30)',
-  background: 'rgba(235, 87, 87, 0.06)',
-  color: '#b94646',
-  borderRadius: 10,
+  border: '1px solid rgba(185, 70, 70, 0.30)',
+  background: 'rgba(185, 70, 70, 0.06)',
+  color: ERROR,
+  borderRadius: 6,
   fontSize: 13,
 };
 
 const emptyBoxStyle: React.CSSProperties = {
   padding: 24,
   border: `1px dashed ${BORDER}`,
-  borderRadius: 12,
+  borderRadius: 8,
   textAlign: 'center',
   fontSize: 13,
   color: TEXT_3,
