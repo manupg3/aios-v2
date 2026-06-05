@@ -27,7 +27,6 @@ const TEXT_2 = '#3a3a36';
 const TEXT_3 = '#6f7689';
 const BORDER = '#e6e6e3';
 const SURFACE = '#fafaf6';
-const SURFACE_2 = '#f0f0eb';
 const SELECTED_SOFT = 'rgba(10, 10, 10, 0.04)';
 const SELECTED_RING = '0 0 0 4px rgba(10, 10, 10, 0.06)';
 // Error stays in a muted brick tone so people see what went wrong.
@@ -207,13 +206,9 @@ export function RequestModal({
           <Header
             mode={mode}
             tab={tab}
-            onTabChange={(t) => {
-              setTab(t);
-            }}
-            step={step}
+            onTabChange={setTab}
             onClose={onClose}
             knowItemCount={items.length}
-            success={success}
           />
 
           {/* ─── BODY ─── */}
@@ -289,21 +284,16 @@ function Header({
   mode,
   tab,
   onTabChange,
-  step,
   onClose,
   knowItemCount,
-  success,
 }: {
   mode: NonNullable<RequestModalMode>;
   tab: Tab;
   onTabChange: (t: Tab) => void;
-  step: 1 | 2;
   onClose: () => void;
   knowItemCount: number;
-  success: boolean;
 }) {
   const isProject = mode === 'project';
-  const eyebrow = isProject ? 'Presupuesto' : 'Suscripción';
   const title = isProject ? 'Pedir presupuesto de un proyecto' : 'Activar una suscripción';
   const subtitle = isProject
     ? 'Contanos qué necesitás. Presupuesto en menos de 48 horas, sin compromiso.'
@@ -312,101 +302,97 @@ function Header({
   return (
     <header
       style={{
-        padding: '24px 32px 18px',
+        padding: '20px 28px 18px',
         background: SURFACE,
         borderBottom: `1px solid ${BORDER}`,
         position: 'relative',
       }}
     >
-      {/* Top row of badges + close */}
+      {/* Title row: title + tabs aligned to the same baseline, close
+          floats in the top corner. Subtitle slots below the title only. */}
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 12,
+          gap: 20,
         }}
       >
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Pill variant="solid" icon={isProject ? <FolderIcon /> : <RepeatIcon />}>
-            {eyebrow}
-          </Pill>
-          {!success && tab === 'know' && <Pill variant="outline">Paso {step} de 2</Pill>}
-          {!success && tab === 'schedule' && (
-            <Pill variant="soft" icon={<ClockIcon />}>
-              Llamada de 1 hora
-            </Pill>
-          )}
-          {success && (
-            <Pill variant="solid" icon={<CheckIcon />}>
-              Listo
-            </Pill>
-          )}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h2
+            id="request-modal-title"
+            style={{
+              fontSize: 24,
+              fontWeight: 600,
+              margin: 0,
+              letterSpacing: '-0.025em',
+              color: TEXT,
+              lineHeight: 1.2,
+            }}
+          >
+            {title}
+          </h2>
+          <p
+            style={{
+              fontSize: 13.5,
+              color: TEXT_2,
+              margin: '6px 0 0',
+              lineHeight: 1.5,
+              maxWidth: 560,
+            }}
+          >
+            {subtitle}
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar"
+
+        <div
           style={{
-            width: 32,
-            height: 32,
-            borderRadius: 8,
-            border: `1px solid ${BORDER}`,
-            background: '#fff',
-            cursor: 'pointer',
-            color: TEXT_3,
-            display: 'inline-flex',
+            display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'background 120ms, color 120ms, border-color 120ms',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = TEXT;
-            e.currentTarget.style.color = '#fff';
-            e.currentTarget.style.borderColor = TEXT;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = '#fff';
-            e.currentTarget.style.color = TEXT_3;
-            e.currentTarget.style.borderColor = BORDER;
+            gap: 10,
+            flexShrink: 0,
+            // Pin tabs at the height of the title's optical centre.
+            marginTop: 2,
           }}
         >
-          <CloseIcon />
-        </button>
+          <SegmentedTabs
+            tab={tab}
+            onChange={onTabChange}
+            knowLabel={isProject ? 'Sé lo que quiero' : 'Elegir plan'}
+            knowCount={knowItemCount}
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 6,
+              border: `1px solid ${BORDER}`,
+              background: '#fff',
+              cursor: 'pointer',
+              color: TEXT_3,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'background 120ms, color 120ms, border-color 120ms',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = TEXT;
+              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.borderColor = TEXT;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = '#fff';
+              e.currentTarget.style.color = TEXT_3;
+              e.currentTarget.style.borderColor = BORDER;
+            }}
+          >
+            <CloseIcon />
+          </button>
+        </div>
       </div>
-
-      <h2
-        id="request-modal-title"
-        style={{
-          fontSize: 26,
-          fontWeight: 600,
-          margin: 0,
-          letterSpacing: '-0.025em',
-          color: TEXT,
-          lineHeight: 1.15,
-        }}
-      >
-        {title}
-      </h2>
-      <p
-        style={{
-          fontSize: 14,
-          color: TEXT_2,
-          margin: '8px 0 18px',
-          lineHeight: 1.55,
-          maxWidth: 620,
-        }}
-      >
-        {subtitle}
-      </p>
-
-      <SegmentedTabs
-        tab={tab}
-        onChange={onTabChange}
-        knowLabel={isProject ? 'Sé lo que quiero' : 'Elegir plan'}
-        knowCount={knowItemCount}
-      />
     </header>
   );
 }
@@ -1390,47 +1376,6 @@ function GhostButton({
   );
 }
 
-// ─── Pills ─────────────────────────────────────────────────────────
-
-function Pill({
-  variant,
-  icon,
-  children,
-}: {
-  variant: 'solid' | 'soft' | 'outline';
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  const styles: React.CSSProperties = (() => {
-    if (variant === 'solid') {
-      return { background: TEXT, color: '#fff', border: 'none' };
-    }
-    if (variant === 'soft') {
-      return { background: SURFACE_2, color: TEXT_2, border: 'none' };
-    }
-    return { background: '#fff', color: TEXT_2, border: `1px solid ${BORDER}` };
-  })();
-  return (
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 5,
-        padding: icon ? '4px 9px 4px 6px' : '4px 9px',
-        borderRadius: 6,
-        fontSize: 10.5,
-        fontWeight: 700,
-        letterSpacing: '0.06em',
-        textTransform: 'uppercase',
-        ...styles,
-      }}
-    >
-      {icon && <span style={{ display: 'inline-flex' }}>{icon}</span>}
-      {children}
-    </span>
-  );
-}
-
 // ─── Form atoms ────────────────────────────────────────────────────
 
 function SectionHeader({ title, sub }: { title: string; sub?: string }) {
@@ -1578,31 +1523,6 @@ function ListIcon() {
       <line x1="3" y1="6" x2="3.01" y2="6" />
       <line x1="3" y1="12" x2="3.01" y2="12" />
       <line x1="3" y1="18" x2="3.01" y2="18" />
-    </svg>
-  );
-}
-function FolderIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-function RepeatIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="17 1 21 5 17 9" />
-      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-      <polyline points="7 23 3 19 7 15" />
-      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-    </svg>
-  );
-}
-function ClockIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
     </svg>
   );
 }
