@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLang, useT } from '../_lib/i18n';
+import { useTheme } from '../_lib/theme';
 import s from '../landing-aios.module.css';
 
 /**
@@ -20,6 +21,7 @@ import s from '../landing-aios.module.css';
 export default function Nav() {
   const t = useT();
   const { lang, setLang } = useLang();
+  const { theme, setTheme } = useTheme();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -238,6 +240,29 @@ export default function Nav() {
         </div>
 
         <div className={s.navCtas}>
+          {/* Theme toggle — sun (light) / moon (dark) */}
+          <div className={s.themeToggle} role="group" aria-label="Theme">
+            <button
+              type="button"
+              className={`${s.themeBtn} ${theme === 'light' ? s.themeBtnActive : ''}`}
+              onClick={() => setTheme('light')}
+              aria-pressed={theme === 'light'}
+              aria-label="Tema claro"
+              title="Tema claro"
+            >
+              <SunIcon />
+            </button>
+            <button
+              type="button"
+              className={`${s.themeBtn} ${theme === 'dark' ? s.themeBtnActive : ''}`}
+              onClick={() => setTheme('dark')}
+              aria-pressed={theme === 'dark'}
+              aria-label="Tema oscuro"
+              title="Tema oscuro"
+            >
+              <MoonIcon />
+            </button>
+          </div>
           {/* Lang toggle — small segmented control */}
           <div className={s.langToggle} role="group" aria-label="Language">
             <button
@@ -258,5 +283,22 @@ export default function Nav() {
         </div>
       </div>
     </nav>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
   );
 }

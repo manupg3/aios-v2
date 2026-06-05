@@ -4506,3 +4506,90 @@ select.formInput option { background: #ffffff; color: var(--text); }
   line-height: 1.5;
   max-width: 720px;
 }
+
+/* ─────────────────────────────────────────────────────────────────
+   Dark mode — palette mirrors landing-aios-v2.
+
+   Overrides only the design-token variables defined on `.root`. Most
+   components consume those vars (`var(--bg)`, `var(--text)`, …) and
+   re-skin automatically. A handful of components hard-code colors
+   (notably the nav backdrop and brand mark); those are patched
+   explicitly below so the surface chrome stays consistent.
+   ─────────────────────────────────────────────────────────────── */
+.root[data-theme="dark"] {
+  --bg:            #08090a;
+  --bg-2:          #0e0f12;
+  --bg-soft:       #16181c;
+  --surface:       #101113;
+  --border:        rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text:          #f7f8f8;
+  --text-2:        #b4bcd0;
+  --text-3:        #6f7689;
+  --accent:        #5e6ad2;
+  --accent-ai:     #4cb782;
+  --green:         #4cb782;
+  --amber:         #f2994a;
+  --red:           #eb5757;
+  --violet:        #9b7ae0;
+  --blue:          #4ea1f3;
+}
+
+/* Sticky nav backdrop reads from a hard-coded rgba in light mode. */
+.root[data-theme="dark"] .nav {
+  background: rgba(8, 9, 10, 0.72);
+}
+
+/* Brand mark inverts so the dark bg stays legible. */
+.root[data-theme="dark"] .brandMark {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Primary CTA hover is hard-coded #1a1a1a in light; use a soft white in dark. */
+.root[data-theme="dark"] .btnPrimary:hover {
+  background: #ffffff;
+}
+
+/* Ghost arrow circle is opaque dark in light theme — soften for dark. */
+.root[data-theme="dark"] .btnGhost .btnArrowCircle {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+/* Subtle grid backdrop reads almost-black lines on light; flip for dark. */
+.root[data-theme="dark"] .gridBg {
+  background-image:
+    linear-gradient(to right,  rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+}
+
+/* Theme toggle — same segmented style as the language toggle. */
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.themeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.themeBtn:hover { color: var(--text-2); }
+.themeBtnActive {
+  background: var(--text);
+  color: var(--bg);
+}
+.themeBtnActive:hover { color: var(--bg); }
