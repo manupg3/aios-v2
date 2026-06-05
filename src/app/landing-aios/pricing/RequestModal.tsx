@@ -65,7 +65,7 @@ const PROJECT_CATEGORIES: Array<{ id: ProjectCategoryId; label: string; units: S
   {
     id: 'web',
     label: 'Web, Ecommerce & Sistemas',
-    units: ['web', 'products', 'ai_apps', 'automations'],
+    units: ['web', 'products', 'ai_apps', 'automations', 'agents', 'ai_audit'],
   },
   {
     id: 'strategy',
@@ -196,7 +196,7 @@ export function RequestPanel({
         {/* ─── BODY ─── */}
         <div
           style={{
-            padding: '14px 32px 18px',
+            padding: '24px 32px 28px',
             background: '#ffffff',
           }}
         >
@@ -210,7 +210,11 @@ export function RequestPanel({
             />
           ) : tab === 'know' && isKnownCatalog ? (
             step === 1 ? (
-              <Step1Selection items={items} selected={selected} onSelect={setSelected} />
+              <Step1Selection
+                items={items}
+                selected={selected}
+                onSelect={(u) => setSelected((prev) => (prev === u ? '' : u))}
+              />
             ) : (
               <Step2Form
                 selectedItem={selectedItem}
@@ -291,7 +295,7 @@ function Header({
   return (
     <header
       style={{
-        padding: '10px 28px 12px',
+        padding: '14px 28px 16px',
         background: SURFACE,
         borderBottom: `1px solid ${BORDER}`,
         position: 'relative',
@@ -306,7 +310,7 @@ function Header({
           alignItems: 'center',
           gap: 6,
           padding: '4px 8px 4px 4px',
-          marginBottom: 4,
+          marginBottom: 8,
           marginLeft: -4,
           background: 'transparent',
           border: 'none',
@@ -504,7 +508,7 @@ function StepIndicator({
         display: 'flex',
         alignItems: 'center',
         gap: 14,
-        marginBottom: 12,
+        marginBottom: 22,
       }}
     >
       {([1, 2] as const).map((n) => {
@@ -596,10 +600,17 @@ function Step1Selection({
   // Track selected category — auto-jump when the user picks something
   // outside the current tab (e.g. on hydration with a preselected unit).
   const [activeCat, setActiveCat] = useState<ProjectCategoryId>(grouped[0]?.id ?? 'ai');
+  // Only jump tabs when the current selection is NOT visible in the active
+  // category — otherwise picking an overlapping item would yank the user
+  // out of the tab they intentionally opened.
   useEffect(() => {
     if (!selected) return;
+    const inCurrent = grouped
+      .find((g) => g.id === activeCat)
+      ?.items.some((i) => i.unit === selected);
+    if (inCurrent) return;
     const found = grouped.find((g) => g.items.some((i) => i.unit === selected));
-    if (found && found.id !== activeCat) setActiveCat(found.id);
+    if (found) setActiveCat(found.id);
   }, [selected, grouped, activeCat]);
 
   const activeGroup = grouped.find((g) => g.id === activeCat) ?? grouped[0];
@@ -659,7 +670,7 @@ function CategoryTabs({
       style={{
         display: 'flex',
         justifyContent: 'center',
-        marginBottom: 18,
+        marginBottom: 28,
       }}
     >
       <div
@@ -755,8 +766,12 @@ function CardSlider({
     }
   };
 
+  // Side arrows live outside the scrolling track so they never overlap a
+  // card. We reserve room on both sides with horizontal padding.
+  const SIDE_GUTTER = 52;
+
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative', paddingLeft: SIDE_GUTTER, paddingRight: SIDE_GUTTER }}>
       <div
         ref={trackRef}
         onScroll={(e) => {
@@ -764,7 +779,7 @@ function CardSlider({
           const firstCard = el.firstElementChild as HTMLElement | null;
           if (!firstCard) return;
           const cardWidth = firstCard.getBoundingClientRect().width;
-          const gap = 12;
+          const gap = 16;
           const unit = cardWidth + gap;
           if (unit <= 0) return;
           const next = Math.round(el.scrollLeft / unit);
@@ -773,12 +788,13 @@ function CardSlider({
         style={{
           display: 'grid',
           gridAutoFlow: 'column',
-          gridAutoColumns: 'calc((100% - 24px) / 3)',
-          gap: 12,
+          gridAutoColumns: 'calc((100% - 32px) / 3)',
+          gap: 16,
           overflowX: 'auto',
           scrollSnapType: 'x mandatory',
           scrollbarWidth: 'none',
-          paddingBottom: CENTER_OFFSET + 4,
+          paddingTop: 8,
+          paddingBottom: CENTER_OFFSET + 8,
         }}
       >
         {items.map((it, i) => {
@@ -804,38 +820,61 @@ function CardSlider({
       </div>
 
       {hasOverflow && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            marginTop: 10,
-          }}
-        >
-          <SliderArrow direction="prev" disabled={step === 0} onClick={() => goTo(step - 1)} />
-          <div style={{ display: 'inline-flex', gap: 6 }}>
-            {Array.from({ length: maxStep + 1 }).map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Ir a la posición ${i + 1}`}
-                onClick={() => goTo(i)}
-                style={{
-                  width: i === step ? 18 : 6,
-                  height: 6,
-                  borderRadius: 999,
-                  border: 'none',
-                  padding: 0,
-                  background: i === step ? TEXT : 'rgba(10,10,10,0.18)',
-                  cursor: 'pointer',
-                  transition: 'width 160ms, background 160ms',
-                }}
-              />
-            ))}
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              left: 8,
+              top: 0,
+              bottom: 0,
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <SliderArrow direction="prev" disabled={step === 0} onClick={() => goTo(step - 1)} />
           </div>
-          <SliderArrow direction="next" disabled={step >= maxStep} onClick={() => goTo(step + 1)} />
-        </div>
+          <div
+            style={{
+              position: 'absolute',
+              right: 8,
+              top: 0,
+              bottom: 0,
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <SliderArrow direction="next" disabled={step >= maxStep} onClick={() => goTo(step + 1)} />
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              marginTop: 14,
+            }}
+          >
+            <div style={{ display: 'inline-flex', gap: 6 }}>
+              {Array.from({ length: maxStep + 1 }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Ir a la posición ${i + 1}`}
+                  onClick={() => goTo(i)}
+                  style={{
+                    width: i === step ? 20 : 6,
+                    height: 6,
+                    borderRadius: 999,
+                    border: 'none',
+                    padding: 0,
+                    background: i === step ? TEXT : 'rgba(10,10,10,0.18)',
+                    cursor: 'pointer',
+                    transition: 'width 160ms, background 160ms',
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
@@ -857,8 +896,8 @@ function SliderArrow({
       disabled={disabled}
       aria-label={direction === 'prev' ? 'Anterior' : 'Siguiente'}
       style={{
-        width: 28,
-        height: 28,
+        width: 36,
+        height: 36,
         borderRadius: '50%',
         border: `1px solid ${BORDER}`,
         background: '#fff',
@@ -867,8 +906,9 @@ function SliderArrow({
         alignItems: 'center',
         justifyContent: 'center',
         cursor: disabled ? 'default' : 'pointer',
-        opacity: disabled ? 0.45 : 1,
-        transition: 'background 140ms, border-color 140ms',
+        opacity: disabled ? 0.4 : 1,
+        boxShadow: disabled ? 'none' : '0 6px 14px -6px rgba(10,10,10,0.18)',
+        transition: 'background 140ms, border-color 140ms, opacity 140ms',
       }}
     >
       <ArrowIcon flip={direction === 'prev'} />
