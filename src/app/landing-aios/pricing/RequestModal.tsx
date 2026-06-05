@@ -26,7 +26,6 @@ const ACCENT_RING = '0 0 0 4px rgba(94, 106, 210, 0.18)';
 const GREEN = '#3a9269';
 const GREEN_SOFT = 'rgba(76, 183, 130, 0.15)';
 const AMBER = '#b47a1d';
-const AMBER_SOFT = 'rgba(242, 169, 59, 0.15)';
 const BORDER = '#e6e6e3';
 const TEXT = '#0c0d10';
 const TEXT_2 = '#3a3a36';
@@ -1119,7 +1118,7 @@ function CatalogChoice({
           : '0 1px 2px rgba(10,10,10,0.03)',
         transform: active ? 'translateY(-2px)' : 'translateY(0)',
         transition: 'background 160ms, border-color 160ms, box-shadow 160ms, transform 160ms',
-        minHeight: 168,
+        minHeight: 138,
         outline: 'none',
       }}
       onMouseEnter={(e) => {
@@ -1133,36 +1132,25 @@ function CatalogChoice({
         e.currentTarget.style.boxShadow = '0 1px 2px rgba(10,10,10,0.03)';
       }}
     >
-      {/* Top row: gradient icon + popular badge */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      {/* Popular badge — uses the page's monochrome 'Más elegido' style */}
+      {popularLabel && (
         <span
           style={{
-            width: 32,
-            height: 32,
-            borderRadius: 9,
-            background: `linear-gradient(135deg, ${item.accent} 0%, ${ACCENT} 100%)`,
-            display: 'inline-block',
-            flexShrink: 0,
-            boxShadow: '0 4px 10px -4px rgba(10,10,10,0.18)',
+            display: 'inline-flex',
+            alignSelf: 'flex-start',
+            fontSize: 9.5,
+            fontWeight: 700,
+            padding: '3px 9px',
+            borderRadius: 999,
+            background: TEXT,
+            color: '#fff',
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
           }}
-        />
-        {popularLabel && (
-          <span
-            style={{
-              fontSize: 9.5,
-              fontWeight: 700,
-              padding: '3px 7px',
-              borderRadius: 999,
-              background: AMBER_SOFT,
-              color: AMBER,
-              letterSpacing: '0.05em',
-              textTransform: 'uppercase',
-            }}
-          >
-            {popularLabel}
-          </span>
-        )}
-      </div>
+        >
+          {popularLabel}
+        </span>
+      )}
 
       <span
         style={{
@@ -1176,6 +1164,7 @@ function CatalogChoice({
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
           minHeight: '2.6em',
+          marginTop: popularLabel ? 2 : 0,
         }}
       >
         {item.title}
