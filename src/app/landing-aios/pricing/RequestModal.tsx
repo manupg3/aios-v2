@@ -324,6 +324,7 @@ function TabPill({
 
 function KnowTab({ mode }: { mode: NonNullable<RequestModalMode> }) {
   const items = mode === 'project' ? projects : subscriptions;
+  const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<ServiceUnit | ''>('');
   const [state, setState] = useState<KnownRequestState>({ status: 'idle' });
   const [pending, setPending] = useState(false);
@@ -331,6 +332,8 @@ function KnowTab({ mode }: { mode: NonNullable<RequestModalMode> }) {
   if (state.status === 'success') {
     return <RequestSuccess state={state} />;
   }
+
+  const selectedItem = selected ? items.find((it) => it.unit === selected) : undefined;
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -356,84 +359,301 @@ function KnowTab({ mode }: { mode: NonNullable<RequestModalMode> }) {
   };
 
   return (
-    <form onSubmit={onSubmit} style={{ display: 'grid', gap: 18 }}>
-      <section>
-        <Label>
-          {mode === 'project' ? 'Tipo de proyecto' : 'Plan al que querés suscribirte'}
-        </Label>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: 8,
-            marginTop: 10,
-          }}
-        >
-          {items.map((it) => (
-            <CatalogChoice
-              key={it.unit}
-              item={it}
-              active={selected === it.unit}
-              onClick={() => setSelected(it.unit)}
-            />
-          ))}
-        </div>
-      </section>
+    <div style={{ display: 'grid', gap: 18 }}>
+      {/* Step indicator */}
+      <StepIndicator
+        current={step}
+        labels={[
+          mode === 'project' ? 'Tipo de proyecto' : 'Elegir plan',
+          'Tus datos',
+        ]}
+        onJump={(target) => {
+          if (target === 1) setStep(1);
+          if (target === 2 && selected) setStep(2);
+        }}
+      />
 
-      <Section title="Contanos un poco">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <Input name="clientName" label="Nombre y apellido" required placeholder="María García" autoComplete="name" />
-          <Input name="clientEmail" label="Email" type="email" required placeholder="vos@empresa.com" autoComplete="email" />
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
-          <Input name="company" label="Empresa" placeholder="Nombre de tu empresa" autoComplete="organization" />
-          <SelectField name="industry" label="Rubro">
-            {INDUSTRIES.map((it) => (
-              <option key={it.value} value={it.value}>{it.label}</option>
+      {step === 1 ? (
+        <>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 10,
+            }}
+          >
+            {items.map((it) => (
+              <CatalogChoice
+                key={it.unit}
+                item={it}
+                active={selected === it.unit}
+                onClick={() => setSelected(it.unit)}
+              />
             ))}
-          </SelectField>
-        </div>
-        <div style={{ marginTop: 10 }}>
-          <Label htmlFor="notes">
-            {mode === 'project'
-              ? 'Qué problema querés resolver'
-              : 'Cualquier detalle que sume (opcional)'}
-          </Label>
-          <textarea
-            id="notes"
-            name="notes"
-            placeholder={
-              mode === 'project'
-                ? 'En 1-2 frases — el equipo lo usa para preparar el presupuesto.'
-                : 'Por ejemplo: arrancamos el mes que viene, somos 12 personas, etc.'
-            }
-            rows={3}
-            maxLength={500}
-            style={textareaStyle}
-          />
-        </div>
-      </Section>
+          </div>
 
-      {state.status === 'error' && (
-        <div style={errorBoxStyle}>{state.message}</div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              paddingTop: 6,
+            }}
+          >
+            <p style={{ fontSize: 11.5, color: 'var(--text-3)', margin: 0 }}>
+              {selectedItem
+                ? `Elegiste · ${selectedItem.title}`
+                : mode === 'project'
+                ? 'Elegí un tipo para continuar.'
+                : 'Elegí un plan para continuar.'}
+            </p>
+            <button
+              type="button"
+              disabled={!selected}
+              onClick={() => setStep(2)}
+              className={`${s.btn} ${s.btnPrimary}`}
+              style={{
+                padding: '11px 22px',
+                fontSize: 13.5,
+                opacity: selected ? 1 : 0.45,
+                cursor: selected ? 'pointer' : 'not-allowed',
+              }}
+            >
+              Continuar →
+            </button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={onSubmit} style={{ display: 'grid', gap: 16 }}>
+          {selectedItem && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: '12px 14px',
+                border: `1.5px solid ${SELECTED_ACCENT}`,
+                background: SELECTED_BG,
+                borderRadius: 10,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  padding: '3px 8px',
+                  background: SELECTED_ACCENT,
+                  color: '#fff',
+                  borderRadius: 999,
+                  flexShrink: 0,
+                }}
+              >
+                Elegido
+              </span>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                  {selectedItem.title}
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 1 }}>
+                  {selectedItem.kind === 'subscription' && selectedItem.monthlyPrice !== null
+                    ? `${fmtMoney.format(selectedItem.monthlyPrice)} /mes`
+                    : selectedItem.timeline ?? ''}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: SELECTED_ACCENT,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  padding: 0,
+                  flexShrink: 0,
+                }}
+              >
+                Cambiar
+              </button>
+            </div>
+          )}
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <Input name="clientName" label="Nombre y apellido" required placeholder="María García" autoComplete="name" />
+            <Input name="clientEmail" label="Email" type="email" required placeholder="vos@empresa.com" autoComplete="email" />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <Input name="company" label="Empresa" placeholder="Nombre de tu empresa" autoComplete="organization" />
+            <SelectField name="industry" label="Rubro">
+              {INDUSTRIES.map((it) => (
+                <option key={it.value} value={it.value}>{it.label}</option>
+              ))}
+            </SelectField>
+          </div>
+          <div>
+            <Label htmlFor="notes">
+              {mode === 'project'
+                ? 'Qué problema querés resolver'
+                : 'Cualquier detalle que sume (opcional)'}
+            </Label>
+            <textarea
+              id="notes"
+              name="notes"
+              placeholder={
+                mode === 'project'
+                  ? 'En 1-2 frases — el equipo lo usa para preparar el presupuesto.'
+                  : 'Por ejemplo: arrancamos el mes que viene, somos 12 personas, etc.'
+              }
+              rows={3}
+              maxLength={500}
+              style={textareaStyle}
+            />
+          </div>
+
+          {state.status === 'error' && <div style={errorBoxStyle}>{state.message}</div>}
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              paddingTop: 6,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--text-3)',
+                fontSize: 12.5,
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            >
+              ← Volver a elegir
+            </button>
+            <button
+              type="submit"
+              disabled={pending}
+              className={`${s.btn} ${s.btnPrimary}`}
+              style={{
+                padding: '11px 22px',
+                fontSize: 13.5,
+                opacity: pending ? 0.6 : 1,
+                cursor: pending ? 'wait' : 'pointer',
+              }}
+            >
+              {pending
+                ? 'Enviando…'
+                : mode === 'project'
+                ? 'Pedir presupuesto'
+                : 'Solicitar suscripción'}
+            </button>
+          </div>
+
+          <p style={{ fontSize: 11.5, color: 'var(--text-3)', margin: 0, textAlign: 'center' }}>
+            Te creamos cuenta gratis en el portal Aios al enviar. Recibís acceso por mail.
+          </p>
+        </form>
       )}
-
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <p style={{ fontSize: 11.5, color: 'var(--text-3)', margin: 0, maxWidth: 320 }}>
-          Te creamos cuenta automática en el portal Aios al enviar. Recibís acceso por mail.
-        </p>
-        <button
-          type="submit"
-          disabled={pending}
-          className={`${s.btn} ${s.btnPrimary}`}
-          style={{ padding: '11px 22px', fontSize: 13.5, opacity: pending ? 0.6 : 1, cursor: pending ? 'wait' : 'pointer' }}
-        >
-          {pending ? 'Enviando…' : mode === 'project' ? 'Pedir presupuesto' : 'Solicitar suscripción'}
-        </button>
-      </div>
-    </form>
+    </div>
   );
 }
+
+function StepIndicator({
+  current,
+  labels,
+  onJump,
+}: {
+  current: 1 | 2;
+  labels: [string, string];
+  onJump: (step: 1 | 2) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 4 }}>
+      {[1, 2].map((n) => {
+        const active = current === (n as 1 | 2);
+        const done = current > (n as 1 | 2);
+        const reachable = n === 1 || done || active;
+        return (
+          <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              disabled={!reachable}
+              onClick={() => onJump(n as 1 | 2)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '5px 12px 5px 5px',
+                border: 'none',
+                background: 'transparent',
+                cursor: reachable ? 'pointer' : 'default',
+                color: active ? 'var(--text)' : 'var(--text-3)',
+                fontSize: 12.5,
+                fontWeight: active ? 600 : 500,
+              }}
+            >
+              <span
+                style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: '50%',
+                  background: active
+                    ? SELECTED_ACCENT
+                    : done
+                    ? 'var(--text)'
+                    : '#fff',
+                  border: active
+                    ? `2px solid ${SELECTED_ACCENT}`
+                    : done
+                    ? 'none'
+                    : '1px solid var(--border)',
+                  color: active || done ? '#fff' : 'var(--text-3)',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {done ? (
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  n
+                )}
+              </span>
+              {labels[n - 1]}
+            </button>
+            {n === 1 && (
+              <span
+                style={{
+                  width: 28,
+                  height: 1,
+                  background: done ? 'var(--text)' : 'var(--border)',
+                }}
+              />
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+const SELECTED_ACCENT = '#5e6ad2';
+const SELECTED_BG = 'rgba(94, 106, 210, 0.08)';
+const SELECTED_RING = '0 0 0 4px rgba(94, 106, 210, 0.18)';
 
 function CatalogChoice({
   item,
@@ -452,78 +672,96 @@ function CatalogChoice({
       style={{
         position: 'relative',
         textAlign: 'left',
-        padding: 12,
-        paddingRight: 28,
-        borderRadius: 10,
-        border: active ? '1.5px solid var(--text)' : '1px solid var(--border)',
-        background: active ? 'rgba(10,10,10,0.04)' : '#fff',
+        padding: '14px 14px 12px',
+        paddingRight: 36,
+        borderRadius: 12,
+        border: active ? `2px solid ${SELECTED_ACCENT}` : '1px solid var(--border)',
+        background: active ? SELECTED_BG : '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
         gap: 4,
         boxShadow: active
-          ? '0 6px 16px -6px rgba(10,10,10,0.20)'
+          ? `${SELECTED_RING}, 0 10px 24px -10px rgba(94,106,210,0.35)`
           : '0 1px 2px rgba(10,10,10,0.03)',
-        transform: active ? 'translateY(-1px)' : 'translateY(0)',
-        transition: 'background 120ms, border-color 120ms, box-shadow 120ms, transform 120ms',
-        minHeight: 82,
+        transform: active ? 'translateY(-2px)' : 'translateY(0)',
+        transition:
+          'background 140ms, border-color 140ms, box-shadow 140ms, transform 140ms',
+        // Lock card height: title row + 2-line tagline + meta row.
+        minHeight: 118,
+        // Cancel native button outline because we paint our own focus ring.
+        outline: 'none',
       }}
     >
-      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', letterSpacing: '-0.005em', lineHeight: 1.3 }}>
+      <span
+        style={{
+          fontSize: 13.5,
+          fontWeight: 600,
+          color: active ? SELECTED_ACCENT : 'var(--text)',
+          letterSpacing: '-0.005em',
+          lineHeight: 1.3,
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+          minHeight: '2.6em',
+        }}
+      >
         {item.title}
       </span>
       <span
         style={{
           fontSize: 11.5,
           color: 'var(--text-3)',
-          lineHeight: 1.4,
+          lineHeight: 1.45,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
+          minHeight: '3.3em',
         }}
       >
         {item.tagline}
       </span>
-      {item.kind === 'subscription' && item.monthlyPrice !== null && (
-        <span
-          style={{
-            fontSize: 11.5,
-            color: 'var(--text)',
-            fontWeight: 600,
-            marginTop: 'auto',
-            paddingTop: 4,
-          }}
-        >
-          {fmtMoney.format(item.monthlyPrice)} /mes
-        </span>
-      )}
-      {item.kind === 'project' && item.timeline && (
-        <span style={{ fontSize: 10.5, color: 'var(--text-3)', marginTop: 'auto', paddingTop: 4 }}>
-          {item.timeline}
-        </span>
-      )}
-      {/* Selection mark — only visible when active, anchored top-right */}
+      <span
+        style={{
+          marginTop: 'auto',
+          paddingTop: 8,
+          fontSize: 11.5,
+          fontWeight: 600,
+          color: active ? SELECTED_ACCENT : 'var(--text-2)',
+          letterSpacing: '-0.005em',
+          minHeight: '1.4em',
+        }}
+      >
+        {item.kind === 'subscription' && item.monthlyPrice !== null
+          ? `${fmtMoney.format(item.monthlyPrice)} /mes`
+          : item.timeline ?? ''}
+      </span>
+
+      {/* Selection circle, top-right. Always rendered so the layout doesn't
+          shift when toggling state; goes from empty outline to filled accent. */}
       <span
         style={{
           position: 'absolute',
-          top: 8,
-          right: 8,
-          width: 18,
-          height: 18,
+          top: 10,
+          right: 10,
+          width: 20,
+          height: 20,
           borderRadius: '50%',
-          background: active ? 'var(--text)' : 'transparent',
+          background: active ? SELECTED_ACCENT : '#fff',
+          border: active ? `2px solid ${SELECTED_ACCENT}` : '1.5px solid var(--border)',
           color: '#fff',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          border: active ? 'none' : '1.5px solid var(--border)',
-          transition: 'background 120ms, border-color 120ms',
+          transition: 'background 140ms, border-color 140ms',
+          boxShadow: active ? '0 0 0 3px rgba(94,106,210,0.25)' : 'none',
         }}
         aria-hidden="true"
       >
         {active && (
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="20 6 9 17 4 12" />
           </svg>
         )}
