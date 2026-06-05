@@ -1,7 +1,6 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import s from '../landing-aios.module.css';
 import { catalog, type CatalogItem } from '@/app/portal-hub/_lib/catalog';
 import type { ServiceUnit } from '@/lib/db/types';
@@ -15,7 +14,9 @@ import {
 
 // ─── Public API ────────────────────────────────────────────────────
 
-export type RequestModalMode = 'project' | 'subscription' | null;
+export type RequestPanelMode = 'project' | 'subscription' | 'scale';
+// Kept for backward compatibility with the previous modal export.
+export type RequestModalMode = RequestPanelMode | null;
 
 // ─── Tokens ────────────────────────────────────────────────────────
 
@@ -71,23 +72,27 @@ function ymdInTz(date: Date) {
 
 type Tab = 'know' | 'schedule';
 
-// ─── Modal root ────────────────────────────────────────────────────
+// ─── Inline panel root ─────────────────────────────────────────────
 
-export function RequestModal({
+export function RequestPanel({
   mode,
-  onClose,
+  onBack,
 }: {
-  mode: RequestModalMode;
-  onClose: () => void;
+  mode: RequestPanelMode;
+  onBack: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>('know');
+  const isScale = mode === 'scale';
+  const isProject = mode === 'project';
+  const isKnownCatalog = mode === 'project' || mode === 'subscription';
+
+  // Scale skips the know tab; the only path is schedule. We still keep a
+  // single `tab` state so the rest of the layout can read it.
+  const [tab, setTab] = useState<Tab>(isScale ? 'schedule' : 'know');
   const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<ServiceUnit | ''>('');
   const [knownState, setKnownState] = useState<KnownRequestState>({ status: 'idle' });
   const [pending, setPending] = useState(false);
 
-  // Scheduling state lives at the modal level so the footer can drive the
-  // submit while the form fields live inside the body.
   const [slots, setSlots] = useState<AvailableSlot[] | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string>('');
   const [activeDay, setActiveDay] = useState<string>('');
@@ -95,20 +100,6 @@ export function RequestModal({
     submitBooking,
     { status: 'idle' },
   );
-
-  useEffect(() => {
-    if (!mode) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [mode, onClose]);
 
   useEffect(() => {
     if (tab !== 'schedule' || slots !== null) return;
@@ -128,9 +119,6 @@ export function RequestModal({
     };
   }, [tab, slots]);
 
-  if (!mode || typeof document === 'undefined') return null;
-
-  const isProject = mode === 'project';
   const items = isProject ? projects : subscriptions;
   const selectedItem = selected ? items.find((it) => it.unit === selected) : undefined;
   const knowSuccess = knownState.status === 'success';
@@ -142,6 +130,7 @@ export function RequestModal({
       setKnownState({ status: 'error', message: isProject ? 'Elegí un tipo de proyecto.' : 'Elegí un plan.' });
       return;
     }
+    if (!isKnownCatalog) return;
     setPending(true);
     setKnownState({ status: 'idle' });
     const result = await submitKnownRequest({
@@ -157,124 +146,90 @@ export function RequestModal({
     setKnownState(result);
   };
 
-  return createPortal(
+  return (
     <>
       <style>{`
-        @keyframes aiosModalIn {
-          from { opacity: 0; transform: translateY(12px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
+        @keyframes aiosPanelIn {
+          from { opacity: 0; transform: translateY(12px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
-        @keyframes aiosBackdropIn { from { opacity: 0; } to { opacity: 1; } }
       `}</style>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="request-modal-title"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
         style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(8, 9, 12, 0.55)',
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
-          zIndex: 1000,
-          padding: 24,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          animation: 'aiosBackdropIn 200ms ease-out',
+          background: '#ffffff',
+          borderRadius: 10,
+          border: `1px solid ${BORDER}`,
+          boxShadow: '0 1px 2px rgba(10,10,10,0.04)',
+          overflow: 'hidden',
+          animation: 'aiosPanelIn 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
+        {/* ─── HEADER ─── */}
+        <Header
+          mode={mode}
+          tab={tab}
+          onTabChange={setTab}
+          onBack={onBack}
+          knowItemCount={isKnownCatalog ? items.length : 0}
+          showTabs={isKnownCatalog}
+        />
+
+        {/* ─── BODY ─── */}
         <div
           style={{
-            width: '100%',
-            maxWidth: 1040,
-            maxHeight: '92vh',
+            padding: '24px 32px 24px',
             background: '#ffffff',
-            borderRadius: 10,
-            border: '1px solid rgba(10, 10, 10, 0.08)',
-            display: 'flex',
-            flexDirection: 'column',
-            boxShadow: '0 32px 80px -16px rgba(10, 12, 24, 0.45)',
-            overflow: 'hidden',
-            animation: 'aiosModalIn 240ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
-          {/* ─── HEADER ─── */}
-          <Header
-            mode={mode}
-            tab={tab}
-            onTabChange={setTab}
-            onClose={onClose}
-            knowItemCount={items.length}
-          />
-
-          {/* ─── BODY ─── */}
-          <div
-            style={{
-              overflowY: 'auto',
-              padding: '24px 32px 24px',
-              flex: 1,
-              background: '#ffffff',
-            }}
-          >
-            {success ? (
-              <RequestSuccess
-                state={
-                  knowSuccess
-                    ? (knownState as KnownRequestState & { status: 'success' })
-                    : (bookingState as SubmitBookingState & { status: 'success' })
-                }
-              />
-            ) : tab === 'know' ? (
-              step === 1 ? (
-                <Step1Selection
-                  items={items}
-                  selected={selected}
-                  onSelect={setSelected}
-                />
-              ) : (
-                <Step2Form
-                  selectedItem={selectedItem}
-                  mode={mode}
-                  onChangeSelected={() => setStep(1)}
-                  errorMessage={knownState.status === 'error' ? knownState.message : null}
-                />
-              )
+          {success ? (
+            <RequestSuccess
+              state={
+                knowSuccess
+                  ? (knownState as KnownRequestState & { status: 'success' })
+                  : (bookingState as SubmitBookingState & { status: 'success' })
+              }
+            />
+          ) : tab === 'know' && isKnownCatalog ? (
+            step === 1 ? (
+              <Step1Selection items={items} selected={selected} onSelect={setSelected} />
             ) : (
-              <ScheduleBody
+              <Step2Form
+                selectedItem={selectedItem}
                 mode={mode}
-                slots={slots}
-                activeDay={activeDay}
-                onDayChange={setActiveDay}
-                selectedSlot={selectedSlot}
-                onSelectSlot={setSelectedSlot}
-                errorMessage={bookingState.status === 'error' ? bookingState.message : null}
-                formAction={formAction}
+                onChangeSelected={() => setStep(1)}
+                errorMessage={knownState.status === 'error' ? knownState.message : null}
               />
-            )}
-          </div>
-
-          {/* ─── FOOTER ─── */}
-          {!success && (
-            <Footer
-              tab={tab}
-              step={step}
+            )
+          ) : (
+            <ScheduleBody
               mode={mode}
-              selectedItem={selectedItem}
+              slots={slots}
+              activeDay={activeDay}
+              onDayChange={setActiveDay}
               selectedSlot={selectedSlot}
-              pending={pending || bookingPending}
-              onContinue={() => setStep(2)}
-              onBack={() => setStep(1)}
-              onSubmitKnown={submitKnown}
+              onSelectSlot={setSelectedSlot}
+              errorMessage={bookingState.status === 'error' ? bookingState.message : null}
+              formAction={formAction}
             />
           )}
         </div>
+
+        {/* ─── FOOTER ─── */}
+        {!success && (
+          <Footer
+            tab={tab}
+            step={step}
+            mode={mode}
+            selectedItem={selectedItem}
+            selectedSlot={selectedSlot}
+            pending={pending || bookingPending}
+            onContinue={() => setStep(2)}
+            onBack={() => setStep(1)}
+            onSubmitKnown={submitKnown}
+          />
+        )}
       </div>
-    </>,
-    document.body,
+    </>
   );
 }
 
@@ -284,32 +239,79 @@ function Header({
   mode,
   tab,
   onTabChange,
-  onClose,
+  onBack,
   knowItemCount,
+  showTabs,
 }: {
-  mode: NonNullable<RequestModalMode>;
+  mode: RequestPanelMode;
   tab: Tab;
   onTabChange: (t: Tab) => void;
-  onClose: () => void;
+  onBack: () => void;
   knowItemCount: number;
+  showTabs: boolean;
 }) {
-  const isProject = mode === 'project';
-  const title = isProject ? 'Pedir presupuesto de un proyecto' : 'Activar una suscripción';
-  const subtitle = isProject
-    ? 'Contanos qué necesitás. Presupuesto en menos de 48 horas, sin compromiso.'
-    : 'Elegí el plan que mejor encaje. Alta inmediata, baja cuando quieras.';
+  const copy = (() => {
+    if (mode === 'project') {
+      return {
+        title: 'Pedir presupuesto de un proyecto',
+        subtitle: 'Contanos qué necesitás. Presupuesto en menos de 48 horas, sin compromiso.',
+      };
+    }
+    if (mode === 'subscription') {
+      return {
+        title: 'Activar una suscripción',
+        subtitle: 'Elegí el plan que mejor encaje. Alta inmediata, baja cuando quieras.',
+      };
+    }
+    return {
+      title: 'Hablar con los fundadores',
+      subtitle: 'Partnership a largo plazo con equipo dedicado. Agendá una llamada y armamos la propuesta juntos.',
+    };
+  })();
 
   return (
     <header
       style={{
-        padding: '20px 28px 18px',
+        padding: '16px 28px 18px',
         background: SURFACE,
         borderBottom: `1px solid ${BORDER}`,
         position: 'relative',
       }}
     >
-      {/* Title row: title + tabs aligned to the same baseline, close
-          floats in the top corner. Subtitle slots below the title only. */}
+      {/* Back link sits above the title row */}
+      <button
+        type="button"
+        onClick={onBack}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '4px 8px 4px 4px',
+          marginBottom: 10,
+          marginLeft: -4,
+          background: 'transparent',
+          border: 'none',
+          color: TEXT_3,
+          fontSize: 12.5,
+          fontWeight: 500,
+          cursor: 'pointer',
+          borderRadius: 6,
+          letterSpacing: '-0.005em',
+          transition: 'background 120ms, color 120ms',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = 'rgba(10,10,10,0.04)';
+          e.currentTarget.style.color = TEXT;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = 'transparent';
+          e.currentTarget.style.color = TEXT_3;
+        }}
+      >
+        <ArrowIcon flip />
+        Volver a planes
+      </button>
+
       <div
         style={{
           display: 'flex',
@@ -330,7 +332,7 @@ function Header({
               lineHeight: 1.2,
             }}
           >
-            {title}
+            {copy.title}
           </h2>
           <p
             style={{
@@ -341,57 +343,28 @@ function Header({
               maxWidth: 560,
             }}
           >
-            {subtitle}
+            {copy.subtitle}
           </p>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            flexShrink: 0,
-            // Pin tabs at the height of the title's optical centre.
-            marginTop: 2,
-          }}
-        >
-          <SegmentedTabs
-            tab={tab}
-            onChange={onTabChange}
-            knowLabel={isProject ? 'Sé lo que quiero' : 'Elegir plan'}
-            knowCount={knowItemCount}
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
+        {showTabs && (
+          <div
             style={{
-              width: 32,
-              height: 32,
-              borderRadius: 6,
-              border: `1px solid ${BORDER}`,
-              background: '#fff',
-              cursor: 'pointer',
-              color: TEXT_3,
-              display: 'inline-flex',
+              display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'background 120ms, color 120ms, border-color 120ms',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = TEXT;
-              e.currentTarget.style.color = '#fff';
-              e.currentTarget.style.borderColor = TEXT;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = '#fff';
-              e.currentTarget.style.color = TEXT_3;
-              e.currentTarget.style.borderColor = BORDER;
+              gap: 10,
+              flexShrink: 0,
+              marginTop: 2,
             }}
           >
-            <CloseIcon />
-          </button>
-        </div>
+            <SegmentedTabs
+              tab={tab}
+              onChange={onTabChange}
+              knowLabel={mode === 'project' ? 'Sé lo que quiero' : 'Elegir plan'}
+              knowCount={knowItemCount}
+            />
+          </div>
+        )}
       </div>
     </header>
   );
@@ -612,7 +585,7 @@ function Step2Form({
   errorMessage,
 }: {
   selectedItem: CatalogItem | undefined;
-  mode: NonNullable<RequestModalMode>;
+  mode: RequestPanelMode;
   onChangeSelected: () => void;
   errorMessage: string | null;
 }) {
@@ -742,7 +715,7 @@ function ScheduleBody({
   errorMessage,
   formAction,
 }: {
-  mode: NonNullable<RequestModalMode>;
+  mode: RequestPanelMode;
   slots: AvailableSlot[] | null;
   activeDay: string;
   onDayChange: (d: string) => void;
@@ -922,7 +895,7 @@ function Footer({
 }: {
   tab: Tab;
   step: 1 | 2;
-  mode: NonNullable<RequestModalMode>;
+  mode: RequestPanelMode;
   selectedItem: CatalogItem | undefined;
   selectedSlot: string;
   pending: boolean;
@@ -1496,13 +1469,6 @@ function SmallCheckIcon() {
   return (
     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
-}
-function CloseIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 6 6 18M6 6l12 12" />
     </svg>
   );
 }

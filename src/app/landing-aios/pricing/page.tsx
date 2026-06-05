@@ -6,14 +6,32 @@ import { Reveal } from '../_components/Reveal';
 import { useT } from '../_lib/i18n';
 import s from '../landing-aios.module.css';
 import { catalog } from '@/app/portal-hub/_lib/catalog';
-import { RequestModal, type RequestModalMode } from './RequestModal';
+import { RequestPanel, type RequestPanelMode } from './RequestModal';
 
 const freeItem = catalog.find((c) => c.kind === 'free');
+
+type View = 'plans' | RequestPanelMode;
 
 export default function PricingPage() {
   const t = useT();
   const faqs = ['1', '2', '3', '4'];
-  const [modal, setModal] = useState<RequestModalMode>(null);
+  const [view, setView] = useState<View>('plans');
+  const open = (mode: RequestPanelMode) => {
+    setView(mode);
+    // Smooth scroll to the panel after the next paint so the swap animation
+    // and the scroll feel like one motion.
+    requestAnimationFrame(() => {
+      document
+        .getElementById('plans-zone')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+  const back = () => {
+    setView('plans');
+    requestAnimationFrame(() => {
+      document.getElementById('plans-zone')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
   return (
     <>
       <section className={`${s.pageHero} ${s.gridBg}`}>
@@ -97,83 +115,99 @@ export default function PricingPage() {
         </section>
       )}
 
-      {/* 3 cards: Proyectos / Suscripciones / Escala */}
-      <section className={s.section} style={{ paddingTop: 32 }}>
+      {/* Plans zone: 3 cards <-> inline request panel */}
+      <section id="plans-zone" className={s.section} style={{ paddingTop: 32, scrollMarginTop: 80 }}>
         <div className={s.container}>
-          <div className={s.engageGrid}>
-            <Reveal delay={0}>
-              <div className={s.engageCard}>
-                <p className={s.engageName}>{t('pricing.cards.projects.name')}</p>
-                <p className={s.engagePrice}>
-                  {t('pricing.cards.projects.price')}
-                  <small>/ {t('pricing.cards.projects.priceSub')}</small>
-                </p>
-                <p className={s.engageDesc}>{t('pricing.cards.projects.desc')}</p>
-                <ul className={s.engageList}>
-                  <li>{t('pricing.cards.projects.i1')}</li>
-                  <li>{t('pricing.cards.projects.i2')}</li>
-                  <li>{t('pricing.cards.projects.i3')}</li>
-                  <li>{t('pricing.cards.projects.i4')}</li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => setModal('project')}
-                  className={`${s.btn} ${s.btnGhost}`}
-                  style={{ justifyContent: 'center' }}
-                >
-                  {t('pricing.cards.projects.cta')}
-                </button>
-              </div>
-            </Reveal>
+          <style>{`
+            @keyframes plansFadeIn {
+              from { opacity: 0; transform: translateY(8px); }
+              to   { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+          <div
+            key={view}
+            style={{ animation: 'plansFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+          >
+            {view === 'plans' ? (
+              <div className={s.engageGrid}>
+                <Reveal delay={0}>
+                  <div className={s.engageCard}>
+                    <p className={s.engageName}>{t('pricing.cards.projects.name')}</p>
+                    <p className={s.engagePrice}>
+                      {t('pricing.cards.projects.price')}
+                      <small>/ {t('pricing.cards.projects.priceSub')}</small>
+                    </p>
+                    <p className={s.engageDesc}>{t('pricing.cards.projects.desc')}</p>
+                    <ul className={s.engageList}>
+                      <li>{t('pricing.cards.projects.i1')}</li>
+                      <li>{t('pricing.cards.projects.i2')}</li>
+                      <li>{t('pricing.cards.projects.i3')}</li>
+                      <li>{t('pricing.cards.projects.i4')}</li>
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => open('project')}
+                      className={`${s.btn} ${s.btnGhost}`}
+                      style={{ justifyContent: 'center' }}
+                    >
+                      {t('pricing.cards.projects.cta')}
+                    </button>
+                  </div>
+                </Reveal>
 
-            <Reveal delay={120}>
-              <div className={s.engageCard}>
-                <p className={s.engageName}>{t('pricing.cards.subs.name')}</p>
-                <p className={s.engagePrice}>
-                  {t('pricing.cards.subs.price')}
-                  <small>/ {t('pricing.cards.subs.priceSub')}</small>
-                </p>
-                <p className={s.engageDesc}>{t('pricing.cards.subs.desc')}</p>
-                <ul className={s.engageList}>
-                  <li>{t('pricing.cards.subs.i1')}</li>
-                  <li>{t('pricing.cards.subs.i2')}</li>
-                  <li>{t('pricing.cards.subs.i3')}</li>
-                  <li>{t('pricing.cards.subs.i4')}</li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => setModal('subscription')}
-                  className={`${s.btn} ${s.btnGhost}`}
-                  style={{ justifyContent: 'center' }}
-                >
-                  {t('pricing.cards.subs.cta')}
-                </button>
-              </div>
-            </Reveal>
+                <Reveal delay={120}>
+                  <div className={s.engageCard}>
+                    <p className={s.engageName}>{t('pricing.cards.subs.name')}</p>
+                    <p className={s.engagePrice}>
+                      {t('pricing.cards.subs.price')}
+                      <small>/ {t('pricing.cards.subs.priceSub')}</small>
+                    </p>
+                    <p className={s.engageDesc}>{t('pricing.cards.subs.desc')}</p>
+                    <ul className={s.engageList}>
+                      <li>{t('pricing.cards.subs.i1')}</li>
+                      <li>{t('pricing.cards.subs.i2')}</li>
+                      <li>{t('pricing.cards.subs.i3')}</li>
+                      <li>{t('pricing.cards.subs.i4')}</li>
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => open('subscription')}
+                      className={`${s.btn} ${s.btnGhost}`}
+                      style={{ justifyContent: 'center' }}
+                    >
+                      {t('pricing.cards.subs.cta')}
+                    </button>
+                  </div>
+                </Reveal>
 
-            <Reveal delay={240}>
-              <div className={s.engageCard}>
-                <p className={s.engageName}>{t('pricing.cards.scale.name')}</p>
-                <p className={s.engagePrice}>
-                  {t('pricing.cards.scale.price')}
-                  <small>/ {t('pricing.cards.scale.priceSub')}</small>
-                </p>
-                <p className={s.engageDesc}>{t('pricing.cards.scale.desc')}</p>
-                <ul className={s.engageList}>
-                  <li>{t('pricing.cards.scale.i1')}</li>
-                  <li>{t('pricing.cards.scale.i2')}</li>
-                  <li>{t('pricing.cards.scale.i3')}</li>
-                  <li>{t('pricing.cards.scale.i4')}</li>
-                </ul>
-                <Link
-                  href="/contact"
-                  className={`${s.btn} ${s.btnGhost}`}
-                  style={{ justifyContent: 'center' }}
-                >
-                  {t('pricing.cards.scale.cta')}
-                </Link>
+                <Reveal delay={240}>
+                  <div className={s.engageCard}>
+                    <p className={s.engageName}>{t('pricing.cards.scale.name')}</p>
+                    <p className={s.engagePrice}>
+                      {t('pricing.cards.scale.price')}
+                      <small>/ {t('pricing.cards.scale.priceSub')}</small>
+                    </p>
+                    <p className={s.engageDesc}>{t('pricing.cards.scale.desc')}</p>
+                    <ul className={s.engageList}>
+                      <li>{t('pricing.cards.scale.i1')}</li>
+                      <li>{t('pricing.cards.scale.i2')}</li>
+                      <li>{t('pricing.cards.scale.i3')}</li>
+                      <li>{t('pricing.cards.scale.i4')}</li>
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => open('scale')}
+                      className={`${s.btn} ${s.btnGhost}`}
+                      style={{ justifyContent: 'center' }}
+                    >
+                      {t('pricing.cards.scale.cta')}
+                    </button>
+                  </div>
+                </Reveal>
               </div>
-            </Reveal>
+            ) : (
+              <RequestPanel mode={view} onBack={back} />
+            )}
           </div>
         </div>
       </section>
@@ -253,7 +287,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <RequestModal key={modal ?? 'closed'} mode={modal} onClose={() => setModal(null)} />
+      {/* RequestPanel renders inline above when the user picks a plan. */}
     </>
   );
 }
