@@ -53,6 +53,8 @@ const subscriptions = catalog.filter((c) => c.kind === 'subscription');
 const POPULAR_UNITS: Record<string, string> = {};
 
 // Project categories — tabs shown above the slider in step 1.
+// Each category lists at least 4 services; items can appear in more than one
+// category when they genuinely fit (e.g. automations for IA and for Sistemas).
 type ProjectCategoryId = 'ai' | 'web' | 'strategy';
 const PROJECT_CATEGORIES: Array<{ id: ProjectCategoryId; label: string; units: ServiceUnit[] }> = [
   {
@@ -63,12 +65,12 @@ const PROJECT_CATEGORIES: Array<{ id: ProjectCategoryId; label: string; units: S
   {
     id: 'web',
     label: 'Web, Ecommerce & Sistemas',
-    units: ['web', 'products'],
+    units: ['web', 'products', 'ai_apps', 'automations'],
   },
   {
     id: 'strategy',
     label: 'Estrategia & Sprints',
-    units: ['discovery', 'sprint'],
+    units: ['discovery', 'sprint', 'ai_audit', 'agents'],
   },
 ];
 
@@ -654,55 +656,66 @@ function CategoryTabs({
 }) {
   return (
     <div
-      role="tablist"
       style={{
         display: 'flex',
-        flexWrap: 'wrap',
-        gap: 6,
-        marginBottom: 12,
+        justifyContent: 'center',
+        marginBottom: 18,
       }}
     >
-      {categories.map((cat) => {
-        const isActive = cat.id === active;
-        return (
-          <button
-            key={cat.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(cat.id)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '7px 12px',
-              borderRadius: 999,
-              border: `1px solid ${isActive ? TEXT : BORDER}`,
-              background: isActive ? TEXT : '#fff',
-              color: isActive ? '#fff' : TEXT_2,
-              fontSize: 12.5,
-              fontWeight: 600,
-              letterSpacing: '-0.005em',
-              cursor: 'pointer',
-              transition: 'background 140ms, color 140ms, border-color 140ms',
-            }}
-          >
-            {cat.label}
-            <span
+      <div
+        role="tablist"
+        style={{
+          display: 'inline-flex',
+          padding: 4,
+          gap: 4,
+          background: '#fff',
+          border: `1px solid ${BORDER}`,
+          borderRadius: 8,
+        }}
+      >
+        {categories.map((cat) => {
+          const isActive = cat.id === active;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(cat.id)}
               style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                padding: '1px 6px',
-                borderRadius: 999,
-                background: isActive ? 'rgba(255,255,255,0.18)' : 'rgba(10,10,10,0.06)',
-                color: isActive ? '#fff' : TEXT_3,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '9px 14px',
+                border: 'none',
+                background: isActive ? TEXT : 'transparent',
+                color: isActive ? '#fff' : TEXT_2,
+                fontSize: 13,
+                fontWeight: isActive ? 600 : 500,
+                cursor: 'pointer',
+                borderRadius: 6,
+                letterSpacing: '-0.005em',
+                transition: 'background 160ms, color 160ms',
               }}
             >
-              {cat.count}
-            </span>
-          </button>
-        );
-      })}
+              {cat.label}
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  padding: '1px 7px',
+                  borderRadius: 999,
+                  background: isActive ? 'rgba(255,255,255,0.18)' : 'rgba(10,10,10,0.06)',
+                  color: isActive ? '#fff' : TEXT_3,
+                  letterSpacing: '0.02em',
+                }}
+              >
+                {cat.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -717,18 +730,28 @@ function CardSlider({
   onSelect: (u: ServiceUnit) => void;
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [page, setPage] = useState(0);
-  const perPage = 3;
-  const pageCount = Math.max(1, Math.ceil(items.length / perPage));
-  const hasOverflow = items.length > perPage;
+  // `step` is the index of the leftmost visible card; with 3 visible per
+  // viewport the centered card is `step + 1`. We snap card-by-card so the
+  // centered position smoothly walks across the row.
+  const [step, setStep] = useState(0);
+  const perView = 3;
+  const maxStep = Math.max(0, items.length - perView);
+  const hasOverflow = items.length > perView;
+  const centerIndex = step + 1;
+  // Extra vertical breathing room reserved below the row for the centered
+  // card to push into without clipping or overlapping the slider controls.
+  const CENTER_OFFSET = 18;
 
-  const goTo = (p: number) => {
-    const clamped = Math.max(0, Math.min(pageCount - 1, p));
-    setPage(clamped);
+  const goTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(maxStep, next));
+    setStep(clamped);
     const track = trackRef.current;
     if (track) {
-      const w = track.clientWidth;
-      track.scrollTo({ left: clamped * w, behavior: 'smooth' });
+      const firstCard = track.firstElementChild as HTMLElement | null;
+      if (!firstCard) return;
+      const cardWidth = firstCard.getBoundingClientRect().width;
+      const gap = 12;
+      track.scrollTo({ left: clamped * (cardWidth + gap), behavior: 'smooth' });
     }
   };
 
@@ -738,10 +761,14 @@ function CardSlider({
         ref={trackRef}
         onScroll={(e) => {
           const el = e.currentTarget;
-          const w = el.clientWidth;
-          if (w === 0) return;
-          const p = Math.round(el.scrollLeft / w);
-          if (p !== page) setPage(p);
+          const firstCard = el.firstElementChild as HTMLElement | null;
+          if (!firstCard) return;
+          const cardWidth = firstCard.getBoundingClientRect().width;
+          const gap = 12;
+          const unit = cardWidth + gap;
+          if (unit <= 0) return;
+          const next = Math.round(el.scrollLeft / unit);
+          if (next !== step) setStep(Math.max(0, Math.min(maxStep, next)));
         }}
         style={{
           display: 'grid',
@@ -751,18 +778,29 @@ function CardSlider({
           overflowX: 'auto',
           scrollSnapType: 'x mandatory',
           scrollbarWidth: 'none',
-          paddingBottom: 2,
+          paddingBottom: CENTER_OFFSET + 4,
         }}
       >
-        {items.map((it) => (
-          <div key={it.unit} style={{ scrollSnapAlign: 'start' }}>
-            <CatalogChoice
-              item={it}
-              active={selected === it.unit}
-              onClick={() => onSelect(it.unit)}
-            />
-          </div>
-        ))}
+        {items.map((it, i) => {
+          const isCenter = i === centerIndex;
+          return (
+            <div
+              key={it.unit}
+              style={{
+                scrollSnapAlign: 'start',
+                transform: isCenter ? `translateY(${CENTER_OFFSET}px)` : 'translateY(0)',
+                transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                display: 'flex',
+              }}
+            >
+              <CatalogChoice
+                item={it}
+                active={selected === it.unit}
+                onClick={() => onSelect(it.unit)}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {hasOverflow && (
@@ -775,28 +813,28 @@ function CardSlider({
             marginTop: 10,
           }}
         >
-          <SliderArrow direction="prev" disabled={page === 0} onClick={() => goTo(page - 1)} />
+          <SliderArrow direction="prev" disabled={step === 0} onClick={() => goTo(step - 1)} />
           <div style={{ display: 'inline-flex', gap: 6 }}>
-            {Array.from({ length: pageCount }).map((_, i) => (
+            {Array.from({ length: maxStep + 1 }).map((_, i) => (
               <button
                 key={i}
                 type="button"
-                aria-label={`Ir al grupo ${i + 1}`}
+                aria-label={`Ir a la posición ${i + 1}`}
                 onClick={() => goTo(i)}
                 style={{
-                  width: i === page ? 18 : 6,
+                  width: i === step ? 18 : 6,
                   height: 6,
                   borderRadius: 999,
                   border: 'none',
                   padding: 0,
-                  background: i === page ? TEXT : 'rgba(10,10,10,0.18)',
+                  background: i === step ? TEXT : 'rgba(10,10,10,0.18)',
                   cursor: 'pointer',
                   transition: 'width 160ms, background 160ms',
                 }}
               />
             ))}
           </div>
-          <SliderArrow direction="next" disabled={page >= pageCount - 1} onClick={() => goTo(page + 1)} />
+          <SliderArrow direction="next" disabled={step >= maxStep} onClick={() => goTo(step + 1)} />
         </div>
       )}
     </div>
@@ -1310,21 +1348,20 @@ function CatalogChoice({
       style={{
         position: 'relative',
         textAlign: 'left',
-        padding: '12px 14px 12px',
-        paddingRight: 36,
+        padding: '18px 18px 16px',
+        paddingRight: 44,
         borderRadius: 8,
         border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
         background: active ? SELECTED_SOFT : '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
-        gap: 4,
+        gap: 8,
         boxShadow: active
           ? `${SELECTED_RING}, 0 10px 24px -10px rgba(10,10,10,0.20)`
           : '0 1px 2px rgba(10,10,10,0.03)',
-        transform: active ? 'translateY(-2px)' : 'translateY(0)',
-        transition: 'background 160ms, border-color 160ms, box-shadow 160ms, transform 160ms',
-        minHeight: 102,
+        transition: 'background 160ms, border-color 160ms, box-shadow 160ms',
+        minHeight: 168,
         width: '100%',
         outline: 'none',
       }}
@@ -1361,27 +1398,27 @@ function CatalogChoice({
 
       <span
         style={{
-          fontSize: 13.5,
+          fontSize: 15,
           fontWeight: 600,
           color: TEXT,
           letterSpacing: '-0.01em',
           lineHeight: 1.25,
           display: '-webkit-box',
-          WebkitLineClamp: 1,
+          WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          marginTop: popularLabel ? 1 : 0,
+          marginTop: popularLabel ? 2 : 0,
         }}
       >
         {item.title}
       </span>
       <span
         style={{
-          fontSize: 11.5,
+          fontSize: 12.5,
           color: TEXT_3,
-          lineHeight: 1.35,
+          lineHeight: 1.45,
           display: '-webkit-box',
-          WebkitLineClamp: 1,
+          WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
         }}
