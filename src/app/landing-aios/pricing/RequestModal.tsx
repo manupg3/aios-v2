@@ -110,8 +110,9 @@ export function RequestModal({
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(10, 10, 10, 0.55)',
-        backdropFilter: 'blur(2px)',
+        background: 'rgba(8, 9, 10, 0.62)',
+        backdropFilter: 'blur(4px)',
+        WebkitBackdropFilter: 'blur(4px)',
         zIndex: 1000,
         padding: 20,
         display: 'flex',
@@ -122,22 +123,24 @@ export function RequestModal({
       <div
         style={{
           width: '100%',
-          maxWidth: 680,
+          maxWidth: 760,
           maxHeight: '92vh',
-          background: '#fff',
+          background: '#ffffff',
           border: '1px solid var(--border)',
           borderRadius: 16,
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 24px 60px -20px rgba(0,0,0,0.35)',
+          boxShadow:
+            '0 24px 80px -16px rgba(8,9,10,0.40), 0 1px 0 rgba(255,255,255,0.6) inset',
           overflow: 'hidden',
         }}
       >
         {/* Header */}
         <div
           style={{
-            padding: '20px 24px 0',
+            padding: '20px 24px 16px',
             borderBottom: '1px solid var(--border)',
+            background: '#fafaf6',
           }}
         >
           <div
@@ -146,23 +149,44 @@ export function RequestModal({
               alignItems: 'flex-start',
               justifyContent: 'space-between',
               gap: 12,
-              marginBottom: 16,
+              marginBottom: 18,
             }}
           >
             <div style={{ minWidth: 0 }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-3)',
+                  marginBottom: 6,
+                }}
+              >
+                {mode === 'project' ? 'Presupuesto' : 'Suscripción'}
+              </span>
               <h2
                 id="request-modal-title"
                 style={{
-                  fontSize: 19,
+                  fontSize: 22,
                   fontWeight: 600,
                   margin: 0,
-                  letterSpacing: '-0.01em',
+                  letterSpacing: '-0.02em',
                   color: 'var(--text)',
+                  lineHeight: 1.2,
                 }}
               >
                 {title}
               </h2>
-              <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: '4px 0 0' }}>
+              <p
+                style={{
+                  fontSize: 13,
+                  color: 'var(--text-2)',
+                  margin: '6px 0 0',
+                  lineHeight: 1.5,
+                }}
+              >
                 {subtitle}
               </p>
             </div>
@@ -171,8 +195,8 @@ export function RequestModal({
               onClick={onClose}
               aria-label="Cerrar"
               style={{
-                width: 32,
-                height: 32,
+                width: 30,
+                height: 30,
                 borderRadius: 8,
                 border: '1px solid var(--border)',
                 background: '#fff',
@@ -182,23 +206,57 @@ export function RequestModal({
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
+                transition: 'background 80ms, color 80ms, border-color 80ms',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'var(--text)';
+                e.currentTarget.style.color = '#fff';
+                e.currentTarget.style.borderColor = 'var(--text)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#fff';
+                e.currentTarget.style.color = 'var(--text-3)';
+                e.currentTarget.style.borderColor = 'var(--border)';
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
           </div>
-          <div style={{ display: 'flex', gap: 4 }}>
+
+          {/* Segmented tabs — Linear style */}
+          <div
+            role="tablist"
+            aria-label="Modo de solicitud"
+            style={{
+              display: 'inline-flex',
+              padding: 4,
+              gap: 4,
+              background: 'rgba(10, 10, 10, 0.06)',
+              borderRadius: 10,
+            }}
+          >
             <TabPill
               active={tab === 'know'}
               onClick={() => setTab('know')}
               label={mode === 'project' ? 'Sé lo que quiero' : 'Elegir plan'}
+              icon={
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              }
             />
             <TabPill
               active={tab === 'schedule'}
               onClick={() => setTab('schedule')}
               label="Agendar reunión"
+              icon={
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              }
             />
           </div>
         </div>
@@ -207,15 +265,12 @@ export function RequestModal({
         <div
           style={{
             overflowY: 'auto',
-            padding: '20px 24px 24px',
+            padding: '22px 24px 24px',
             flex: 1,
+            background: '#fff',
           }}
         >
-          {tab === 'know' ? (
-            <KnowTab mode={mode} />
-          ) : (
-            <ScheduleTab mode={mode} />
-          )}
+          {tab === 'know' ? <KnowTab mode={mode} /> : <ScheduleTab mode={mode} />}
         </div>
       </div>
     </div>,
@@ -227,10 +282,12 @@ function TabPill({
   active,
   onClick,
   label,
+  icon,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
+  icon?: React.ReactNode;
 }) {
   return (
     <button
@@ -239,18 +296,25 @@ function TabPill({
       aria-selected={active}
       onClick={onClick}
       style={{
-        position: 'relative',
-        padding: '10px 16px',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 7,
+        padding: '8px 14px',
         border: 'none',
-        background: 'transparent',
+        background: active ? '#ffffff' : 'transparent',
         color: active ? 'var(--text)' : 'var(--text-3)',
         fontSize: 13,
         fontWeight: active ? 600 : 500,
         cursor: 'pointer',
-        borderBottom: active ? '2px solid var(--text)' : '2px solid transparent',
-        marginBottom: -1,
+        borderRadius: 7,
+        letterSpacing: '-0.005em',
+        boxShadow: active
+          ? '0 1px 2px rgba(10,10,10,0.08), 0 0 0 1px rgba(10,10,10,0.04)'
+          : 'none',
+        transition: 'background 120ms, color 120ms, box-shadow 120ms',
       }}
     >
+      {icon}
       {label}
     </button>
   );
@@ -300,9 +364,9 @@ function KnowTab({ mode }: { mode: NonNullable<RequestModalMode> }) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+            gridTemplateColumns: 'repeat(3, 1fr)',
             gap: 8,
-            marginTop: 8,
+            marginTop: 10,
           }}
         >
           {items.map((it) => (
@@ -386,31 +450,84 @@ function CatalogChoice({
       onClick={onClick}
       aria-pressed={active}
       style={{
+        position: 'relative',
         textAlign: 'left',
         padding: 12,
+        paddingRight: 28,
         borderRadius: 10,
-        border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
-        background: active ? '#fafaf6' : '#fff',
+        border: active ? '1.5px solid var(--text)' : '1px solid var(--border)',
+        background: active ? 'rgba(10,10,10,0.04)' : '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
         gap: 4,
+        boxShadow: active
+          ? '0 6px 16px -6px rgba(10,10,10,0.20)'
+          : '0 1px 2px rgba(10,10,10,0.03)',
+        transform: active ? 'translateY(-1px)' : 'translateY(0)',
+        transition: 'background 120ms, border-color 120ms, box-shadow 120ms, transform 120ms',
+        minHeight: 82,
       }}
     >
-      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', letterSpacing: '-0.005em' }}>
+      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', letterSpacing: '-0.005em', lineHeight: 1.3 }}>
         {item.title}
       </span>
-      <span style={{ fontSize: 11.5, color: 'var(--text-3)', lineHeight: 1.4 }}>
+      <span
+        style={{
+          fontSize: 11.5,
+          color: 'var(--text-3)',
+          lineHeight: 1.4,
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}
+      >
         {item.tagline}
       </span>
       {item.kind === 'subscription' && item.monthlyPrice !== null && (
-        <span style={{ fontSize: 11.5, color: active ? 'var(--text)' : 'var(--text-2)', fontWeight: 600, marginTop: 2 }}>
+        <span
+          style={{
+            fontSize: 11.5,
+            color: 'var(--text)',
+            fontWeight: 600,
+            marginTop: 'auto',
+            paddingTop: 4,
+          }}
+        >
           {fmtMoney.format(item.monthlyPrice)} /mes
         </span>
       )}
       {item.kind === 'project' && item.timeline && (
-        <span style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>{item.timeline}</span>
+        <span style={{ fontSize: 10.5, color: 'var(--text-3)', marginTop: 'auto', paddingTop: 4 }}>
+          {item.timeline}
+        </span>
       )}
+      {/* Selection mark — only visible when active, anchored top-right */}
+      <span
+        style={{
+          position: 'absolute',
+          top: 8,
+          right: 8,
+          width: 18,
+          height: 18,
+          borderRadius: '50%',
+          background: active ? 'var(--text)' : 'transparent',
+          color: '#fff',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          border: active ? 'none' : '1.5px solid var(--border)',
+          transition: 'background 120ms, border-color 120ms',
+        }}
+        aria-hidden="true"
+      >
+        {active && (
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        )}
+      </span>
     </button>
   );
 }
@@ -504,15 +621,17 @@ function ScheduleTab({ mode }: { mode: NonNullable<RequestModalMode> }) {
                 aria-pressed={active}
                 style={{
                   flex: '0 0 auto',
-                  padding: '8px 12px',
-                  border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
+                  padding: '8px 13px',
+                  border: active ? '1.5px solid var(--text)' : '1px solid var(--border)',
                   background: active ? 'var(--text)' : '#fff',
-                  color: active ? '#fff' : 'var(--text)',
+                  color: active ? '#fff' : 'var(--text-2)',
                   borderRadius: 8,
-                  fontSize: 12,
-                  fontWeight: 500,
+                  fontSize: 12.5,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   textTransform: 'capitalize',
+                  letterSpacing: '-0.005em',
+                  transition: 'background 100ms, color 100ms, border-color 100ms',
                 }}
               >
                 {dayFmt.format(sample)} · {ds.length}
@@ -536,13 +655,16 @@ function ScheduleTab({ mode }: { mode: NonNullable<RequestModalMode> }) {
                 key={value}
                 style={{
                   padding: '9px 8px',
-                  border: '1px solid ' + (active ? 'var(--text)' : 'var(--border)'),
+                  border: active ? '1.5px solid var(--text)' : '1px solid var(--border)',
                   borderRadius: 8,
                   textAlign: 'center',
                   fontSize: 12.5,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   background: active ? 'var(--text)' : '#fff',
-                  color: active ? '#fff' : 'var(--text)',
+                  color: active ? '#fff' : 'var(--text-2)',
+                  letterSpacing: '-0.005em',
+                  transition: 'background 100ms, color 100ms, border-color 100ms',
                 }}
               >
                 <input
@@ -806,25 +928,28 @@ function SelectField({
 const inputStyle: React.CSSProperties = {
   background: '#ffffff',
   border: '1px solid var(--border)',
-  borderRadius: 10,
+  borderRadius: 8,
   padding: '9px 12px',
   fontSize: 13,
   color: 'var(--text)',
   fontFamily: 'inherit',
+  outline: 'none',
+  letterSpacing: '-0.003em',
 };
 
 const textareaStyle: React.CSSProperties = {
   ...inputStyle,
   resize: 'vertical',
-  minHeight: 64,
+  minHeight: 72,
   width: '100%',
   display: 'block',
+  lineHeight: 1.5,
 };
 
 const errorBoxStyle: React.CSSProperties = {
-  padding: 10,
-  border: '1px solid #f0c2c2',
-  background: '#fdf2f2',
+  padding: '10px 12px',
+  border: '1px solid rgba(235, 87, 87, 0.30)',
+  background: 'rgba(235, 87, 87, 0.06)',
   color: '#b94646',
   borderRadius: 8,
   fontSize: 12.5,
