@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import s from '../landing-aios.module.css';
 import { catalog, type CatalogItem } from '@/app/portal-hub/_lib/catalog';
 import type { ServiceUnit } from '@/lib/db/types';
@@ -50,10 +50,27 @@ const projects = catalog.filter((c) => c.kind === 'project');
 const subscriptions = catalog.filter((c) => c.kind === 'subscription');
 
 // Highlighted catalog units — show a 'Más solicitado' or 'Recomendado' badge.
-const POPULAR_UNITS: Record<string, string> = {
-  ai_audit: 'Más solicitado',
-  ai_ops: 'Más contratado',
-};
+const POPULAR_UNITS: Record<string, string> = {};
+
+// Project categories — tabs shown above the slider in step 1.
+type ProjectCategoryId = 'ai' | 'web' | 'strategy';
+const PROJECT_CATEGORIES: Array<{ id: ProjectCategoryId; label: string; units: ServiceUnit[] }> = [
+  {
+    id: 'ai',
+    label: 'IA & Automatización',
+    units: ['ai_audit', 'agents', 'ai_apps', 'automations'],
+  },
+  {
+    id: 'web',
+    label: 'Web, Ecommerce & Sistemas',
+    units: ['web', 'products'],
+  },
+  {
+    id: 'strategy',
+    label: 'Estrategia & Sprints',
+    units: ['discovery', 'sprint'],
+  },
+];
 
 const moneyFmt = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -177,7 +194,7 @@ export function RequestPanel({
         {/* ─── BODY ─── */}
         <div
           style={{
-            padding: '24px 32px 24px',
+            padding: '14px 32px 18px',
             background: '#ffffff',
           }}
         >
@@ -272,7 +289,7 @@ function Header({
   return (
     <header
       style={{
-        padding: '16px 28px 18px',
+        padding: '10px 28px 12px',
         background: SURFACE,
         borderBottom: `1px solid ${BORDER}`,
         position: 'relative',
@@ -287,7 +304,7 @@ function Header({
           alignItems: 'center',
           gap: 6,
           padding: '4px 8px 4px 4px',
-          marginBottom: 10,
+          marginBottom: 4,
           marginLeft: -4,
           background: 'transparent',
           border: 'none',
@@ -324,7 +341,7 @@ function Header({
           <h2
             id="request-modal-title"
             style={{
-              fontSize: 24,
+              fontSize: 20,
               fontWeight: 600,
               margin: 0,
               letterSpacing: '-0.025em',
@@ -336,10 +353,10 @@ function Header({
           </h2>
           <p
             style={{
-              fontSize: 13.5,
+              fontSize: 12.5,
               color: TEXT_2,
-              margin: '6px 0 0',
-              lineHeight: 1.5,
+              margin: '3px 0 0',
+              lineHeight: 1.45,
               maxWidth: 560,
             }}
           >
@@ -485,7 +502,7 @@ function StepIndicator({
         display: 'flex',
         alignItems: 'center',
         gap: 14,
-        marginBottom: 22,
+        marginBottom: 12,
       }}
     >
       {([1, 2] as const).map((n) => {
@@ -553,26 +570,271 @@ function Step1Selection({
   selected: ServiceUnit | '';
   onSelect: (u: ServiceUnit) => void;
 }) {
+  // Group items by category — only categorize when we have the full project
+  // catalog; subscriptions still render in a plain row.
+  const grouped = useMemo(() => {
+    const byUnit = new Map(items.map((it) => [it.unit, it] as const));
+    const groups = PROJECT_CATEGORIES.map((cat) => ({
+      ...cat,
+      items: cat.units
+        .map((u) => byUnit.get(u))
+        .filter((x): x is CatalogItem => Boolean(x)),
+    })).filter((g) => g.items.length > 0);
+    const uncategorized = items.filter(
+      (it) => !PROJECT_CATEGORIES.some((cat) => cat.units.includes(it.unit)),
+    );
+    if (uncategorized.length > 0) {
+      groups.push({ id: 'other' as ProjectCategoryId, label: 'Otros', units: [], items: uncategorized });
+    }
+    return groups;
+  }, [items]);
+
+  const useCategories = grouped.length > 1;
+
+  // Track selected category — auto-jump when the user picks something
+  // outside the current tab (e.g. on hydration with a preselected unit).
+  const [activeCat, setActiveCat] = useState<ProjectCategoryId>(grouped[0]?.id ?? 'ai');
+  useEffect(() => {
+    if (!selected) return;
+    const found = grouped.find((g) => g.items.some((i) => i.unit === selected));
+    if (found && found.id !== activeCat) setActiveCat(found.id);
+  }, [selected, grouped, activeCat]);
+
+  const activeGroup = grouped.find((g) => g.id === activeCat) ?? grouped[0];
+
   return (
     <div>
       <StepIndicator current={1} labels={['Elegí qué necesitás', 'Tus datos']} onJump={() => {}} />
+
+      {useCategories && (
+        <CategoryTabs
+          categories={grouped.map((g) => ({ id: g.id, label: g.label, count: g.items.length }))}
+          active={activeCat}
+          onChange={setActiveCat}
+        />
+      )}
+
+      {useCategories ? (
+        <CardSlider
+          key={activeGroup?.id}
+          items={activeGroup?.items ?? []}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 12,
+          }}
+        >
+          {items.map((it) => (
+            <CatalogChoice
+              key={it.unit}
+              item={it}
+              active={selected === it.unit}
+              onClick={() => onSelect(it.unit)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CategoryTabs({
+  categories,
+  active,
+  onChange,
+}: {
+  categories: Array<{ id: ProjectCategoryId; label: string; count: number }>;
+  active: ProjectCategoryId;
+  onChange: (id: ProjectCategoryId) => void;
+}) {
+  return (
+    <div
+      role="tablist"
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginBottom: 12,
+      }}
+    >
+      {categories.map((cat) => {
+        const isActive = cat.id === active;
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange(cat.id)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 12px',
+              borderRadius: 999,
+              border: `1px solid ${isActive ? TEXT : BORDER}`,
+              background: isActive ? TEXT : '#fff',
+              color: isActive ? '#fff' : TEXT_2,
+              fontSize: 12.5,
+              fontWeight: 600,
+              letterSpacing: '-0.005em',
+              cursor: 'pointer',
+              transition: 'background 140ms, color 140ms, border-color 140ms',
+            }}
+          >
+            {cat.label}
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                padding: '1px 6px',
+                borderRadius: 999,
+                background: isActive ? 'rgba(255,255,255,0.18)' : 'rgba(10,10,10,0.06)',
+                color: isActive ? '#fff' : TEXT_3,
+              }}
+            >
+              {cat.count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function CardSlider({
+  items,
+  selected,
+  onSelect,
+}: {
+  items: CatalogItem[];
+  selected: ServiceUnit | '';
+  onSelect: (u: ServiceUnit) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [page, setPage] = useState(0);
+  const perPage = 3;
+  const pageCount = Math.max(1, Math.ceil(items.length / perPage));
+  const hasOverflow = items.length > perPage;
+
+  const goTo = (p: number) => {
+    const clamped = Math.max(0, Math.min(pageCount - 1, p));
+    setPage(clamped);
+    const track = trackRef.current;
+    if (track) {
+      const w = track.clientWidth;
+      track.scrollTo({ left: clamped * w, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div style={{ position: 'relative' }}>
       <div
+        ref={trackRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const w = el.clientWidth;
+          if (w === 0) return;
+          const p = Math.round(el.scrollLeft / w);
+          if (p !== page) setPage(p);
+        }}
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridAutoFlow: 'column',
+          gridAutoColumns: 'calc((100% - 24px) / 3)',
           gap: 12,
+          overflowX: 'auto',
+          scrollSnapType: 'x mandatory',
+          scrollbarWidth: 'none',
+          paddingBottom: 2,
         }}
       >
         {items.map((it) => (
-          <CatalogChoice
-            key={it.unit}
-            item={it}
-            active={selected === it.unit}
-            onClick={() => onSelect(it.unit)}
-          />
+          <div key={it.unit} style={{ scrollSnapAlign: 'start' }}>
+            <CatalogChoice
+              item={it}
+              active={selected === it.unit}
+              onClick={() => onSelect(it.unit)}
+            />
+          </div>
         ))}
       </div>
+
+      {hasOverflow && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            marginTop: 10,
+          }}
+        >
+          <SliderArrow direction="prev" disabled={page === 0} onClick={() => goTo(page - 1)} />
+          <div style={{ display: 'inline-flex', gap: 6 }}>
+            {Array.from({ length: pageCount }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Ir al grupo ${i + 1}`}
+                onClick={() => goTo(i)}
+                style={{
+                  width: i === page ? 18 : 6,
+                  height: 6,
+                  borderRadius: 999,
+                  border: 'none',
+                  padding: 0,
+                  background: i === page ? TEXT : 'rgba(10,10,10,0.18)',
+                  cursor: 'pointer',
+                  transition: 'width 160ms, background 160ms',
+                }}
+              />
+            ))}
+          </div>
+          <SliderArrow direction="next" disabled={page >= pageCount - 1} onClick={() => goTo(page + 1)} />
+        </div>
+      )}
     </div>
+  );
+}
+
+function SliderArrow({
+  direction,
+  disabled,
+  onClick,
+}: {
+  direction: 'prev' | 'next';
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={direction === 'prev' ? 'Anterior' : 'Siguiente'}
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: '50%',
+        border: `1px solid ${BORDER}`,
+        background: '#fff',
+        color: disabled ? TEXT_3 : TEXT,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? 0.45 : 1,
+        transition: 'background 140ms, border-color 140ms',
+      }}
+    >
+      <ArrowIcon flip={direction === 'prev'} />
+    </button>
   );
 }
 
@@ -1048,21 +1310,22 @@ function CatalogChoice({
       style={{
         position: 'relative',
         textAlign: 'left',
-        padding: '16px 16px 14px',
-        paddingRight: 42,
+        padding: '12px 14px 12px',
+        paddingRight: 36,
         borderRadius: 8,
         border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
         background: active ? SELECTED_SOFT : '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
+        gap: 4,
         boxShadow: active
           ? `${SELECTED_RING}, 0 10px 24px -10px rgba(10,10,10,0.20)`
           : '0 1px 2px rgba(10,10,10,0.03)',
         transform: active ? 'translateY(-2px)' : 'translateY(0)',
         transition: 'background 160ms, border-color 160ms, box-shadow 160ms, transform 160ms',
-        minHeight: 138,
+        minHeight: 102,
+        width: '100%',
         outline: 'none',
       }}
       onMouseEnter={(e) => {
@@ -1082,9 +1345,9 @@ function CatalogChoice({
           style={{
             display: 'inline-flex',
             alignSelf: 'flex-start',
-            fontSize: 9.5,
+            fontSize: 9,
             fontWeight: 700,
-            padding: '3px 9px',
+            padding: '2px 7px',
             borderRadius: 999,
             background: TEXT,
             color: '#fff',
@@ -1098,31 +1361,29 @@ function CatalogChoice({
 
       <span
         style={{
-          fontSize: 14,
+          fontSize: 13.5,
           fontWeight: 600,
           color: TEXT,
           letterSpacing: '-0.01em',
-          lineHeight: 1.3,
+          lineHeight: 1.25,
           display: '-webkit-box',
-          WebkitLineClamp: 2,
+          WebkitLineClamp: 1,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          minHeight: '2.6em',
-          marginTop: popularLabel ? 2 : 0,
+          marginTop: popularLabel ? 1 : 0,
         }}
       >
         {item.title}
       </span>
       <span
         style={{
-          fontSize: 12,
+          fontSize: 11.5,
           color: TEXT_3,
-          lineHeight: 1.5,
+          lineHeight: 1.35,
           display: '-webkit-box',
-          WebkitLineClamp: 2,
+          WebkitLineClamp: 1,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          minHeight: '3em',
         }}
       >
         {item.tagline}
@@ -1132,7 +1393,7 @@ function CatalogChoice({
       <span
         style={{
           marginTop: 'auto',
-          paddingTop: 10,
+          paddingTop: 4,
           display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
@@ -1159,10 +1420,10 @@ function CatalogChoice({
       <span
         style={{
           position: 'absolute',
-          top: 14,
-          right: 14,
-          width: 22,
-          height: 22,
+          top: 10,
+          right: 10,
+          width: 18,
+          height: 18,
           borderRadius: '50%',
           background: active ? TEXT : '#fff',
           border: active ? `2px solid ${TEXT}` : `1.5px solid ${BORDER}`,
