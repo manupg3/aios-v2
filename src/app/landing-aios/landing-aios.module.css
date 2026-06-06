@@ -5854,3 +5854,230 @@ select.formInput option { background: #ffffff; color: var(--text); }
   line-height: 1.5;
   margin: 0;
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * /consulting/fractional-cto — weekly briefing mockup + cadence rows
+ * ────────────────────────────────────────────────────────────────── */
+
+.cfoMockup {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -20px rgba(10,10,10,0.22),
+    0 12px 24px -10px rgba(10,10,10,0.12);
+  transform: rotate(0.4deg);
+}
+.cfoMockupHead {
+  padding: 14px 18px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.cfoMockupHeadEyebrow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.cfoMockupHeadTitle {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  margin-top: 4px;
+  display: block;
+}
+.cfoMockupHeadMeta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  margin-top: 4px;
+  display: block;
+}
+.cfoMockupBody {
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 280px;
+}
+.cfoMockupSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: cfoMockupSectionIn 360ms cubic-bezier(0.22,1,0.36,1) backwards;
+}
+@keyframes cfoMockupSectionIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cfoMockupSectionLbl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.cfoMockupSectionLbl::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.cfoMockupSection.risk .cfoMockupSectionLbl::before {
+  background: #b94646;
+}
+.cfoMockupSection.win .cfoMockupSectionLbl::before {
+  background: #2f7d4f;
+}
+.cfoMockupSectionItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.cfoMockupSectionItem::before {
+  content: '—';
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.cfoMockupFoot {
+  border-top: 1px solid var(--border);
+  padding: 10px 18px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.cfoMockupFootSig {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Cadence — weekly schedule rows */
+.cfoCadence {
+  display: grid;
+  gap: 8px;
+}
+.cfoCadenceRow {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 18px;
+  align-items: stretch;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 160ms, box-shadow 160ms, transform 160ms;
+}
+.cfoCadenceRow:hover {
+  border-color: rgba(10,10,10,0.22);
+  box-shadow: 0 14px 28px -14px rgba(10,10,10,0.18);
+  transform: translateY(-1px);
+}
+@media (max-width: 640px) {
+  .cfoCadenceRow { grid-template-columns: 1fr; gap: 8px; }
+}
+.cfoCadenceDay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid var(--border);
+  padding-right: 18px;
+}
+@media (max-width: 640px) {
+  .cfoCadenceDay { border-right: none; padding-right: 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+}
+.cfoCadenceDayLbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.cfoCadenceDayNum {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.cfoCadenceBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cfoCadenceTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  margin: 0;
+}
+.cfoCadenceDesc {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Responsibilities — 2x3 grid with thicker border */
+.cfoResp {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 880px) { .cfoResp { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .cfoResp { grid-template-columns: 1fr; } }
+.cfoRespCard {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 160ms, box-shadow 160ms, transform 160ms;
+}
+.cfoRespCard:hover {
+  border-color: rgba(10,10,10,0.22);
+  box-shadow: 0 18px 36px -14px rgba(10,10,10,0.18);
+  transform: translateY(-2px);
+}
+.cfoRespIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cfoRespTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  margin: 0;
+}
+.cfoRespDesc {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin: 0;
+}
