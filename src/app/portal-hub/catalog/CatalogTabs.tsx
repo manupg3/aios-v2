@@ -266,49 +266,27 @@ function FilterGroup({
 }) {
   return (
     <div className={s.catalogFilterGroup}>
-      <div className={s.catalogFilterLabel}>{label}</div>
-      <div className={s.filterBar}>
-        <FilterChip
-          label={ALL_FILTER}
-          count={allCount}
-          active={value === ALL_FILTER}
-          onClick={() => onChange(ALL_FILTER)}
-        />
-        {options.map((option) => (
-          <FilterChip
-            key={option.label}
-            label={option.label}
-            count={option.count}
-            active={value === option.label}
-            onClick={() => onChange(option.label)}
-          />
-        ))}
-      </div>
+      <label className={s.catalogFilterLabel}>
+        <span>{label}</span>
+        <select
+          className={s.catalogFilterSelect}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          <option value={ALL_FILTER}>
+            {ALL_FILTER} ({allCount})
+          </option>
+          {options.map((option) => (
+            <option
+              key={option.label}
+              value={option.label}
+            >
+              {option.label} ({option.count})
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
-  );
-}
-
-function FilterChip({
-  label,
-  count,
-  active,
-  onClick,
-}: {
-  label: string;
-  count: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={`${s.filterChip} ${active ? s.filterChipActive : ''}`}
-      onClick={onClick}
-      aria-pressed={active}
-    >
-      {label}
-      <span className={s.filterCount}>{count}</span>
-    </button>
   );
 }
 
