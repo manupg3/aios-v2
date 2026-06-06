@@ -1,14 +1,71 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import s from '../portal-hub.module.css';
 import { fmtMoney } from '../../admin-hub/_lib/format';
 import type { CatalogItem } from '../_lib/catalog';
+import type { ServiceUnit } from '@/lib/db/types';
 import { requestService, type RequestServiceState } from './actions';
 import { useTheme } from '../_components/ThemeShell';
 
 type Tab = 'projects' | 'subscriptions';
+type CatalogIcon =
+  | 'spark'
+  | 'bot'
+  | 'workflow'
+  | 'app'
+  | 'layers'
+  | 'globe'
+  | 'compass'
+  | 'zap'
+  | 'cart'
+  | 'database'
+  | 'map'
+  | 'chart'
+  | 'shield'
+  | 'graduation'
+  | 'lifebuoy'
+  | 'wrench'
+  | 'coins'
+  | 'radar'
+  | 'briefcase';
+
+type CatalogMeta = {
+  rubro: string;
+  services: string[];
+  icon: CatalogIcon;
+};
+
+const CATALOG_META: Record<ServiceUnit, CatalogMeta> = {
+  ai_audit: { rubro: 'IA y datos', services: ['Diagnóstico', 'Prototipo IA'], icon: 'spark' },
+  agents: { rubro: 'IA y datos', services: ['Asistentes IA', 'Integraciones'], icon: 'bot' },
+  automations: { rubro: 'Operaciones', services: ['Automatización', 'Integraciones'], icon: 'workflow' },
+  ai_apps: { rubro: 'Producto digital', services: ['Apps con IA', 'UX/UI'], icon: 'app' },
+  products: { rubro: 'Producto digital', services: ['Plataformas', 'MVP'], icon: 'layers' },
+  web: { rubro: 'Web y ecommerce', services: ['Sitios web', 'SEO'], icon: 'globe' },
+  discovery: { rubro: 'Estrategia', services: ['Diagnóstico', 'Roadmap'], icon: 'compass' },
+  sprint: { rubro: 'Operaciones', services: ['Implementación rápida', 'Mejoras'], icon: 'zap' },
+  ecommerce: { rubro: 'Web y ecommerce', services: ['Ecommerce', 'Pagos'], icon: 'cart' },
+  crm_erp: { rubro: 'Operaciones', services: ['CRM/ERP', 'Backoffice'], icon: 'database' },
+  workshop: { rubro: 'Estrategia', services: ['Workshop', 'MVP'], icon: 'map' },
+  roadmap: { rubro: 'Estrategia', services: ['Roadmap', 'Producto'], icon: 'chart' },
+  ai_ops: { rubro: 'IA y datos', services: ['Mantenimiento IA', 'Monitoreo'], icon: 'wrench' },
+  ai_cost_optim: { rubro: 'IA y datos', services: ['Optimización costos', 'LLM Ops'], icon: 'coins' },
+  ai_monitoring: { rubro: 'IA y datos', services: ['Monitoreo', 'Alertas'], icon: 'radar' },
+  cto_fractional: { rubro: 'Estrategia', services: ['Dirección técnica', 'Roadmap'], icon: 'briefcase' },
+  cto_advisor: { rubro: 'Estrategia', services: ['Asesoría técnica', 'Arquitectura'], icon: 'compass' },
+  team_training: { rubro: 'Equipo y adopción', services: ['Capacitación IA', 'Soporte'], icon: 'graduation' },
+  team_workshops: { rubro: 'Equipo y adopción', services: ['Workshops IA', 'Adopción'], icon: 'map' },
+  support_sla: { rubro: 'Soporte y seguridad', services: ['Soporte SLA', 'Mantenimiento'], icon: 'lifebuoy' },
+  support_premium: { rubro: 'Soporte y seguridad', services: ['Soporte 24/7', 'SLA crítico'], icon: 'lifebuoy' },
+  maint_updates: { rubro: 'Soporte y seguridad', services: ['Mantenimiento', 'Actualizaciones'], icon: 'wrench' },
+  security_audit: { rubro: 'Soporte y seguridad', services: ['Seguridad', 'Compliance'], icon: 'shield' },
+  quality_audit: { rubro: 'IA y datos', services: ['Auditoría calidad', 'Monitoreo'], icon: 'chart' },
+  consulting: { rubro: 'Estrategia', services: ['Consultoría', 'Diagnóstico'], icon: 'spark' },
+};
+
+const ALL_FILTER = 'Todos';
 
 export function CatalogTabs({
   subscriptions,
@@ -20,10 +77,31 @@ export function CatalogTabs({
   contracted: string[];
 }) {
   const [tab, setTab] = useState<Tab>('projects');
+  const [rubro, setRubro] = useState(ALL_FILTER);
+  const [service, setService] = useState(ALL_FILTER);
   const [openItem, setOpenItem] = useState<CatalogItem | null>(null);
   const [requested, setRequested] = useState<Set<string>>(new Set());
-  const contractedSet = new Set(contracted);
+  const contractedSet = useMemo(() => new Set(contracted), [contracted]);
   const items = tab === 'projects' ? projects : subscriptions;
+  const rubroOptions = useMemo(() => buildOptions(items, (item) => [getMeta(item).rubro]), [items]);
+  const serviceOptions = useMemo(() => buildOptions(items, (item) => getMeta(item).services), [items]);
+  const filteredItems = useMemo(
+    () =>
+      items.filter((item) => {
+        const meta = getMeta(item);
+        return (
+          (rubro === ALL_FILTER || meta.rubro === rubro) &&
+          (service === ALL_FILTER || meta.services.includes(service))
+        );
+      }),
+    [items, rubro, service],
+  );
+
+  const setTabAndReset = (nextTab: Tab) => {
+    setTab(nextTab);
+    setRubro(ALL_FILTER);
+    setService(ALL_FILTER);
+  };
 
   return (
     <>
@@ -41,14 +119,14 @@ export function CatalogTabs({
       >
         <TabButton
           active={tab === 'projects'}
-          onClick={() => setTab('projects')}
+          onClick={() => setTabAndReset('projects')}
           label="Proyectos"
           count={projects.length}
           accent="#eb5757"
         />
         <TabButton
           active={tab === 'subscriptions'}
-          onClick={() => setTab('subscriptions')}
+          onClick={() => setTabAndReset('subscriptions')}
           label="Suscripciones"
           count={subscriptions.length}
           accent="#5e6ad2"
@@ -61,8 +139,23 @@ export function CatalogTabs({
           : 'Costo mensual fijo. Cuidamos las soluciones que ya están funcionando.'}
       </p>
 
+      <CatalogFilters
+        rubro={rubro}
+        service={service}
+        rubroOptions={rubroOptions}
+        serviceOptions={serviceOptions}
+        visibleCount={filteredItems.length}
+        totalCount={items.length}
+        onRubroChange={setRubro}
+        onServiceChange={setService}
+        onClear={() => {
+          setRubro(ALL_FILTER);
+          setService(ALL_FILTER);
+        }}
+      />
+
       <div className={s.cardGrid}>
-        {items.map((item) => (
+        {filteredItems.map((item) => (
           <CatalogCard
             key={item.unit}
             item={item}
@@ -74,6 +167,12 @@ export function CatalogTabs({
         ))}
       </div>
 
+      {filteredItems.length === 0 && (
+        <div className={s.empty}>
+          No hay ofertas para esta combinación de filtros.
+        </div>
+      )}
+
       {openItem && (
         <CatalogItemDrawer
           item={openItem}
@@ -84,6 +183,132 @@ export function CatalogTabs({
         />
       )}
     </>
+  );
+}
+
+function buildOptions(items: CatalogItem[], read: (item: CatalogItem) => string[]) {
+  const counts = new Map<string, number>();
+  items.forEach((item) => {
+    read(item).forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
+  });
+  return Array.from(counts.entries())
+    .sort(([a], [b]) => a.localeCompare(b, 'es'))
+    .map(([label, count]) => ({ label, count }));
+}
+
+function getMeta(item: CatalogItem) {
+  return CATALOG_META[item.unit];
+}
+
+function CatalogFilters({
+  rubro,
+  service,
+  rubroOptions,
+  serviceOptions,
+  visibleCount,
+  totalCount,
+  onRubroChange,
+  onServiceChange,
+  onClear,
+}: {
+  rubro: string;
+  service: string;
+  rubroOptions: Array<{ label: string; count: number }>;
+  serviceOptions: Array<{ label: string; count: number }>;
+  visibleCount: number;
+  totalCount: number;
+  onRubroChange: (value: string) => void;
+  onServiceChange: (value: string) => void;
+  onClear: () => void;
+}) {
+  const hasFilters = rubro !== ALL_FILTER || service !== ALL_FILTER;
+
+  return (
+    <div className={s.catalogFilterPanel} aria-label="Filtros del catálogo">
+      <FilterGroup
+        label="Rubro"
+        value={rubro}
+        options={rubroOptions}
+        allCount={totalCount}
+        onChange={onRubroChange}
+      />
+      <FilterGroup
+        label="Servicio ofrecido"
+        value={service}
+        options={serviceOptions}
+        allCount={totalCount}
+        onChange={onServiceChange}
+      />
+      <div className={s.catalogFilterMeta}>
+        <span>{visibleCount} de {totalCount}</span>
+        {hasFilters && (
+          <button type="button" className={s.catalogFilterClear} onClick={onClear}>
+            Limpiar
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FilterGroup({
+  label,
+  value,
+  options,
+  allCount,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: Array<{ label: string; count: number }>;
+  allCount: number;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className={s.catalogFilterGroup}>
+      <div className={s.catalogFilterLabel}>{label}</div>
+      <div className={s.filterBar}>
+        <FilterChip
+          label={ALL_FILTER}
+          count={allCount}
+          active={value === ALL_FILTER}
+          onClick={() => onChange(ALL_FILTER)}
+        />
+        {options.map((option) => (
+          <FilterChip
+            key={option.label}
+            label={option.label}
+            count={option.count}
+            active={value === option.label}
+            onClick={() => onChange(option.label)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FilterChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${s.filterChip} ${active ? s.filterChipActive : ''}`}
+      onClick={onClick}
+      aria-pressed={active}
+    >
+      {label}
+      <span className={s.filterCount}>{count}</span>
+    </button>
   );
 }
 
@@ -166,6 +391,7 @@ function CatalogCard({
 
   const isSubscription = item.kind === 'subscription';
   const reqType: 'subscribe' | 'quote' = isSubscription ? 'subscribe' : 'quote';
+  const meta = getMeta(item);
 
   const doRequest = () => {
     if (requested || contracted || pending) return;
@@ -183,7 +409,9 @@ function CatalogCard({
         <div
           className={s.serviceCardIcon}
           style={{ background: `linear-gradient(135deg, ${item.accent} 0%, var(--purple) 100%)` }}
-        />
+        >
+          <CatalogGlyph icon={meta.icon} />
+        </div>
         <div style={{ minWidth: 0, flex: 1 }}>
           <h3
             className={s.serviceCardName}
@@ -211,6 +439,10 @@ function CatalogCard({
             {item.tagline}
           </p>
         </div>
+      </div>
+      <div className={s.catalogMetaRow}>
+        <span className={s.catalogMetaPill}>{meta.rubro}</span>
+        <span className={s.catalogMetaPill}>{meta.services[0]}</span>
       </div>
       <p
         className={s.serviceCardBody}
@@ -374,6 +606,7 @@ function CatalogItemDrawer({
   const ctaLabel = isSubscription ? 'Suscribirse' : 'Solicitar presupuesto';
   const reqType: 'subscribe' | 'quote' = isSubscription ? 'subscribe' : 'quote';
   const { theme } = useTheme();
+  const meta = getMeta(item);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -426,14 +659,11 @@ function CatalogItemDrawer({
         <div className={s.drawerHead}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flex: 1, minWidth: 0 }}>
             <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                background: `linear-gradient(135deg, ${item.accent} 0%, var(--purple) 100%)`,
-                flexShrink: 0,
-              }}
-            />
+              className={s.drawerCatalogIcon}
+              style={{ background: `linear-gradient(135deg, ${item.accent} 0%, var(--purple) 100%)` }}
+            >
+              <CatalogGlyph icon={meta.icon} />
+            </div>
             <div style={{ minWidth: 0 }}>
               <span
                 style={{
@@ -449,6 +679,12 @@ function CatalogItemDrawer({
               </span>
               <h2 className={s.drawerTitle} style={{ marginTop: 2 }}>{item.title}</h2>
               <div className={s.drawerSub}>{item.tagline}</div>
+              <div className={s.catalogMetaRow} style={{ marginTop: 8 }}>
+                <span className={s.catalogMetaPill}>{meta.rubro}</span>
+                {meta.services.map((service) => (
+                  <span key={service} className={s.catalogMetaPill}>{service}</span>
+                ))}
+              </div>
             </div>
           </div>
           <button
@@ -618,6 +854,58 @@ function CatalogItemDrawer({
       </aside>
     </div>,
     document.body,
+  );
+}
+
+function CatalogGlyph({ icon }: { icon: CatalogIcon }) {
+  switch (icon) {
+    case 'bot':
+      return <IconSvg><path d="M8 8V5m8 3V5" /><rect x="5" y="8" width="14" height="10" rx="4" /><path d="M9 13h.01M15 13h.01M10 18v2h4v-2" /></IconSvg>;
+    case 'workflow':
+      return <IconSvg><rect x="4" y="4" width="6" height="6" rx="2" /><rect x="14" y="14" width="6" height="6" rx="2" /><path d="M10 7h3a4 4 0 0 1 4 4v3M14 17h-3a4 4 0 0 1-4-4v-3" /></IconSvg>;
+    case 'app':
+      return <IconSvg><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8 9h8M8 13h5M8 17h7" /></IconSvg>;
+    case 'layers':
+      return <IconSvg><path d="m12 4 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 16l8 4 8-4" /></IconSvg>;
+    case 'globe':
+      return <IconSvg><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16" /></IconSvg>;
+    case 'compass':
+      return <IconSvg><circle cx="12" cy="12" r="8" /><path d="m15 9-2 5-5 2 2-5 5-2Z" /></IconSvg>;
+    case 'zap':
+      return <IconSvg><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z" /></IconSvg>;
+    case 'cart':
+      return <IconSvg><path d="M5 6h2l2 10h8l2-7H8" /><circle cx="10" cy="19" r="1" /><circle cx="17" cy="19" r="1" /></IconSvg>;
+    case 'database':
+      return <IconSvg><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6" /><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></IconSvg>;
+    case 'map':
+      return <IconSvg><path d="m9 5 6-2 5 2v14l-6-2-5 2-5-2V3l5 2Z" /><path d="M9 5v14M15 3v14" /></IconSvg>;
+    case 'chart':
+      return <IconSvg><path d="M5 19V5M5 19h14" /><path d="m8 15 3-4 3 2 4-6" /></IconSvg>;
+    case 'shield':
+      return <IconSvg><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-5" /></IconSvg>;
+    case 'graduation':
+      return <IconSvg><path d="m12 4 9 5-9 5-9-5 9-5Z" /><path d="M7 12v4c2.8 2 7.2 2 10 0v-4" /></IconSvg>;
+    case 'lifebuoy':
+      return <IconSvg><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /><path d="m6.3 6.3 3.6 3.6M14.1 14.1l3.6 3.6M17.7 6.3l-3.6 3.6M9.9 14.1l-3.6 3.6" /></IconSvg>;
+    case 'wrench':
+      return <IconSvg><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20l-4-4 8.7-8.7Z" /><path d="m7 16-3 3" /></IconSvg>;
+    case 'coins':
+      return <IconSvg><ellipse cx="9" cy="7" rx="5" ry="2.5" /><path d="M4 7v5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7" /><path d="M10 17c.9.6 2.2 1 3.8 1 2.8 0 5-1.1 5-2.5V10" /><path d="M14 10c2.8 0 5 1.1 5 2.5" /></IconSvg>;
+    case 'radar':
+      return <IconSvg><circle cx="12" cy="12" r="8" /><path d="M12 12V4M12 12l5 5" /><circle cx="12" cy="12" r="2" /></IconSvg>;
+    case 'briefcase':
+      return <IconSvg><rect x="4" y="7" width="16" height="12" rx="3" /><path d="M9 7V5h6v2M4 12h16" /></IconSvg>;
+    case 'spark':
+    default:
+      return <IconSvg><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" /><path d="M18 15l.7 1.8L20.5 18l-1.8.7L18 20.5l-.7-1.8-1.8-.7 1.8-.7L18 15Z" /></IconSvg>;
+  }
+}
+
+function IconSvg({ children }: { children: React.ReactNode }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
   );
 }
 

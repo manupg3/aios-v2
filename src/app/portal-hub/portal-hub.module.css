@@ -800,6 +800,11 @@
   height: 38px;
   border-radius: 9px;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.94);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
 }
 
 .serviceCardName {
@@ -851,6 +856,29 @@
   background: rgba(76, 183, 130, 0.12);
   padding: 3px 8px;
   border-radius: 4px;
+}
+
+.catalogMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.catalogMetaPill {
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ----------------------------------------- My services (contracted) */
@@ -1144,6 +1172,38 @@
   flex-wrap: wrap;
 }
 
+.catalogFilterPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.catalogFilterGroup {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.catalogFilterGroup .filterBar {
+  padding-bottom: 0;
+}
+
+.catalogFilterLabel {
+  padding-top: 6px;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .filterChip {
   display: inline-flex;
   align-items: center;
@@ -1168,6 +1228,64 @@
 
 .filterCount { margin-left: 4px; font-size: 11px; color: var(--text-3); }
 .filterSpacer { flex: 1; }
+
+.catalogFilterMeta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 28px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.catalogFilterClear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 80ms, border-color 80ms, color 80ms;
+}
+
+.catalogFilterClear:hover {
+  border-color: var(--border-2);
+  color: var(--text);
+}
+
+.drawerCatalogIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.94);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+}
+
+@media (max-width: 760px) {
+  .catalogFilterGroup {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .catalogFilterLabel {
+    padding-top: 0;
+  }
+
+  .catalogFilterMeta {
+    justify-content: space-between;
+  }
+}
 
 /* ----------------------------------------- Misc */
 
