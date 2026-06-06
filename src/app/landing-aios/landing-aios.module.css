@@ -6081,3 +6081,208 @@ select.formInput option { background: #ffffff; color: var(--text); }
   line-height: 1.55;
   margin: 0;
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * /web/landing-pages — conversion funnel mockup + stack grid
+ * ────────────────────────────────────────────────────────────────── */
+
+.landMockup {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -20px rgba(10,10,10,0.22),
+    0 12px 24px -10px rgba(10,10,10,0.12);
+  transform: rotate(-0.5deg);
+}
+.landMockupBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.landMockupDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e0ddd2;
+}
+.landMockupDot:nth-child(1) { background: #ed6a5e; }
+.landMockupDot:nth-child(2) { background: #f4be4f; }
+.landMockupDot:nth-child(3) { background: #61c554; }
+.landMockupUrl {
+  flex: 1;
+  margin-left: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 4px 10px;
+  background: rgba(10,10,10,0.04);
+  border-radius: 6px;
+  text-align: center;
+}
+.landMockupBody {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  min-height: 280px;
+}
+.landMockupPreview {
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(180deg, #fafaf6 0%, #f4f3ec 100%);
+}
+.landMockupHero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.landMockupHeroTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+.landMockupHeroSub {
+  font-size: 11px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+.landMockupCta {
+  margin-top: 4px;
+  align-self: flex-start;
+  background: var(--text);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+.landMockupForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.landMockupFormField {
+  height: 22px;
+  background: var(--surface);
+  border-radius: 4px;
+}
+.landMockupSide {
+  background: #fff;
+  border-left: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.landMockupSideHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.landMockupSideLbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.landMockupSideLive {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2f7d4f;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: uppercase;
+}
+.landMockupSideLiveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2f7d4f;
+  box-shadow: 0 0 0 3px rgba(47,125,79,0.18);
+  animation: landMockupLive 1.4s ease-in-out infinite;
+}
+@keyframes landMockupLive {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.4; }
+}
+.landMockupSideRate {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.landMockupSideRateUnit {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-left: 4px;
+}
+.landMockupSideDelta {
+  font-size: 11px;
+  color: #2f7d4f;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.landMockupFunnel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.landMockupFunnelRow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.landMockupFunnelTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 10px;
+  color: var(--text-2);
+  letter-spacing: -0.003em;
+}
+.landMockupFunnelPct {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 700;
+  color: var(--text);
+}
+.landMockupFunnelBar {
+  height: 5px;
+  background: rgba(10,10,10,0.06);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.landMockupFunnelFill {
+  height: 100%;
+  background: var(--text);
+  border-radius: 999px;
+  animation: landMockupBarFill 1.6s cubic-bezier(0.22,1,0.36,1) forwards;
+  transform-origin: left center;
+}
+@keyframes landMockupBarFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (max-width: 720px) {
+  .landMockupBody { grid-template-columns: 1fr; }
+  .landMockupSide { border-left: none; border-top: 1px solid var(--border); }
+}
