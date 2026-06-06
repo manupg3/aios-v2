@@ -411,17 +411,19 @@ function Header({
           >
             {copy.title}
           </h2>
-          <p
-            style={{
-              fontSize: 12.5,
-              color: TEXT_2,
-              margin: '3px 0 0',
-              lineHeight: 1.45,
-              maxWidth: 560,
-            }}
-          >
-            {copy.subtitle}
-          </p>
+          {copy.subtitle && (
+            <p
+              style={{
+                fontSize: 12.5,
+                color: TEXT_2,
+                margin: '3px 0 0',
+                lineHeight: 1.45,
+                maxWidth: 560,
+              }}
+            >
+              {copy.subtitle}
+            </p>
+          )}
         </div>
 
         {showTabs && (
@@ -971,40 +973,33 @@ function Step2Form({
   const t = useT();
   const isProject = mode === 'project';
   const variant = isProject ? 'project' : 'subscription';
+  const itemMeta =
+    selectedItem
+      ? selectedItem.kind === 'subscription' && selectedItem.monthlyPrice !== null
+        ? `${moneyFmt.format(selectedItem.monthlyPrice)} ${t('request.card.priceSuffix')}`
+        : selectedItem.timeline ?? ''
+      : '';
   return (
     <div style={twoColLayout}>
       <aside style={infoColStyle}>
-        {selectedItem && (
-          <div style={infoServicePanelStyle}>
-            <span style={infoEyebrowStyle}>{t('request.step2.eyebrow.selected')}</span>
-            <div style={{ fontSize: 15, fontWeight: 600, color: TEXT, letterSpacing: '-0.01em', marginTop: 4 }}>
-              {selectedItem.title}
-            </div>
-            <div style={{ fontSize: 12.5, color: TEXT_3, marginTop: 4 }}>
-              {selectedItem.kind === 'subscription' && selectedItem.monthlyPrice !== null
-                ? `${moneyFmt.format(selectedItem.monthlyPrice)} ${t('request.card.priceSuffix')}`
-                : selectedItem.timeline ?? ''}
-            </div>
-            <button
-              type="button"
-              onClick={onChangeSelected}
-              style={{
-                marginTop: 12,
-                alignSelf: 'flex-start',
-                background: '#fff',
-                border: `1px solid ${BORDER}`,
-                color: TEXT,
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-                padding: '7px 12px',
-                borderRadius: 6,
-              }}
-            >
-              {t('request.step2.change')}
-            </button>
-          </div>
-        )}
+        <div>
+          <span style={infoEyebrowStyle}>{t(`request.step2.eyebrow.service.${variant}`)}</span>
+          <h3
+            style={{
+              fontSize: 17,
+              fontWeight: 600,
+              color: TEXT,
+              letterSpacing: '-0.015em',
+              margin: '6px 0 6px',
+              lineHeight: 1.25,
+            }}
+          >
+            {t(`request.step2.serviceHeadline.${variant}`)}
+          </h3>
+          <p style={{ fontSize: 12.5, color: TEXT_2, margin: 0, lineHeight: 1.55 }}>
+            {t(`request.step2.serviceDesc.${variant}`)}
+          </p>
+        </div>
 
         <div>
           <span style={infoEyebrowStyle}>{t('request.step2.eyebrow.next')}</span>
@@ -1028,6 +1023,90 @@ function Step2Form({
       </aside>
 
       <form id="know-form" style={formColStyle}>
+        {selectedItem && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              padding: '12px 14px',
+              background: SURFACE,
+              border: `1px solid ${BORDER}`,
+              borderRadius: 10,
+              marginBottom: 18,
+            }}
+          >
+            <span
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 8,
+                background: TEXT,
+                color: '#fff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+              aria-hidden="true"
+            >
+              <CheckIcon size={15} />
+            </span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  color: TEXT_3,
+                  textTransform: 'uppercase',
+                  marginBottom: 2,
+                }}
+              >
+                {t('request.step2.eyebrow.selected')}
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: TEXT,
+                    letterSpacing: '-0.005em',
+                  }}
+                >
+                  {selectedItem.title}
+                </span>
+                {itemMeta && (
+                  <span style={{ fontSize: 12, color: TEXT_3 }}>{itemMeta}</span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onChangeSelected}
+              style={{
+                background: '#fff',
+                border: `1px solid ${BORDER}`,
+                color: TEXT,
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                padding: '7px 12px',
+                borderRadius: 6,
+                flexShrink: 0,
+              }}
+            >
+              {t('request.step2.change')}
+            </button>
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
           <Input
             name="clientName"
@@ -1701,7 +1780,6 @@ function CatalogChoice({
     '0 36px 64px -20px rgba(10,10,10,0.40), 0 16px 30px -10px rgba(10,10,10,0.20), 0 3px 6px rgba(10,10,10,0.08)';
   const deliverables = item.deliverables?.slice(0, 7) ?? [];
   const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
-  const kindLabel = isSub ? t('request.card.kind.subscription') : t('request.card.kind.project');
   const headlineMeta = isSub
     ? `${moneyFmt.format(item.monthlyPrice as number)} ${t('request.card.priceSuffix')}`
     : null;
@@ -2275,15 +2353,6 @@ const infoStepBadge: React.CSSProperties = {
   fontSize: 10.5,
   fontWeight: 700,
   letterSpacing: 0,
-};
-
-const infoServicePanelStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  padding: 14,
-  background: '#fff',
-  border: `1px solid ${BORDER}`,
-  borderRadius: 8,
 };
 
 const infoFootNoteStyle: React.CSSProperties = {
