@@ -1883,6 +1883,18 @@ function HelperLine({
 
 // ─── Catalog choice card ───────────────────────────────────────────
 
+/**
+ * Editorial-style catalog card.
+ *
+ * Layout (top → bottom):
+ *   ▍ thin accent rail on the left, runs the full height
+ *   ── monospace meta row: kind initials + price/popular
+ *   Big title
+ *   Tagline
+ *   Numbered (01.) deliverables in monospace
+ *   Hairline divider
+ *   Footer note + small chevron, selection mark replaces chevron when active
+ */
 function CatalogChoice({
   item,
   active,
@@ -1895,14 +1907,18 @@ function CatalogChoice({
   const t = useT();
   const popularLabel = POPULAR_UNITS[item.unit];
   const restingShadow =
-    '0 28px 50px -18px rgba(10,10,10,0.32), 0 10px 22px -8px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.06)';
+    '0 24px 44px -18px rgba(10,10,10,0.28), 0 8px 18px -8px rgba(10,10,10,0.14), 0 1px 2px rgba(10,10,10,0.05)';
   const hoverShadow =
-    '0 36px 64px -20px rgba(10,10,10,0.40), 0 16px 30px -10px rgba(10,10,10,0.20), 0 3px 6px rgba(10,10,10,0.08)';
+    '0 32px 60px -20px rgba(10,10,10,0.36), 0 14px 26px -10px rgba(10,10,10,0.18), 0 2px 4px rgba(10,10,10,0.07)';
   const deliverables = item.deliverables?.slice(0, 7) ?? [];
   const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
+  const kindShort = isSub
+    ? `02 · ${t('request.card.kind.subscription').toUpperCase()}`
+    : `01 · ${t('request.card.kind.project').toUpperCase()}`;
   const headlineMeta = isSub
     ? `${moneyFmt.format(item.monthlyPrice as number)} ${t('request.card.priceSuffix')}`
     : null;
+  const mono = "'JetBrains Mono', ui-monospace, monospace";
 
   return (
     <button
@@ -1912,9 +1928,9 @@ function CatalogChoice({
       style={{
         position: 'relative',
         textAlign: 'left',
-        padding: '14px 16px 14px',
-        borderRadius: 10,
-        border: active ? `2px solid ${TEXT}` : `1px solid rgba(10,10,10,0.10)`,
+        padding: '18px 18px 18px 22px',
+        borderRadius: 8,
+        border: active ? `1.5px solid ${TEXT}` : `1px solid rgba(10,10,10,0.08)`,
         background: '#fff',
         cursor: 'pointer',
         display: 'flex',
@@ -1925,53 +1941,65 @@ function CatalogChoice({
         transition: 'border-color 160ms, box-shadow 160ms, transform 160ms',
         width: '100%',
         outline: 'none',
+        overflow: 'hidden',
       }}
       onMouseEnter={(e) => {
         if (active) return;
         e.currentTarget.style.borderColor = 'rgba(10,10,10,0.22)';
         e.currentTarget.style.boxShadow = hoverShadow;
-        e.currentTarget.style.transform = 'translateY(-1px)';
+        e.currentTarget.style.transform = 'translateY(-2px)';
       }}
       onMouseLeave={(e) => {
         if (active) return;
-        e.currentTarget.style.borderColor = BORDER;
+        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.08)';
         e.currentTarget.style.boxShadow = restingShadow;
         e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
-      {/* Optional pricing/popular pill — only shown for subs so the card has
-          a single price indicator without bringing back the kind eyebrow. */}
-      {(headlineMeta || popularLabel) && (
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            color: TEXT,
-          }}
-        >
-          {headlineMeta && <span>{headlineMeta}</span>}
-          {popularLabel && (
-            <>
-              {headlineMeta && <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>}
-              <span>{popularLabel}</span>
-            </>
-          )}
-        </span>
-      )}
+      {/* Vertical accent rail on the left — darker when active */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: 3,
+          background: active ? TEXT : 'rgba(10,10,10,0.10)',
+          transition: 'background 160ms',
+        }}
+      />
 
+      {/* Meta row: kind code (monospace) — single line, all caps */}
       <span
         style={{
-          fontSize: 15,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          fontFamily: mono,
+          fontSize: 10.5,
+          letterSpacing: '0.12em',
+          color: TEXT_3,
+        }}
+      >
+        <span>{kindShort}</span>
+        {(headlineMeta || popularLabel) && (
+          <span style={{ color: TEXT, fontWeight: 600 }}>
+            {headlineMeta ?? popularLabel}
+          </span>
+        )}
+      </span>
+
+      {/* Title — leaves a tiny breathing room */}
+      <span
+        style={{
+          fontSize: 18,
           fontWeight: 600,
           color: TEXT,
-          letterSpacing: '-0.012em',
-          lineHeight: 1.2,
-          marginTop: headlineMeta || popularLabel ? 8 : 0,
+          letterSpacing: '-0.018em',
+          lineHeight: 1.18,
+          marginTop: 14,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -1980,12 +2008,14 @@ function CatalogChoice({
       >
         {item.title}
       </span>
+
+      {/* Tagline */}
       <span
         style={{
-          fontSize: 12,
+          fontSize: 12.5,
           color: TEXT_2,
-          lineHeight: 1.4,
-          marginTop: 4,
+          lineHeight: 1.45,
+          marginTop: 6,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -1996,133 +2026,95 @@ function CatalogChoice({
       </span>
 
       {deliverables.length > 0 && (
-        <>
-          <div
-            style={{
-              height: 1,
-              background: BORDER,
-              margin: '12px 0 8px',
-            }}
-            aria-hidden="true"
-          />
-          <span
-            style={{
-              fontSize: 9.5,
-              fontWeight: 700,
-              letterSpacing: '0.10em',
-              textTransform: 'uppercase',
-              color: TEXT_3,
-              marginBottom: 6,
-            }}
-          >
-            {t('request.card.includes')}
-          </span>
-          <ul
-            style={{
-              margin: 0,
-              padding: 0,
-              listStyle: 'none',
-              display: 'grid',
-              gap: 4,
-            }}
-          >
-            {deliverables.map((d) => (
-              <li
-                key={d}
+        <ul
+          style={{
+            margin: '18px 0 0',
+            padding: 0,
+            listStyle: 'none',
+            display: 'grid',
+            gap: 5,
+          }}
+        >
+          {deliverables.map((d, i) => (
+            <li
+              key={d}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '24px 1fr',
+                alignItems: 'baseline',
+                gap: 8,
+                fontSize: 12.5,
+                color: TEXT_2,
+                lineHeight: 1.45,
+                letterSpacing: '-0.003em',
+              }}
+            >
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 7,
-                  fontSize: 11.5,
-                  color: TEXT_2,
-                  lineHeight: 1.35,
-                  letterSpacing: '-0.003em',
+                  fontFamily: mono,
+                  fontSize: 10.5,
+                  letterSpacing: '0.04em',
+                  color: TEXT_3,
                 }}
               >
-                <span
-                  style={{
-                    flexShrink: 0,
-                    marginTop: 1,
-                    width: 12,
-                    height: 12,
-                    borderRadius: 3,
-                    background: active ? TEXT : 'rgba(10,10,10,0.06)',
-                    color: active ? '#fff' : TEXT_2,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  aria-hidden="true"
-                >
-                  <SmallCheckIcon />
-                </span>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {d}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+                {String(i + 1).padStart(2, '0')}.
+              </span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{d}</span>
+            </li>
+          ))}
+        </ul>
       )}
 
-      {/* Extend / commitment footer — sits right under the deliverables list. */}
+      {/* Hairline + monospace footnote about long-term flexibility */}
+      <span
+        aria-hidden="true"
+        style={{
+          marginTop: 16,
+          height: 1,
+          background: 'rgba(10,10,10,0.10)',
+          display: 'block',
+        }}
+      />
       <span
         style={{
           marginTop: 10,
-          display: 'inline-flex',
+          display: 'flex',
           alignItems: 'center',
-          gap: 7,
-          fontSize: 11,
+          justifyContent: 'space-between',
+          gap: 10,
+          fontFamily: mono,
+          fontSize: 10,
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
           color: TEXT_3,
-          letterSpacing: '-0.003em',
         }}
       >
+        <span>{isSub ? t('request.card.extend.subscription') : t('request.card.extend.project')}</span>
         <span
           style={{
-            flexShrink: 0,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 16,
-            height: 16,
-            borderRadius: '50%',
-            background: 'rgba(10,10,10,0.06)',
-            color: TEXT_2,
-          }}
-          aria-hidden="true"
-        >
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-        </span>
-        <span style={{ lineHeight: 1.35 }}>
-          {isSub ? t('request.card.extend.subscription') : t('request.card.extend.project')}
-        </span>
-      </span>
-
-      {/* Selection check overlay */}
-      {active && (
-        <span
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 10,
             width: 18,
             height: 18,
             borderRadius: '50%',
-            background: TEXT,
-            color: '#fff',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 0 3px rgba(10,10,10,0.10)',
+            background: active ? TEXT : 'transparent',
+            border: active ? 'none' : `1px solid rgba(10,10,10,0.18)`,
+            color: active ? '#fff' : TEXT_3,
+            transition: 'background 160ms, color 160ms',
           }}
           aria-hidden="true"
         >
-          <SmallCheckIcon />
+          {active ? (
+            <SmallCheckIcon />
+          ) : (
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          )}
         </span>
-      )}
+      </span>
     </button>
   );
 }
