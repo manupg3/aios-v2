@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import s from '../portal-hub.module.css';
 import { fmtMoney } from '../../admin-hub/_lib/format';
@@ -239,31 +239,23 @@ function CatalogFilters({
   onClear: () => void;
 }) {
   const [openFilter, setOpenFilter] = useState<'rubro' | 'service' | null>(null);
-  const filtersRef = useRef<HTMLDivElement | null>(null);
   const hasFilters = rubros.length > 0 || services.length > 0;
 
   useEffect(() => {
     if (!openFilter) return;
 
-    const onPointerDown = (event: PointerEvent) => {
-      if (!filtersRef.current?.contains(event.target as Node)) {
-        setOpenFilter(null);
-      }
-    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpenFilter(null);
     };
 
-    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [openFilter]);
 
   return (
-    <div className={s.catalogFilterPanel} ref={filtersRef} aria-label="Filtros del catálogo">
+    <div className={s.catalogFilterPanel} aria-label="Filtros del catálogo">
       <FilterPopover
         id="catalog-rubro-filter"
         label="Rubro"
@@ -311,6 +303,7 @@ function FilterPopover({
   onOpenChange: () => void;
   onChange: (value: string[]) => void;
 }) {
+  const { theme } = useTheme();
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const buttonLabel =
     selected.length === 0
@@ -327,6 +320,53 @@ function FilterPopover({
     onChange([...selected, option]);
   };
 
+  const popup =
+    open && typeof document !== 'undefined'
+      ? createPortal(
+          <div className={s.themeScope} data-theme={theme}>
+            <div className={s.catalogFilterBackdrop} onClick={onOpenChange} aria-hidden="true" />
+            <div id={id} className={s.catalogFilterPopover} role="dialog" aria-modal="true" aria-label={`Filtrar por ${label}`}>
+              <div className={s.catalogFilterPopoverHead}>
+                <div>
+                  <span>Filtrar por</span>
+                  <strong>{label}</strong>
+                </div>
+                {selected.length > 0 && (
+                  <button type="button" onClick={() => onChange([])}>
+                    Limpiar
+                  </button>
+                )}
+              </div>
+              <div className={s.catalogFilterOptionList}>
+                {options.length === 0 && (
+                  <div className={s.catalogFilterEmpty}>Sin opciones compatibles</div>
+                )}
+                {options.map((option) => (
+                  <label
+                    key={option.label}
+                    className={s.catalogFilterOption}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedSet.has(option.label)}
+                      onChange={() => toggleOption(option.label)}
+                    />
+                    <span>{option.label}</span>
+                    <small>{option.count}</small>
+                  </label>
+                ))}
+              </div>
+              <div className={s.catalogFilterPopupFoot}>
+                <button type="button" onClick={onOpenChange}>
+                  Listo
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <div className={s.catalogFilterGroup}>
       <button
@@ -340,48 +380,7 @@ function FilterPopover({
         {selected.length > 0 && <span className={s.catalogFilterButtonCount}>{selected.length}</span>}
       </button>
 
-      {open && (
-        <>
-          <div className={s.catalogFilterBackdrop} onClick={onOpenChange} aria-hidden="true" />
-          <div id={id} className={s.catalogFilterPopover} role="dialog" aria-modal="true" aria-label={`Filtrar por ${label}`}>
-            <div className={s.catalogFilterPopoverHead}>
-              <div>
-                <span>Filtrar por</span>
-                <strong>{label}</strong>
-              </div>
-              {selected.length > 0 && (
-                <button type="button" onClick={() => onChange([])}>
-                  Limpiar
-                </button>
-              )}
-            </div>
-            <div className={s.catalogFilterOptionList}>
-              {options.length === 0 && (
-                <div className={s.catalogFilterEmpty}>Sin opciones compatibles</div>
-              )}
-              {options.map((option) => (
-                <label
-                  key={option.label}
-                  className={s.catalogFilterOption}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedSet.has(option.label)}
-                    onChange={() => toggleOption(option.label)}
-                  />
-                  <span>{option.label}</span>
-                  <small>{option.count}</small>
-                </label>
-              ))}
-            </div>
-            <div className={s.catalogFilterPopupFoot}>
-              <button type="button" onClick={onOpenChange}>
-                Listo
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+      {popup}
     </div>
   );
 }
