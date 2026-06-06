@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { AccountStatus, Invoice, Profile, Project, ServiceUnit, Subscription } from './types';
+import { profileDisplayName } from './types';
 
 export type ContactLead = {
   id: string;
@@ -48,13 +49,41 @@ export type AdminInvoice = {
   profile: Profile;
 };
 
+export type AdminSearchItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: string;
+  type: 'cliente' | 'proyecto' | 'factura' | 'lead' | 'solicitud';
+};
+
+async function getAdminIdentitySet() {
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (error) {
+    console.error('[admin-hub] auth users:', error);
+    return { ids: new Set<string>(), emails: new Set<string>() };
+  }
+
+  const ids = new Set<string>();
+  const emails = new Set<string>();
+  for (const user of data.users) {
+    const role = (user.user_metadata?.role ?? user.app_metadata?.role) as string | undefined;
+    if (role !== 'admin') continue;
+    ids.add(user.id);
+    if (user.email) emails.add(user.email.toLowerCase());
+  }
+  return { ids, emails };
+}
+
 export async function listAdminClients(): Promise<AdminClient[]> {
   const admin = createAdminClient();
-  const [profilesRes, subscriptionsRes, projectsRes, invoicesRes] = await Promise.all([
+  const [profilesRes, subscriptionsRes, projectsRes, invoicesRes, adminIdentities] = await Promise.all([
     admin.from('profiles').select('*').order('created_at', { ascending: false }),
     admin.from('subscriptions').select('*'),
     admin.from('projects').select('*'),
     admin.from('invoices').select('*'),
+    getAdminIdentitySet(),
   ]);
 
   if (profilesRes.error) {
@@ -69,7 +98,12 @@ export async function listAdminClients(): Promise<AdminClient[]> {
   const projects = (projectsRes.data ?? []) as Project[];
   const invoices = (invoicesRes.data ?? []) as Invoice[];
 
-  return ((profilesRes.data ?? []) as Profile[]).map((profile) => ({
+  return ((profilesRes.data ?? []) as Profile[])
+    .filter((profile) =>
+      !adminIdentities.ids.has(profile.id) &&
+      !(profile.contact_email && adminIdentities.emails.has(profile.contact_email.toLowerCase())),
+    )
+    .map((profile) => ({
     profile,
     subscriptions: subscriptions.filter((sub) => sub.profile_id === profile.id),
     projects: projects.filter((project) => project.profile_id === profile.id),
@@ -110,30 +144,104 @@ export async function listAdminInvoices(): Promise<AdminInvoice[]> {
 
 export async function listContactLeads(): Promise<ContactLead[]> {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from('leads')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const [{ data, error }, adminIdentities] = await Promise.all([
+    admin
+      .from('leads')
+      .select('*')
+      .order('created_at', { ascending: false }),
+    getAdminIdentitySet(),
+  ]);
 
   if (error) {
     console.error('[admin-hub] leads:', error);
     return [];
   }
-  return (data ?? []) as ContactLead[];
+  return ((data ?? []) as ContactLead[]).filter(
+    (lead) => !adminIdentities.emails.has(lead.email.toLowerCase()),
+  );
 }
 
 export async function listServiceRequests(): Promise<ServiceRequest[]> {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from('service_requests')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const [{ data, error }, adminIdentities] = await Promise.all([
+    admin
+      .from('service_requests')
+      .select('*')
+      .order('created_at', { ascending: false }),
+    getAdminIdentitySet(),
+  ]);
 
   if (error) {
     console.error('[admin-hub] service_requests:', error);
     return [];
   }
-  return (data ?? []) as ServiceRequest[];
+  return ((data ?? []) as ServiceRequest[]).filter(
+    (request) =>
+      !(request.profile_id && adminIdentities.ids.has(request.profile_id)) &&
+      !adminIdentities.emails.has(request.email.toLowerCase()),
+  );
+}
+
+export async function listAdminSearchItems(): Promise<AdminSearchItem[]> {
+  const [clients, leads, requests] = await Promise.all([
+    listAdminClients(),
+    listContactLeads(),
+    listServiceRequests(),
+  ]);
+
+  const items: AdminSearchItem[] = [];
+  for (const { profile, projects, invoices } of clients) {
+    const clientName = profileDisplayName(profile);
+    items.push({
+      id: `client-${profile.id}`,
+      title: clientName,
+      subtitle: [profile.company_name, profile.contact_email].filter(Boolean).join(' · ') || 'Cliente',
+      href: `/clients/${profile.id}`,
+      type: 'cliente',
+    });
+
+    for (const project of projects) {
+      items.push({
+        id: `project-${project.id}`,
+        title: project.name,
+        subtitle: `${clientName} · ${project.status}`,
+        href: `/projects/${project.id}`,
+        type: 'proyecto',
+      });
+    }
+
+    for (const invoice of invoices) {
+      items.push({
+        id: `invoice-${invoice.id}`,
+        title: invoice.number,
+        subtitle: `${clientName} · ${invoice.concept}`,
+        href: `/billing?client=${profile.id}`,
+        type: 'factura',
+      });
+    }
+  }
+
+  for (const lead of leads) {
+    items.push({
+      id: `lead-${lead.id}`,
+      title: lead.name,
+      subtitle: [lead.company, lead.email].filter(Boolean).join(' · ') || 'Lead',
+      href: '/leads',
+      type: 'lead',
+    });
+  }
+
+  for (const request of requests) {
+    items.push({
+      id: `request-${request.id}`,
+      title: request.client_name ?? request.email,
+      subtitle: `${request.type === 'quote' ? 'Presupuesto' : 'Suscripción'} · ${request.unit}`,
+      href: '/requests',
+      type: 'solicitud',
+    });
+  }
+
+  return items;
 }
 
 export async function countAdminInbox() {

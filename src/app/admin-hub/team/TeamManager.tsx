@@ -110,6 +110,7 @@ function MemberCard({ member }: { member: TeamMemberWithRules }) {
     })),
   );
   const [err, setErr] = useState<string | null>(null);
+  const visibleRules = uniqueRules(member.rules);
 
   const toggle = () => {
     startTransition(async () => {
@@ -196,27 +197,49 @@ function MemberCard({ member }: { member: TeamMemberWithRules }) {
 
         {editingRules ? (
           <RulesEditor rules={rules} setRules={setRules} />
-        ) : member.rules.length === 0 ? (
+        ) : visibleRules.length === 0 ? (
           <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
             Sin ventanas configuradas. El integrante no aparece en el booking.
           </p>
         ) : (
-          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
-            {member.rules
-              .slice()
-              .sort((a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time))
-              .map((r) => (
-                <li key={r.id} style={{ fontSize: 13, color: 'var(--text-2)' }}>
-                  {DAY_NAMES[r.day_of_week]} · {r.start_time.slice(0, 5)}–{r.end_time.slice(0, 5)} ·
-                  slots de {r.slot_minutes} min
-                </li>
-              ))}
-          </ul>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8 }}>
+            {visibleRules.map((rule) => (
+              <div
+                key={`${rule.day_of_week}-${rule.start_time}-${rule.end_time}-${rule.slot_minutes}`}
+                style={{
+                  display: 'grid',
+                  gap: 3,
+                  padding: '10px 12px',
+                  border: '1px solid var(--border)',
+                  borderRadius: 8,
+                  background: 'var(--surface-2)',
+                }}
+              >
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>
+                  {DAY_NAMES[rule.day_of_week]}
+                </span>
+                <span className={s.muted} style={{ fontSize: 12 }}>
+                  {rule.start_time.slice(0, 5)}–{rule.end_time.slice(0, 5)} · {rule.slot_minutes} min
+                </span>
+              </div>
+            ))}
+          </div>
         )}
 
         {err && <p style={{ fontSize: 12, color: 'var(--pink, #eb5757)', marginTop: 10 }}>{err}</p>}
       </div>
     </div>
+  );
+}
+
+function uniqueRules(rules: TeamMemberWithRules['rules']) {
+  const map = new Map<string, TeamMemberWithRules['rules'][number]>();
+  for (const rule of rules) {
+    const key = `${rule.day_of_week}-${rule.start_time.slice(0, 5)}-${rule.end_time.slice(0, 5)}-${rule.slot_minutes}`;
+    if (!map.has(key)) map.set(key, rule);
+  }
+  return Array.from(map.values()).sort(
+    (a, b) => a.day_of_week - b.day_of_week || a.start_time.localeCompare(b.start_time),
   );
 }
 

@@ -5,7 +5,7 @@ import s from './admin-hub.module.css';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
 import { listAllBookings } from '@/lib/db/bookings';
-import { countAdminInbox } from '@/lib/db/admin-hub';
+import { countAdminInbox, listAdminSearchItems } from '@/lib/db/admin-hub';
 import { createClient } from '@/lib/supabase/server';
 import { isAdminUser } from '@/lib/auth/admin';
 
@@ -36,9 +36,10 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
     return <div className={s.root}>{children}</div>;
   }
 
-  const [bookings, inbox] = await Promise.all([
+  const [bookings, inbox, searchItems] = await Promise.all([
     listAllBookings(),
     countAdminInbox(),
+    listAdminSearchItems(),
   ]);
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
@@ -76,7 +77,7 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
       <div className={s.shell}>
         <Sidebar counts={counts} user={sidebarUser} />
         <div className={s.main}>
-          <Topbar />
+          <Topbar items={searchItems} />
           <div className={s.content}>{children}</div>
         </div>
       </div>

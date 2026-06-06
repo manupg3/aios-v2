@@ -269,8 +269,12 @@
   font-weight: 500;
 }
 
-.topbarSearch {
+.topbarSearchWrap {
   margin-left: auto;
+  position: relative;
+}
+
+.topbarSearch {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -281,7 +285,9 @@
   font-size: 12px;
   color: var(--text-3);
   min-width: 220px;
-  cursor: text;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
 }
 
 .topbarSearch:hover {
@@ -317,6 +323,116 @@
 
 .topbarAction:hover {
   background: var(--accent-2);
+}
+
+.searchBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.searchPopover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(520px, calc(100vw - 48px));
+  z-index: 41;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.searchInputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-3);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.searchInput::placeholder {
+  color: var(--text-4);
+}
+
+.searchResults {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+}
+
+.searchResult {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 7px;
+  color: var(--text);
+}
+
+.searchResult:hover {
+  background: var(--surface-2);
+}
+
+.searchResultType {
+  justify-self: start;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.searchResultText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.searchResultText strong,
+.searchResultText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultText strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.searchResultText small {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.searchEmpty {
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 /* ----------------------------------------- Page header */
