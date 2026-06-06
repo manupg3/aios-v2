@@ -79,7 +79,9 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
     labelKey: 'request.cat.web',
     cards: [
       { id: 'web', unit: 'web' },
+      { id: 'ecommerce', unit: 'ecommerce' },
       { id: 'products', unit: 'products' },
+      { id: 'crm_erp', unit: 'crm_erp' },
     ],
   },
   {
@@ -97,6 +99,8 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
     labelKey: 'request.cat.strategy',
     cards: [
       { id: 'discovery', unit: 'discovery' },
+      { id: 'workshop', unit: 'workshop' },
+      { id: 'roadmap', unit: 'roadmap' },
       { id: 'sprint', unit: 'sprint' },
     ],
   },
@@ -108,6 +112,8 @@ const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
     labelKey: 'request.cat.aiOps',
     cards: [
       { id: 'ai_ops', unit: 'ai_ops' },
+      { id: 'ai_monitoring', unit: 'ai_monitoring' },
+      { id: 'ai_cost_optim', unit: 'ai_cost_optim' },
       { id: 'quality_audit', unit: 'quality_audit' },
     ],
   },
@@ -116,7 +122,9 @@ const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
     labelKey: 'request.cat.team',
     cards: [
       { id: 'cto_fractional', unit: 'cto_fractional' },
+      { id: 'cto_advisor', unit: 'cto_advisor' },
       { id: 'team_training', unit: 'team_training' },
+      { id: 'team_workshops', unit: 'team_workshops' },
     ],
   },
   {
@@ -124,6 +132,9 @@ const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
     labelKey: 'request.cat.support',
     cards: [
       { id: 'support_sla', unit: 'support_sla' },
+      { id: 'support_premium', unit: 'support_premium' },
+      { id: 'maint_updates', unit: 'maint_updates' },
+      { id: 'security_audit', unit: 'security_audit' },
     ],
   },
 ];
