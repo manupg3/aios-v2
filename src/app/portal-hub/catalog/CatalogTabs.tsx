@@ -1,5 +1,6 @@
 'use client';
 
+import type { FormEvent } from 'react';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import s from '../portal-hub.module.css';
@@ -167,7 +168,6 @@ export function CatalogTabs({
             contracted={contractedSet.has(item.unit)}
             requested={requested.has(item.unit)}
             onDetails={() => setOpenItem(item)}
-            onRequested={() => setRequested((s) => new Set(s).add(item.unit))}
           />
         ))}
       </div>
@@ -449,29 +449,14 @@ function CatalogCard({
   contracted,
   requested,
   onDetails,
-  onRequested,
 }: {
   item: CatalogItem;
   contracted: boolean;
   requested: boolean;
   onDetails: () => void;
-  onRequested: () => void;
 }) {
-  const [pending, startTransition] = useTransition();
-  const [state, setState] = useState<RequestServiceState>({ status: 'idle' });
-
   const isSubscription = item.kind === 'subscription';
-  const reqType: 'subscribe' | 'quote' = isSubscription ? 'subscribe' : 'quote';
   const meta = getMeta(item);
-
-  const doRequest = () => {
-    if (requested || contracted || pending) return;
-    startTransition(async () => {
-      const result = await requestService(item.unit, reqType);
-      setState(result);
-      if (result.status === 'success') onRequested();
-    });
-  };
 
   return (
     <div className={s.serviceCard}>
@@ -590,8 +575,8 @@ function CatalogCard({
           item={item}
           contracted={contracted}
           requested={requested}
-          pending={pending}
-          onClick={doRequest}
+          pending={false}
+          onClick={onDetails}
         />
         <button
           type="button"
@@ -608,12 +593,6 @@ function CatalogCard({
           Cómo funciona →
         </button>
       </div>
-
-      {state.status === 'error' && (
-        <p style={{ marginTop: 8, fontSize: 11.5, color: 'var(--pink, #eb5757)' }}>
-          {state.message}
-        </p>
-      )}
     </div>
   );
 }
@@ -672,6 +651,8 @@ function CatalogItemDrawer({
 }) {
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState<RequestServiceState>({ status: 'idle' });
+  const [requestNeed, setRequestNeed] = useState('');
+  const [requestContext, setRequestContext] = useState('');
 
   const isSubscription = item.kind === 'subscription';
   const ctaLabel = isSubscription ? 'Suscribirse' : 'Solicitar presupuesto';
@@ -692,12 +673,24 @@ function CatalogItemDrawer({
     };
   }, [onClose]);
 
-  const doRequest = () => {
+  const doRequest = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (requested || contracted || pending) return;
+    const need = requestNeed.trim();
+    const context = requestContext.trim();
+    const notes = [
+      need ? `Necesidad: ${need}` : '',
+      context ? `Contexto: ${context}` : '',
+    ].filter(Boolean).join('\n\n') || undefined;
+
     startTransition(async () => {
-      const result = await requestService(item.unit, reqType);
+      const result = await requestService(item.unit, reqType, notes);
       setState(result);
-      if (result.status === 'success') onRequested();
+      if (result.status === 'success') {
+        onRequested();
+        setRequestNeed('');
+        setRequestContext('');
+      }
     });
   };
 
@@ -769,10 +762,37 @@ function CatalogItemDrawer({
           </button>
         </div>
 
+        <form id={`catalog-request-${item.unit}`} onSubmit={doRequest} style={{ display: 'contents' }}>
         <div className={s.drawerBody} style={{ padding: '18px 22px 22px', overflowY: 'auto' }}>
           <p style={{ fontSize: 13.5, color: 'var(--text-2)', lineHeight: 1.6, margin: '0 0 22px' }}>
             {item.description}
           </p>
+
+          {!contracted && !requested && (
+            <Section title={isSubscription ? 'Pedir suscripción' : 'Pedir presupuesto'}>
+              <div className={s.catalogRequestForm}>
+                <label className={s.catalogRequestField}>
+                  <span>Qué necesitás resolver</span>
+                  <textarea
+                    value={requestNeed}
+                    onChange={(event) => setRequestNeed(event.target.value)}
+                    placeholder="Contanos el objetivo, problema o alcance esperado."
+                    rows={4}
+                    className={s.catalogRequestTextarea}
+                  />
+                </label>
+                <label className={s.catalogRequestField}>
+                  <span>Contexto o referencia</span>
+                  <input
+                    value={requestContext}
+                    onChange={(event) => setRequestContext(event.target.value)}
+                    placeholder="Sitio, sistema actual, urgencia o datos relevantes."
+                    className={s.catalogRequestInput}
+                  />
+                </label>
+              </div>
+            </Section>
+          )}
 
           {item.idealFor && (
             <Section title="Ideal para">
@@ -889,8 +909,8 @@ function CatalogItemDrawer({
             </span>
           )}
           <button
-            type="button"
-            onClick={doRequest}
+            type="submit"
+            form={`catalog-request-${item.unit}`}
             disabled={contracted || requested || pending}
             className={`${s.btn} ${s.btnPrimary}`}
             style={{
@@ -921,6 +941,7 @@ function CatalogItemDrawer({
             {state.message}
           </p>
         )}
+        </form>
       </aside>
     </div>,
     document.body,

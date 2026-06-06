@@ -1,59 +1,73 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import s from '../../admin-hub.module.css';
-import {
-  getClient,
-  projectsByClient,
-  invoicesByClient,
-} from '../../_lib/mock-data';
+import { getAdminClient, ACCOUNT_STATUS_LABEL } from '@/lib/db/admin-hub';
+import { profileDisplayName } from '@/lib/db/types';
 import { fmtMoney, fmtDate, SERVICE_LABEL } from '../../_lib/format';
 import { StatusPill } from '../../_components/StatusPill';
 
+export const dynamic = 'force-dynamic';
+
 export default async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const client = getClient(id);
+  const client = await getAdminClient(id);
   if (!client) notFound();
 
-  const prjs = projectsByClient(client.id);
-  const invs = invoicesByClient(client.id);
-  const totalBudget = prjs.reduce((a, p) => a + p.budget, 0);
-  const totalSpent = prjs.reduce((a, p) => a + p.spent, 0);
-  const totalPaid = invs.filter(i => i.status === 'paid').reduce((a, i) => a + i.amount, 0);
-  const totalOutstanding = invs.filter(i => i.status === 'sent' || i.status === 'overdue').reduce((a, i) => a + i.amount, 0);
-  const initials = client.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const { profile, projects, subscriptions, invoices } = client;
+  const displayName = profileDisplayName(profile);
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+  const totalBudget = projects.reduce((total, project) => total + (project.budget ?? 0), 0);
+  const totalSpent = projects.reduce((total, project) => total + (project.spent ?? 0), 0);
+  const paidInvoices = invoices.filter((invoice) => invoice.status === 'paid');
+  const openInvoices = invoices.filter((invoice) => invoice.status === 'sent' || invoice.status === 'overdue');
+  const totalPaid = paidInvoices.reduce((total, invoice) => total + invoice.amount, 0);
+  const totalOutstanding = openInvoices.reduce((total, invoice) => total + invoice.amount, 0);
+  const activeSubscriptions = subscriptions.filter((subscription) => subscription.status === 'active');
+  const services = Array.from(new Set([
+    ...subscriptions.map((subscription) => subscription.unit),
+    ...projects.map((project) => project.unit),
+  ]));
 
   return (
     <>
       <div className={s.detailHead}>
-        <div className={s.detailAvatar}>{initials}</div>
+        <div className={s.detailAvatar}>{initials || 'AI'}</div>
         <div className={s.detailHeadInfo}>
-          <h1 className={s.detailTitle}>{client.name}</h1>
+          <h1 className={s.detailTitle}>{displayName}</h1>
           <div className={s.detailMeta}>
-            <span>{client.industry}</span>
+            <span>{profile.industry ?? 'Sin rubro'}</span>
             <span className={s.detailMetaDot} />
-            <StatusPill status={client.status} />
+            <StatusPill status={profile.account_status} />
             <span className={s.detailMetaDot} />
-            <span>Cliente desde {fmtDate(client.startedAt)}</span>
+            <span>Alta {fmtDate(profile.created_at)}</span>
           </div>
         </div>
         <div className={s.pageHeadActions}>
-          <button className={s.btn}>Editar</button>
-          <Link href="/notifications" className={`${s.btn} ${s.btnPrimary}`}>Notificar</Link>
+          <Link href="/clients" className={s.btn}>Volver</Link>
+          {profile.contact_email && (
+            <Link href={`mailto:${profile.contact_email}`} className={`${s.btn} ${s.btnPrimary}`}>Contactar</Link>
+          )}
         </div>
       </div>
 
       <div className={s.detailStats}>
         <div className={s.statBlock}>
-          <div className={s.statLabel}>MRR</div>
-          <div className={s.statValue}>{client.mrr > 0 ? fmtMoney(client.mrr) : '—'}</div>
-        </div>
-        <div className={s.statBlock}>
-          <div className={s.statLabel}>LTV</div>
-          <div className={s.statValue}>{fmtMoney(client.ltv)}</div>
+          <div className={s.statLabel}>Suscripciones activas</div>
+          <div className={s.statValue}>{activeSubscriptions.length}</div>
         </div>
         <div className={s.statBlock}>
           <div className={s.statLabel}>Cobrado</div>
           <div className={s.statValue}>{fmtMoney(totalPaid)}</div>
+        </div>
+        <div className={s.statBlock}>
+          <div className={s.statLabel}>Pendiente</div>
+          <div className={s.statValue}>{totalOutstanding > 0 ? fmtMoney(totalOutstanding) : '—'}</div>
         </div>
       </div>
 
@@ -63,9 +77,11 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
             <div className={s.panelHead}>
               <div>
                 <h2 className={s.panelTitle}>Proyectos</h2>
-                <span className={s.panelSub}>{prjs.length} totales · {prjs.filter(p => p.status !== 'shipped').length} activos</span>
+                <span className={s.panelSub}>
+                  {projects.length} totales · {projects.filter((project) => project.status !== 'shipped').length} activos
+                </span>
               </div>
-              <Link href={`/projects?client=${client.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
+              <Link href={`/projects?client=${profile.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todos →</Link>
             </div>
             <div className={s.panelBody}>
               <table className={s.table}>
@@ -79,20 +95,22 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                   </tr>
                 </thead>
                 <tbody>
-                  {prjs.map((p) => (
-                    <tr key={p.id}>
+                  {projects.map((project) => (
+                    <tr key={project.id}>
                       <td>
-                        <Link href={`/projects/${p.id}`} className={s.tableRowLink}>
-                          {p.name}
+                        <Link href={`/projects/${project.id}`} className={s.tableRowLink}>
+                          {project.name}
                         </Link>
                       </td>
-                      <td>{SERVICE_LABEL[p.unit]}</td>
-                      <td><StatusPill status={p.status} /></td>
-                      <td className={`${s.tableNum} ${s.numFont}`}>{p.progress}%</td>
-                      <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(p.budget)}</td>
+                      <td>{SERVICE_LABEL[project.unit] ?? project.unit}</td>
+                      <td><StatusPill status={project.status} /></td>
+                      <td className={`${s.tableNum} ${s.numFont}`}>{project.progress}%</td>
+                      <td className={`${s.tableNum} ${s.numFont}`}>
+                        {project.budget === null ? <span className={s.muted}>—</span> : fmtMoney(project.budget)}
+                      </td>
                     </tr>
                   ))}
-                  {prjs.length === 0 && <tr><td colSpan={5} className={s.empty}>Sin proyectos todavía.</td></tr>}
+                  {projects.length === 0 && <tr><td colSpan={5} className={s.empty}>Sin proyectos todavía.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -104,7 +122,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                 <h2 className={s.panelTitle}>Facturación</h2>
                 <span className={s.panelSub}>{fmtMoney(totalPaid)} cobrados · {fmtMoney(totalOutstanding)} pendientes</span>
               </div>
-              <Link href={`/billing?client=${client.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todas →</Link>
+              <Link href={`/billing?client=${profile.id}`} className={s.btnGhost} style={{ fontSize: 12 }}>Ver todas →</Link>
             </div>
             <div className={s.panelBody}>
               <table className={s.table}>
@@ -118,16 +136,16 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
                   </tr>
                 </thead>
                 <tbody>
-                  {invs.map((i) => (
-                    <tr key={i.id}>
-                      <td>{i.number}</td>
-                      <td className={s.muted}>{i.concept}</td>
-                      <td><StatusPill status={i.status} /></td>
-                      <td className={s.muted}>{fmtDate(i.dueAt)}</td>
-                      <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(i.amount, i.currency)}</td>
+                  {invoices.map((invoice) => (
+                    <tr key={invoice.id}>
+                      <td>{invoice.number}</td>
+                      <td className={s.muted}>{invoice.concept}</td>
+                      <td><StatusPill status={invoice.status} /></td>
+                      <td className={s.muted}>{fmtDate(invoice.due_at)}</td>
+                      <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(invoice.amount, invoice.currency)}</td>
                     </tr>
                   ))}
-                  {invs.length === 0 && <tr><td colSpan={5} className={s.empty}>Sin facturas registradas.</td></tr>}
+                  {invoices.length === 0 && <tr><td colSpan={5} className={s.empty}>Sin facturas registradas.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -141,44 +159,36 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
           <div className={s.panelBodyPadded}>
             <div className={s.field}>
               <span className={s.fieldLabel}>Contacto principal</span>
-              <span className={s.fieldValue}>{client.contactName}</span>
-            </div>
-            <div className={s.field}>
-              <span className={s.fieldLabel}>Email</span>
-              <span className={s.fieldValue}>{client.contactEmail}</span>
-            </div>
-            <div className={s.field}>
-              <span className={s.fieldLabel}>Industria</span>
-              <span className={s.fieldValue}>{client.industry}</span>
-            </div>
-            <div className={s.field}>
-              <span className={s.fieldLabel}>Servicios contratados</span>
               <span className={s.fieldValue}>
-                <div className={s.servicesList}>
-                  {client.servicesContracted.length === 0
-                    ? <span className={s.muted}>—</span>
-                    : client.servicesContracted.map((u) => <span key={u} className={s.tag}>{SERVICE_LABEL[u]}</span>)}
-                </div>
+                {[profile.first_name, profile.last_name].filter(Boolean).join(' ') || '—'}
               </span>
             </div>
             <div className={s.field}>
-              <span className={s.fieldLabel}>Inicio</span>
-              <span className={s.fieldValue}>{fmtDate(client.startedAt)}</span>
+              <span className={s.fieldLabel}>Email</span>
+              <span className={s.fieldValue}>{profile.contact_email ?? '—'}</span>
             </div>
             <div className={s.field}>
-              <span className={s.fieldLabel}>Próxima renovación</span>
-              <span className={s.fieldValue}>{client.nextRenewal ? fmtDate(client.nextRenewal) : <span className={s.muted}>—</span>}</span>
+              <span className={s.fieldLabel}>Empresa</span>
+              <span className={s.fieldValue}>{profile.company_name ?? '—'}</span>
+            </div>
+            <div className={s.field}>
+              <span className={s.fieldLabel}>Estado</span>
+              <span className={s.fieldValue}>{ACCOUNT_STATUS_LABEL[profile.account_status]}</span>
+            </div>
+            <div className={s.field}>
+              <span className={s.fieldLabel}>Servicios</span>
+              <span className={s.fieldValue}>
+                <div className={s.servicesList}>
+                  {services.length === 0
+                    ? <span className={s.muted}>—</span>
+                    : services.map((unit) => <span key={unit} className={s.tag}>{SERVICE_LABEL[unit] ?? unit}</span>)}
+                </div>
+              </span>
             </div>
             <div className={s.field}>
               <span className={s.fieldLabel}>Presupuesto comprometido</span>
               <span className={s.fieldValue}>{fmtMoney(totalBudget)} <span className={s.muted}>· consumido {fmtMoney(totalSpent)}</span></span>
             </div>
-            {client.notes && (
-              <div className={s.field}>
-                <span className={s.fieldLabel}>Notas</span>
-                <span className={s.fieldValue} style={{ lineHeight: 1.5 }}>{client.notes}</span>
-              </div>
-            )}
           </div>
         </div>
       </div>

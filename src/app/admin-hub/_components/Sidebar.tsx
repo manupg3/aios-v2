@@ -29,6 +29,12 @@ const ICON = {
   consultations: (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   ),
+  requests: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+  ),
+  leads: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z"/><path d="M8 13c1.66 0 3-1.34 3-3S9.66 7 8 7s-3 1.34-3 3 1.34 3 3 3Z"/><path d="M2 21a6 6 0 0 1 12 0"/><path d="M14 21a5 5 0 0 1 8 0"/></svg>
+  ),
   notifications: (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
   ),
@@ -50,7 +56,7 @@ export function Sidebar({
   counts,
   user,
 }: {
-  counts: { clients: number; projects: number; billing: number; consultations: number; notifications: number };
+  counts: { clients: number; projects: number; billing: number; consultations: number; notifications: number; leads: number; requests: number };
   user?: { name: string; email: string; initials: string };
 }) {
   const path = usePathname() ?? '';
@@ -61,6 +67,8 @@ export function Sidebar({
 
   const management: Item[] = [
     { href: '/clients', label: 'Clientes', icon: ICON.clients, badge: counts.clients },
+    { href: '/leads', label: 'Leads', icon: ICON.leads, badge: counts.leads },
+    { href: '/requests', label: 'Solicitudes', icon: ICON.requests, badge: counts.requests },
     { href: '/projects', label: 'Proyectos', icon: ICON.projects, badge: counts.projects },
     { href: '/consultations', label: 'Consultorías', icon: ICON.consultations, badge: counts.consultations },
     { href: '/billing', label: 'Facturación', icon: ICON.billing, badge: counts.billing },

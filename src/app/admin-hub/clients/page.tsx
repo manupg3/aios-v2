@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import s from '../admin-hub.module.css';
-import { clients, projectsByClient, invoicesByClient } from '../_lib/mock-data';
+import { listAdminClients, ACCOUNT_STATUS_LABEL } from '@/lib/db/admin-hub';
+import { profileDisplayName, type AccountStatus } from '@/lib/db/types';
 import { fmtMoney, fmtDate, SERVICE_LABEL } from '../_lib/format';
 import { StatusPill } from '../_components/StatusPill';
 
-const FILTERS = [
-  { key: 'all',     label: 'Todos' },
-  { key: 'active',  label: 'Activos' },
-  { key: 'paused',  label: 'Pausados' },
-  { key: 'lead',    label: 'Leads' },
+const FILTERS: Array<{ key: 'all' | AccountStatus; label: string }> = [
+  { key: 'all', label: 'Todos' },
+  { key: 'active', label: 'Activos' },
+  { key: 'lead', label: 'Leads' },
+  { key: 'paused', label: 'Pausados' },
   { key: 'churned', label: 'Baja' },
 ];
 
@@ -17,12 +18,18 @@ type SP = { status?: string };
 export default async function ClientsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const params = await searchParams;
   const status = params.status ?? 'all';
-
-  const filtered = status === 'all' ? clients : clients.filter((c) => c.status === status);
+  const clients = await listAdminClients();
+  const filtered =
+    status === 'all'
+      ? clients
+      : clients.filter(({ profile }) => profile.account_status === status);
 
   const counts: Record<string, number> = {
     all: clients.length,
-    ...Object.fromEntries(FILTERS.slice(1).map((f) => [f.key, clients.filter((c) => c.status === f.key).length])),
+    active: clients.filter(({ profile }) => profile.account_status === 'active').length,
+    lead: clients.filter(({ profile }) => profile.account_status === 'lead').length,
+    paused: clients.filter(({ profile }) => profile.account_status === 'paused').length,
+    churned: clients.filter(({ profile }) => profile.account_status === 'churned').length,
   };
 
   return (
@@ -30,11 +37,9 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
       <header className={s.pageHead}>
         <div>
           <h1 className={s.pageTitle}>Clientes</h1>
-          <p className={s.pageSub}>{clients.length} clientes registrados · {counts.active} activos</p>
-        </div>
-        <div className={s.pageHeadActions}>
-          <button className={s.btn}>Importar CSV</button>
-          <button className={`${s.btn} ${s.btnPrimary}`}>+ Nuevo cliente</button>
+          <p className={s.pageSub}>
+            {clients.length} perfiles reales · {counts.active} activos · {counts.lead} leads
+          </p>
         </div>
       </header>
 
@@ -49,8 +54,6 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             <span className={s.filterCount}>{counts[f.key] ?? 0}</span>
           </Link>
         ))}
-        <span className={s.filterSpacer} />
-        <button className={s.btn}>Ordenar: MRR ↓</button>
       </div>
 
       <div className={s.panel}>
@@ -58,51 +61,68 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <thead>
             <tr>
               <th>Cliente</th>
-              <th>Industria</th>
+              <th>Empresa · rubro</th>
               <th>Servicios</th>
               <th>Estado</th>
               <th className={s.tableNum}>Proyectos</th>
-              <th className={s.tableNum}>MRR</th>
-              <th>Renovación</th>
+              <th className={s.tableNum}>Facturado</th>
+              <th>Alta</th>
             </tr>
           </thead>
           <tbody>
-            {filtered.map((c) => {
-              const prjs = projectsByClient(c.id);
-              const open = prjs.filter((p) => p.status !== 'shipped').length;
+            {filtered.map(({ profile, subscriptions, projects, invoices }) => {
+              const activeSubscriptions = subscriptions.filter((sub) => sub.status === 'active');
+              const openProjects = projects.filter((project) => project.status !== 'shipped');
+              const billed = invoices
+                .filter((invoice) => invoice.status !== 'void')
+                .reduce((sum, invoice) => sum + Number(invoice.amount), 0);
+
               return (
-                <tr key={c.id}>
+                <tr key={profile.id}>
                   <td>
-                    <Link href={`/clients/${c.id}`} className={s.tableRowLink}>
-                      {c.name}
+                    <Link href={`/clients/${profile.id}`} className={s.tableRowLink}>
+                      {profileDisplayName(profile)}
                       <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
-                        {c.contactName} · {c.contactEmail}
+                        {profile.contact_email ?? 'Sin email'}
                       </div>
                     </Link>
                   </td>
-                  <td>{c.industry}</td>
+                  <td>
+                    <div>{profile.company_name ?? '—'}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
+                      {profile.industry ?? '—'}
+                    </div>
+                  </td>
                   <td>
                     <div className={s.servicesList}>
-                      {c.servicesContracted.length === 0 && <span className={s.muted}>—</span>}
-                      {c.servicesContracted.slice(0, 3).map((u) => (
-                        <span key={u} className={s.tag}>{SERVICE_LABEL[u]}</span>
+                      {activeSubscriptions.length === 0 && <span className={s.muted}>—</span>}
+                      {activeSubscriptions.slice(0, 3).map((sub) => (
+                        <span key={sub.id} className={s.tag}>{SERVICE_LABEL[sub.unit]}</span>
                       ))}
-                      {c.servicesContracted.length > 3 && (
-                        <span className={s.tag}>+{c.servicesContracted.length - 3}</span>
+                      {activeSubscriptions.length > 3 && (
+                        <span className={s.tag}>+{activeSubscriptions.length - 3}</span>
                       )}
                     </div>
                   </td>
-                  <td><StatusPill status={c.status} /></td>
-                  <td className={`${s.tableNum} ${s.numFont}`}>
-                    {open}{prjs.length !== open && <span className={s.muted}> / {prjs.length}</span>}
+                  <td>
+                    <StatusPill
+                      status={profile.account_status}
+                      label={ACCOUNT_STATUS_LABEL[profile.account_status]}
+                    />
                   </td>
-                  <td className={`${s.tableNum} ${s.numFont}`}>{c.mrr > 0 ? fmtMoney(c.mrr) : <span className={s.muted}>—</span>}</td>
-                  <td className={s.muted}>{c.nextRenewal ? fmtDate(c.nextRenewal) : '—'}</td>
+                  <td className={`${s.tableNum} ${s.numFont}`}>
+                    {openProjects.length}
+                    {projects.length !== openProjects.length && <span className={s.muted}> / {projects.length}</span>}
+                  </td>
+                  <td className={`${s.tableNum} ${s.numFont}`}>
+                    {billed > 0 ? fmtMoney(billed) : <span className={s.muted}>—</span>}
+                  </td>
+                  <td className={s.muted}>{fmtDate(profile.created_at)}</td>
                 </tr>
               );
             })}
             {filtered.length === 0 && (
-              <tr><td colSpan={7} className={s.empty}>Sin clientes en este estado.</td></tr>
+              <tr><td colSpan={7} className={s.empty}>Sin perfiles en este estado.</td></tr>
             )}
           </tbody>
         </table>

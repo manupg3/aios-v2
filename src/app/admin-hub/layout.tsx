@@ -5,12 +5,12 @@ import s from './admin-hub.module.css';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
 import {
-  clients,
   invoices,
   notifications,
   activeProjectsCount,
 } from './_lib/mock-data';
 import { listAllBookings } from '@/lib/db/bookings';
+import { countAdminInbox } from '@/lib/db/admin-hub';
 import { createClient } from '@/lib/supabase/server';
 import { isAdminUser } from '@/lib/auth/admin';
 
@@ -41,7 +41,10 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
     return <div className={s.root}>{children}</div>;
   }
 
-  const bookings = await listAllBookings();
+  const [bookings, inbox] = await Promise.all([
+    listAllBookings(),
+    countAdminInbox(),
+  ]);
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const consultationsPending = bookings.filter(
@@ -51,7 +54,9 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
   ).length;
 
   const counts = {
-    clients: clients.filter((c) => c.status === 'active').length,
+    clients: inbox.clients,
+    leads: inbox.profileLeads + inbox.contactLeads,
+    requests: inbox.requests,
     projects: activeProjectsCount(),
     billing: invoices.filter((i) => i.status === 'sent' || i.status === 'overdue').length,
     consultations: consultationsPending,
