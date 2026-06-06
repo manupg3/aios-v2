@@ -795,6 +795,9 @@ function CardSlider({
   const hasOverflow = N > perView;
   const GAP = 16;
   const SIDE_GUTTER = 52;
+  // How far the side cards are lifted (px) relative to the centred one.
+  // The centre card stays at its natural Y; the others rise to sit higher.
+  const SIDE_LIFT = 24;
 
   // Track viewport width so we can compute pixel-perfect card widths and
   // translate offsets — using percentages alone breaks because the inner row
@@ -834,6 +837,9 @@ function CardSlider({
   // the end without hitting empty space before we silently rewind.
   const rendered = hasOverflow ? [...cards, ...cards] : cards;
   const offsetPx = step * (cardWidth + GAP);
+  // The card visually in the middle slot of the viewport — used to keep it
+  // anchored while the side cards rise above it.
+  const visualCenter = (((step + 1) % N) + N) % N;
 
   return (
     <div style={{ position: 'relative', paddingLeft: SIDE_GUTTER, paddingRight: SIDE_GUTTER }}>
@@ -841,7 +847,8 @@ function CardSlider({
         ref={viewportRef}
         style={{
           overflow: 'hidden',
-          paddingTop: 8,
+          // Leave room above (where the side cards rise) and below.
+          paddingTop: SIDE_LIFT + 8,
           paddingBottom: 16,
         }}
       >
@@ -849,6 +856,7 @@ function CardSlider({
           style={{
             display: 'flex',
             gap: GAP,
+            alignItems: 'flex-start',
             transform: `translateX(-${offsetPx}px)`,
             transition: withTransition
               ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
@@ -857,6 +865,8 @@ function CardSlider({
           }}
         >
           {rendered.map((card, i) => {
+            const logicalIndex = i % N;
+            const isCenter = hasOverflow && logicalIndex === visualCenter;
             const isActive = selectedCardId === card.id;
             return (
               <div
@@ -865,6 +875,8 @@ function CardSlider({
                   flex: `0 0 ${cardWidth}px`,
                   maxWidth: cardWidth,
                   display: 'flex',
+                  transform: isCenter ? 'translateY(0)' : `translateY(-${SIDE_LIFT}px)`,
+                  transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
                 <CatalogChoice
@@ -1684,15 +1696,15 @@ function CatalogChoice({
   const t = useT();
   const popularLabel = POPULAR_UNITS[item.unit];
   const restingShadow =
-    '0 22px 44px -18px rgba(10,10,10,0.22), 0 6px 14px -6px rgba(10,10,10,0.10), 0 1px 2px rgba(10,10,10,0.04)';
+    '0 18px 36px -16px rgba(10,10,10,0.20), 0 4px 10px -4px rgba(10,10,10,0.08), 0 1px 2px rgba(10,10,10,0.04)';
   const hoverShadow =
-    '0 30px 56px -20px rgba(10,10,10,0.30), 0 12px 24px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.06)';
+    '0 26px 48px -18px rgba(10,10,10,0.28), 0 10px 20px -8px rgba(10,10,10,0.14), 0 2px 4px rgba(10,10,10,0.06)';
   const deliverables = item.deliverables?.slice(0, 7) ?? [];
   const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
   const kindLabel = isSub ? t('request.card.kind.subscription') : t('request.card.kind.project');
   const headlineMeta = isSub
     ? `${moneyFmt.format(item.monthlyPrice as number)} ${t('request.card.priceSuffix')}`
-    : item.timeline ?? t('request.card.fallbackMeta');
+    : null;
 
   return (
     <button
@@ -1702,18 +1714,18 @@ function CatalogChoice({
       style={{
         position: 'relative',
         textAlign: 'left',
-        padding: '18px 20px 18px',
-        borderRadius: 12,
+        padding: '14px 16px 14px',
+        borderRadius: 10,
         border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
         background: '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
         boxShadow: active
-          ? `${SELECTED_RING}, 0 26px 50px -16px rgba(10,10,10,0.32)`
+          ? `${SELECTED_RING}, 0 20px 40px -16px rgba(10,10,10,0.30)`
           : restingShadow,
         transition: 'border-color 160ms, box-shadow 160ms, transform 160ms',
-        minHeight: 380,
+        minHeight: 304,
         width: '100%',
         outline: 'none',
       }}
@@ -1730,13 +1742,13 @@ function CatalogChoice({
         e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
-      {/* Eyebrow: kind + headline meta */}
+      {/* Eyebrow: kind (+ price for subs, + popular label) */}
       <span
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 8,
-          fontSize: 10.5,
+          gap: 7,
+          fontSize: 10,
           fontWeight: 700,
           letterSpacing: '0.08em',
           textTransform: 'uppercase',
@@ -1744,8 +1756,12 @@ function CatalogChoice({
         }}
       >
         <span style={{ color: TEXT }}>{kindLabel}</span>
-        <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
-        <span>{headlineMeta}</span>
+        {headlineMeta && (
+          <>
+            <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
+            <span>{headlineMeta}</span>
+          </>
+        )}
         {popularLabel && (
           <>
             <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
@@ -1756,12 +1772,12 @@ function CatalogChoice({
 
       <span
         style={{
-          fontSize: 17,
+          fontSize: 15,
           fontWeight: 600,
           color: TEXT,
-          letterSpacing: '-0.015em',
+          letterSpacing: '-0.012em',
           lineHeight: 1.2,
-          marginTop: 10,
+          marginTop: 8,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -1772,10 +1788,10 @@ function CatalogChoice({
       </span>
       <span
         style={{
-          fontSize: 13,
+          fontSize: 12,
           color: TEXT_2,
-          lineHeight: 1.45,
-          marginTop: 6,
+          lineHeight: 1.4,
+          marginTop: 4,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -1791,18 +1807,18 @@ function CatalogChoice({
             style={{
               height: 1,
               background: BORDER,
-              margin: '16px 0 12px',
+              margin: '12px 0 8px',
             }}
             aria-hidden="true"
           />
           <span
             style={{
-              fontSize: 10,
+              fontSize: 9.5,
               fontWeight: 700,
               letterSpacing: '0.10em',
               textTransform: 'uppercase',
               color: TEXT_3,
-              marginBottom: 8,
+              marginBottom: 6,
             }}
           >
             {t('request.card.includes')}
@@ -1813,7 +1829,7 @@ function CatalogChoice({
               padding: 0,
               listStyle: 'none',
               display: 'grid',
-              gap: 6,
+              gap: 4,
             }}
           >
             {deliverables.map((d) => (
@@ -1822,10 +1838,10 @@ function CatalogChoice({
                 style={{
                   display: 'flex',
                   alignItems: 'flex-start',
-                  gap: 8,
-                  fontSize: 12.5,
+                  gap: 7,
+                  fontSize: 11.5,
                   color: TEXT_2,
-                  lineHeight: 1.4,
+                  lineHeight: 1.35,
                   letterSpacing: '-0.003em',
                 }}
               >
@@ -1833,9 +1849,9 @@ function CatalogChoice({
                   style={{
                     flexShrink: 0,
                     marginTop: 1,
-                    width: 14,
-                    height: 14,
-                    borderRadius: 4,
+                    width: 12,
+                    height: 12,
+                    borderRadius: 3,
                     background: active ? TEXT : 'rgba(10,10,10,0.06)',
                     color: active ? '#fff' : TEXT_2,
                     display: 'inline-flex',
@@ -1860,10 +1876,10 @@ function CatalogChoice({
         <span
           style={{
             position: 'absolute',
-            top: 14,
-            right: 14,
-            width: 22,
-            height: 22,
+            top: 10,
+            right: 10,
+            width: 18,
+            height: 18,
             borderRadius: '50%',
             background: TEXT,
             color: '#fff',
