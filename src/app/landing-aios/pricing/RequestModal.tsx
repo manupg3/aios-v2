@@ -52,12 +52,12 @@ const subscriptions = catalog.filter((c) => c.kind === 'subscription');
 // Highlighted catalog units — show a 'Más solicitado' or 'Recomendado' badge.
 const POPULAR_UNITS: Record<string, string> = {};
 
-// Project categories — tabs shown above the slider in step 1.
+// Catalog categories — tabs shown above the slider in step 1.
 // Each `cards` entry maps to an underlying ServiceUnit but can override the
 // title/tagline/timeline so we can showcase a specific use-case (e.g. a
 // custom "Tienda online" card backed by the generic `web` unit) without
 // repeating literal catalog items across categories.
-type ProjectCategoryId = 'ai' | 'web' | 'strategy';
+type CategoryId = string;
 type ShowcaseCard = {
   id: string;
   unit: ServiceUnit;
@@ -65,11 +65,12 @@ type ShowcaseCard = {
   tagline?: string;
   timeline?: string;
 };
-const PROJECT_CATEGORIES: Array<{
-  id: ProjectCategoryId;
+type CategoryGroup = {
+  id: CategoryId;
   label: string;
   cards: ShowcaseCard[];
-}> = [
+};
+const PROJECT_CATEGORIES: CategoryGroup[] = [
   {
     id: 'ai',
     label: 'IA & Automatización',
@@ -168,6 +169,81 @@ const PROJECT_CATEGORIES: Array<{
   },
 ];
 
+const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
+  {
+    id: 'ai-ops',
+    label: 'IA en producción',
+    cards: [
+      { id: 'ai_ops', unit: 'ai_ops' },
+      { id: 'quality_audit', unit: 'quality_audit' },
+      {
+        id: 'ai_ops_cost',
+        unit: 'ai_ops',
+        title: 'Optimización de costos IA',
+        tagline: 'Reducimos tu gasto en LLMs y APIs',
+        timeline: 'Mensual · ahorro promedio 35%',
+      },
+      {
+        id: 'monitoring',
+        unit: 'quality_audit',
+        title: 'Monitoreo continuo de calidad',
+        tagline: 'Alertas en cuanto la calidad baja',
+        timeline: 'Mensual · alertas en tiempo real',
+      },
+    ],
+  },
+  {
+    id: 'team',
+    label: 'Equipo & Liderazgo',
+    cards: [
+      { id: 'cto_fractional', unit: 'cto_fractional' },
+      { id: 'team_training', unit: 'team_training' },
+      {
+        id: 'cto_advisor',
+        unit: 'cto_fractional',
+        title: 'Asesoría técnica ejecutiva',
+        tagline: 'Decisiones tech con respaldo senior',
+        timeline: 'Mensual · 4–8 h por semana',
+      },
+      {
+        id: 'team_workshops',
+        unit: 'team_training',
+        title: 'Workshops mensuales de IA',
+        tagline: 'Sesiones prácticas para tu equipo',
+        timeline: 'Mensual · grupos de hasta 15',
+      },
+    ],
+  },
+  {
+    id: 'support',
+    label: 'Soporte & Mantenimiento',
+    cards: [
+      { id: 'support_sla', unit: 'support_sla' },
+      {
+        id: 'support_premium',
+        unit: 'support_sla',
+        title: 'Soporte premium 24/7',
+        tagline: 'Atención fuera de horarios y feriados',
+        timeline: 'Mensual · respuesta < 1 h',
+      },
+      {
+        id: 'maint_updates',
+        unit: 'support_sla',
+        title: 'Mantenimiento de plataformas',
+        tagline: 'Actualizaciones y parches al día',
+        timeline: 'Mensual · sin cargas operativas',
+      },
+      {
+        id: 'ai_ops_lite',
+        unit: 'ai_ops',
+        title: 'Mantenimiento ligero de IA',
+        tagline: 'Para soluciones IA en producción',
+        timeline: 'Mensual · plan reducido',
+      },
+    ],
+  },
+];
+
 const moneyFmt = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -194,13 +270,11 @@ export function RequestPanel({
   mode: RequestPanelMode;
   onBack: () => void;
 }) {
-  const isScale = mode === 'scale';
   const isProject = mode === 'project';
   const isKnownCatalog = mode === 'project' || mode === 'subscription';
 
-  // Scale skips the know tab; the only path is schedule. We still keep a
-  // single `tab` state so the rest of the layout can read it.
-  const [tab, setTab] = useState<Tab>(isScale ? 'schedule' : 'know');
+  // Schedule is the default landing tab — the catalog ("know") is opt-in.
+  const [tab, setTab] = useState<Tab>('schedule');
   const [step, setStep] = useState<1 | 2>(1);
   const [selected, setSelected] = useState<ServiceUnit | ''>('');
   // The slider shows multiple showcase cards that can share the same
@@ -310,6 +384,7 @@ export function RequestPanel({
             step === 1 ? (
               <Step1Selection
                 items={items}
+                mode={mode}
                 selected={selected}
                 selectedCardId={selectedCardId}
                 onToggle={(card) => {
@@ -526,17 +601,17 @@ function SegmentedTabs({
       }}
     >
       <SegmentedTab
+        active={tab === 'schedule'}
+        onClick={() => onChange('schedule')}
+        label="Agendar reunión"
+        icon={<CalendarIcon />}
+      />
+      <SegmentedTab
         active={tab === 'know'}
         onClick={() => onChange('know')}
         label={knowLabel}
         badge={knowCount}
         icon={<ListIcon />}
-      />
-      <SegmentedTab
-        active={tab === 'schedule'}
-        onClick={() => onChange('schedule')}
-        label="Agendar reunión"
-        icon={<CalendarIcon />}
       />
     </div>
   );
@@ -598,9 +673,9 @@ function SegmentedTab({
   );
 }
 
-// ─── Step indicator ────────────────────────────────────────────────
+// ─── Step indicator (footer) ───────────────────────────────────────
 
-function StepIndicator({
+function FooterStepIndicator({
   current,
   labels,
   onJump,
@@ -610,20 +685,13 @@ function StepIndicator({
   onJump: (step: 1 | 2) => void;
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14,
-        marginBottom: 22,
-      }}
-    >
-      {([1, 2] as const).map((n) => {
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+      {([1, 2] as const).map((n, idx) => {
         const active = current === n;
         const done = current > n;
         const reachable = n === 1 || done || active;
         return (
-          <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
+          <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <button
               type="button"
               disabled={!reachable}
@@ -631,26 +699,26 @@ function StepIndicator({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 10,
+                gap: 7,
                 padding: 0,
                 background: 'transparent',
                 border: 'none',
                 cursor: reachable ? 'pointer' : 'default',
                 color: active ? TEXT : done ? TEXT_2 : TEXT_3,
-                fontSize: 13,
+                fontSize: 12.5,
                 fontWeight: active ? 600 : 500,
                 letterSpacing: '-0.005em',
               }}
             >
               <span
                 style={{
-                  width: 28,
-                  height: 28,
+                  width: 22,
+                  height: 22,
                   borderRadius: '50%',
                   background: active || done ? TEXT : '#fff',
                   border: active || done ? 'none' : `1.5px solid ${BORDER}`,
                   color: active || done ? '#fff' : TEXT_3,
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: 700,
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -662,13 +730,13 @@ function StepIndicator({
               </span>
               {labels[n - 1]}
             </button>
-            {n === 1 && (
-              <span style={{ width: 42, height: 1, background: done ? TEXT : BORDER }} />
+            {idx === 0 && (
+              <span style={{ width: 22, height: 1, background: done ? TEXT : BORDER }} />
             )}
           </span>
         );
       })}
-    </div>
+    </span>
   );
 }
 
@@ -682,11 +750,13 @@ type DisplayCard = {
 
 function Step1Selection({
   items,
+  mode,
   selected,
   selectedCardId,
   onToggle,
 }: {
   items: CatalogItem[];
+  mode: RequestPanelMode;
   selected: ServiceUnit | '';
   selectedCardId: string;
   onToggle: (card: DisplayCard) => void;
@@ -696,8 +766,9 @@ function Step1Selection({
   // any title/tagline/timeline overrides, so the card looks consistent with
   // the rest of the form (kind, price formatting, etc.).
   const grouped = useMemo(() => {
+    const source = mode === 'subscription' ? SUBSCRIPTION_CATEGORIES : PROJECT_CATEGORIES;
     const byUnit = new Map(items.map((it) => [it.unit, it] as const));
-    return PROJECT_CATEGORIES.map((cat) => {
+    return source.map((cat) => {
       const cards: DisplayCard[] = cat.cards
         .map((c) => {
           const base = byUnit.get(c.unit);
@@ -713,13 +784,11 @@ function Step1Selection({
         .filter((x): x is DisplayCard => Boolean(x));
       return { id: cat.id, label: cat.label, cards };
     }).filter((g) => g.cards.length > 0);
-  }, [items]);
+  }, [items, mode]);
 
-  // Subscriptions fall back to the original flat grid — categories only
-  // apply to the project catalog.
-  const useCategories = grouped.length > 0 && items.some((it) => it.kind === 'project');
+  const useCategories = grouped.length > 0;
 
-  const [activeCat, setActiveCat] = useState<ProjectCategoryId>(grouped[0]?.id ?? 'ai');
+  const [activeCat, setActiveCat] = useState<CategoryId>(grouped[0]?.id ?? '');
   // Jump tabs only when the currently selected card lives outside the
   // active category. Two cards can share an underlying unit, so we key the
   // check on the card id rather than the unit.
@@ -737,8 +806,6 @@ function Step1Selection({
 
   return (
     <div>
-      <StepIndicator current={1} labels={['Elegí qué necesitás', 'Tus datos']} onJump={() => {}} />
-
       {useCategories && (
         <CategoryTabs
           categories={grouped.map((g) => ({ id: g.id, label: g.label, count: g.cards.length }))}
@@ -781,9 +848,9 @@ function CategoryTabs({
   active,
   onChange,
 }: {
-  categories: Array<{ id: ProjectCategoryId; label: string; count: number }>;
-  active: ProjectCategoryId;
-  onChange: (id: ProjectCategoryId) => void;
+  categories: Array<{ id: CategoryId; label: string; count: number }>;
+  active: CategoryId;
+  onChange: (id: CategoryId) => void;
 }) {
   return (
     <div
@@ -1067,8 +1134,6 @@ function Step2Form({
 }) {
   return (
     <div>
-      <StepIndicator current={2} labels={['Elegí qué necesitás', 'Tus datos']} onJump={onChangeSelected} />
-
       {selectedItem && (
         <div
           style={{
@@ -1386,14 +1451,12 @@ function Footer({
 
   if (tab === 'know') {
     if (step === 1) {
-      helper = selectedItem ? (
-        <HelperLine icon={<SparkleIcon />} accent>
-          Elegiste <strong style={{ color: TEXT }}>{selectedItem.title}</strong>
-        </HelperLine>
-      ) : (
-        <HelperLine icon={<HandIcon />}>
-          Elegí una opción para continuar.
-        </HelperLine>
+      helper = (
+        <FooterStepIndicator
+          current={1}
+          labels={['Elegí qué necesitás', 'Tus datos']}
+          onJump={() => {}}
+        />
       );
       actions = (
         <PrimaryButton onClick={onContinue} disabled={!selectedItem}>
@@ -1403,9 +1466,13 @@ function Footer({
       );
     } else {
       helper = (
-        <HelperLine icon={<LockIcon />}>
-          Te creamos cuenta gratis en el portal Aios al enviar.
-        </HelperLine>
+        <FooterStepIndicator
+          current={2}
+          labels={['Elegí qué necesitás', 'Tus datos']}
+          onJump={(n) => {
+            if (n === 1) onBack();
+          }}
+        />
       );
       actions = (
         <>
@@ -1516,6 +1583,11 @@ function CatalogChoice({
   onClick: () => void;
 }) {
   const popularLabel = POPULAR_UNITS[item.unit];
+  const restingShadow =
+    '0 22px 44px -18px rgba(10,10,10,0.28), 0 8px 18px -8px rgba(10,10,10,0.14), 0 2px 4px rgba(10,10,10,0.06)';
+  const hoverShadow =
+    '0 28px 52px -18px rgba(10,10,10,0.32), 0 12px 24px -10px rgba(10,10,10,0.18), 0 3px 6px rgba(10,10,10,0.07)';
+  const deliverables = item.deliverables?.slice(0, 4) ?? [];
   return (
     <button
       type="button"
@@ -1526,7 +1598,7 @@ function CatalogChoice({
         textAlign: 'left',
         padding: '18px 18px 16px',
         paddingRight: 44,
-        borderRadius: 8,
+        borderRadius: 10,
         border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
         background: active ? SELECTED_SOFT : '#fff',
         cursor: 'pointer',
@@ -1534,24 +1606,22 @@ function CatalogChoice({
         flexDirection: 'column',
         gap: 8,
         boxShadow: active
-          ? `${SELECTED_RING}, 0 18px 36px -14px rgba(10,10,10,0.28)`
-          : '0 8px 20px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.04)',
+          ? `${SELECTED_RING}, 0 24px 48px -16px rgba(10,10,10,0.32)`
+          : restingShadow,
         transition: 'background 160ms, border-color 160ms, box-shadow 160ms',
-        minHeight: 168,
+        minHeight: 244,
         width: '100%',
         outline: 'none',
       }}
       onMouseEnter={(e) => {
         if (active) return;
-        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.22)';
-        e.currentTarget.style.boxShadow =
-          '0 14px 30px -12px rgba(10,10,10,0.22), 0 3px 6px rgba(10,10,10,0.05)';
+        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.24)';
+        e.currentTarget.style.boxShadow = hoverShadow;
       }}
       onMouseLeave={(e) => {
         if (active) return;
         e.currentTarget.style.borderColor = BORDER;
-        e.currentTarget.style.boxShadow =
-          '0 8px 20px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.04)';
+        e.currentTarget.style.boxShadow = restingShadow;
       }}
     >
       {/* Popular badge — uses the page's monochrome 'Más elegido' style */}
@@ -1603,6 +1673,54 @@ function CatalogChoice({
       >
         {item.tagline}
       </span>
+
+      {deliverables.length > 0 && (
+        <ul
+          style={{
+            margin: '4px 0 0',
+            padding: 0,
+            listStyle: 'none',
+            display: 'grid',
+            gap: 5,
+          }}
+        >
+          {deliverables.map((d) => (
+            <li
+              key={d}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 7,
+                fontSize: 11.5,
+                color: TEXT_2,
+                lineHeight: 1.35,
+                letterSpacing: '-0.003em',
+              }}
+            >
+              <span
+                style={{
+                  flexShrink: 0,
+                  marginTop: 4,
+                  width: 4,
+                  height: 4,
+                  borderRadius: '50%',
+                  background: TEXT_3,
+                }}
+                aria-hidden="true"
+              />
+              <span
+                style={{
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {d}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* Bottom meta strip with badge */}
       <span
@@ -1985,13 +2103,6 @@ function ArrowIcon({ flip }: { flip?: boolean }) {
     </svg>
   );
 }
-function SparkleIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
-    </svg>
-  );
-}
 function HandIcon() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -1999,14 +2110,6 @@ function HandIcon() {
       <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
       <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
       <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-    </svg>
-  );
-}
-function LockIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="11" width="18" height="11" rx="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </svg>
   );
 }
