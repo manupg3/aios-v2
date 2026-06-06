@@ -748,7 +748,6 @@ function CatalogItemDrawer({
                 }}
               >
                 {isSubscription ? 'Suscripción' : 'Proyecto'}
-                {item.timeline ? ` · ${item.timeline}` : ''}
               </span>
               <h2 className={s.drawerTitle} style={{ marginTop: 2 }}>{item.title}</h2>
               <div className={s.drawerSub}>{item.tagline}</div>

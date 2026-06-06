@@ -3,6 +3,7 @@ import { getCatalogByKind } from '../_lib/catalog';
 import { getMySubscriptions } from '@/lib/db/portal';
 import { Reveal } from '../_components/Reveal';
 import { CatalogTabs } from './CatalogTabs';
+import { BOOKING_URL } from '../_lib/links';
 
 export default async function CatalogPage() {
   const subscriptions = await getMySubscriptions();
@@ -42,6 +43,12 @@ export default async function CatalogPage() {
               Las <strong>suscripciones</strong> se aseguran que la solución siga dando resultados
               mes a mes. La combinación es la que hace que el cambio realmente quede.
             </p>
+            <div className={s.heroActions}>
+              <span className={s.heroHelpText}>¿No encontrás lo que buscás?</span>
+              <a href={BOOKING_URL} className={`${s.btn} ${s.btnPrimary}`}>
+                Hablamos
+              </a>
+            </div>
           </div>
         </div>
       </Reveal>
