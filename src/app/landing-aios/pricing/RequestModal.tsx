@@ -28,7 +28,6 @@ const TEXT_2 = '#3a3a36';
 const TEXT_3 = '#6f7689';
 const BORDER = '#e6e6e3';
 const SURFACE = '#fafaf6';
-const SELECTED_SOFT = 'rgba(10, 10, 10, 0.04)';
 const SELECTED_RING = '0 0 0 4px rgba(10, 10, 10, 0.06)';
 // Error stays in a muted brick tone so people see what went wrong.
 const ERROR = '#b94646';
@@ -361,7 +360,6 @@ export function RequestPanel({
           tab={tab}
           onTabChange={setTab}
           onBack={onBack}
-          knowItemCount={isKnownCatalog ? items.length : 0}
           showTabs={isKnownCatalog}
         />
 
@@ -445,14 +443,12 @@ function Header({
   tab,
   onTabChange,
   onBack,
-  knowItemCount,
   showTabs,
 }: {
   mode: RequestPanelMode;
   tab: Tab;
   onTabChange: (t: Tab) => void;
   onBack: () => void;
-  knowItemCount: number;
   showTabs: boolean;
 }) {
   const copy = (() => {
@@ -566,7 +562,6 @@ function Header({
               tab={tab}
               onChange={onTabChange}
               knowLabel={mode === 'project' ? 'Sé lo que quiero' : 'Elegir plan'}
-              knowCount={knowItemCount}
             />
           </div>
         )}
@@ -581,12 +576,10 @@ function SegmentedTabs({
   tab,
   onChange,
   knowLabel,
-  knowCount,
 }: {
   tab: Tab;
   onChange: (t: Tab) => void;
   knowLabel: string;
-  knowCount: number;
 }) {
   return (
     <div
@@ -610,7 +603,6 @@ function SegmentedTabs({
         active={tab === 'know'}
         onClick={() => onChange('know')}
         label={knowLabel}
-        badge={knowCount}
         icon={<ListIcon />}
       />
     </div>
@@ -809,7 +801,7 @@ function Step1Selection({
     <div>
       {useCategories && (
         <CategoryTabs
-          categories={grouped.map((g) => ({ id: g.id, label: g.label, count: g.cards.length }))}
+          categories={grouped.map((g) => ({ id: g.id, label: g.label }))}
           active={activeCat}
           onChange={setActiveCat}
         />
@@ -849,7 +841,7 @@ function CategoryTabs({
   active,
   onChange,
 }: {
-  categories: Array<{ id: CategoryId; label: string; count: number }>;
+  categories: Array<{ id: CategoryId; label: string }>;
   active: CategoryId;
   onChange: (id: CategoryId) => void;
 }) {
@@ -898,19 +890,6 @@ function CategoryTabs({
               }}
             >
               {cat.label}
-              <span
-                style={{
-                  fontSize: 10,
-                  fontWeight: 700,
-                  padding: '1px 7px',
-                  borderRadius: 999,
-                  background: isActive ? 'rgba(255,255,255,0.18)' : 'rgba(10,10,10,0.06)',
-                  color: isActive ? '#fff' : TEXT_3,
-                  letterSpacing: '0.02em',
-                }}
-              >
-                {cat.count}
-              </span>
             </button>
           );
         })}
@@ -933,7 +912,6 @@ function CardSlider({
   const perView = 3;
   const hasOverflow = N > perView;
   const GAP = 16;
-  const CENTER_OFFSET = 18;
   const SIDE_GUTTER = 52;
 
   // Track viewport width so we can compute pixel-perfect card widths and
@@ -974,8 +952,6 @@ function CardSlider({
   // the end without hitting empty space before we silently rewind.
   const rendered = hasOverflow ? [...cards, ...cards] : cards;
   const offsetPx = step * (cardWidth + GAP);
-  // The card visually in the centre of the viewport — used to raise it.
-  const visualCenter = (((step + 1) % N) + N) % N;
 
   return (
     <div style={{ position: 'relative', paddingLeft: SIDE_GUTTER, paddingRight: SIDE_GUTTER }}>
@@ -984,7 +960,7 @@ function CardSlider({
         style={{
           overflow: 'hidden',
           paddingTop: 8,
-          paddingBottom: CENTER_OFFSET + 8,
+          paddingBottom: 16,
         }}
       >
         <div
@@ -999,8 +975,6 @@ function CardSlider({
           }}
         >
           {rendered.map((card, i) => {
-            const logicalIndex = i % N;
-            const isCenter = logicalIndex === visualCenter;
             const isActive = selectedCardId === card.id;
             return (
               <div
@@ -1008,8 +982,6 @@ function CardSlider({
                 style={{
                   flex: `0 0 ${cardWidth}px`,
                   maxWidth: cardWidth,
-                  transform: isCenter ? `translateY(${CENTER_OFFSET}px)` : 'translateY(0)',
-                  transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                   display: 'flex',
                 }}
               >
@@ -1049,38 +1021,6 @@ function CardSlider({
             }}
           >
             <SliderArrow direction="next" onClick={() => setStep((s) => s + 1)} />
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              marginTop: 14,
-            }}
-          >
-            <div style={{ display: 'inline-flex', gap: 6 }}>
-              {Array.from({ length: N }).map((_, i) => {
-                const normalized = ((step % N) + N) % N;
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    aria-label={`Ir a la posición ${i + 1}`}
-                    onClick={() => setStep(i)}
-                    style={{
-                      width: i === normalized ? 20 : 6,
-                      height: 6,
-                      borderRadius: 999,
-                      border: 'none',
-                      padding: 0,
-                      background: i === normalized ? TEXT : 'rgba(10,10,10,0.18)',
-                      cursor: 'pointer',
-                      transition: 'width 160ms, background 160ms',
-                    }}
-                  />
-                );
-              })}
-            </div>
           </div>
         </>
       )}
@@ -1133,81 +1073,74 @@ function Step2Form({
   onChangeSelected: () => void;
   errorMessage: string | null;
 }) {
+  const isProject = mode === 'project';
   return (
-    <div>
-      {selectedItem && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 14,
-            padding: '14px 16px',
-            background: SURFACE,
-            border: `1px solid ${BORDER}`,
-            borderRadius: 8,
-            marginBottom: 22,
-          }}
-        >
-          <span
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 8,
-              background: TEXT,
-              color: '#fff',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <CheckIcon />
-          </span>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                color: TEXT_3,
-                marginBottom: 2,
-              }}
-            >
-              SERVICIO ELEGIDO
-            </div>
-            <div style={{ fontSize: 14, fontWeight: 600, color: TEXT, letterSpacing: '-0.005em' }}>
+    <div style={twoColLayout}>
+      <aside style={infoColStyle}>
+        {selectedItem && (
+          <div style={infoServicePanelStyle}>
+            <span style={infoEyebrowStyle}>SERVICIO ELEGIDO</span>
+            <div style={{ fontSize: 15, fontWeight: 600, color: TEXT, letterSpacing: '-0.01em', marginTop: 4 }}>
               {selectedItem.title}
             </div>
-            <div style={{ fontSize: 12, color: TEXT_3, marginTop: 2 }}>
+            <div style={{ fontSize: 12.5, color: TEXT_3, marginTop: 4 }}>
               {selectedItem.kind === 'subscription' && selectedItem.monthlyPrice !== null
                 ? `${moneyFmt.format(selectedItem.monthlyPrice)} / mes`
                 : selectedItem.timeline ?? ''}
             </div>
+            <button
+              type="button"
+              onClick={onChangeSelected}
+              style={{
+                marginTop: 12,
+                alignSelf: 'flex-start',
+                background: '#fff',
+                border: `1px solid ${BORDER}`,
+                color: TEXT,
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                padding: '7px 12px',
+                borderRadius: 6,
+              }}
+            >
+              Cambiar
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onChangeSelected}
-            style={{
-              background: '#fff',
-              border: `1px solid ${BORDER}`,
-              color: TEXT,
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              padding: '7px 12px',
-              borderRadius: 6,
-              flexShrink: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-            }}
-          >
-            Cambiar
-          </button>
-        </div>
-      )}
+        )}
 
-      <form id="know-form">
+        <div>
+          <span style={infoEyebrowStyle}>QUÉ PASA DESPUÉS</span>
+          <ol style={infoListStyle}>
+            {(isProject
+              ? [
+                  'Recibimos tu solicitud y te creamos cuenta gratis en el portal.',
+                  'Revisamos el caso en menos de 24 horas.',
+                  'Te llega un presupuesto detallado en menos de 48 horas.',
+                  'Si no podemos ayudarte, te lo decimos sin vueltas.',
+                ]
+              : [
+                  'Recibimos tu solicitud y activamos tu cuenta en el portal.',
+                  'Coordinamos kickoff dentro de las 24 horas.',
+                  'Alta del plan inmediata, baja con 30 días de aviso.',
+                  'Si el plan no encaja, te asesoramos sobre uno mejor.',
+                ]
+            ).map((line, i) => (
+              <li key={line} style={infoListItemStyle}>
+                <span style={infoStepBadge}>{i + 1}</span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div style={infoFootNoteStyle}>
+          <LockIcon />
+          <span>Te creamos cuenta gratis en el portal Aios al enviar.</span>
+        </div>
+      </aside>
+
+      <form id="know-form" style={formColStyle}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
           <Input name="clientName" label="Nombre y apellido" required placeholder="María García" autoComplete="name" />
           <Input name="clientEmail" label="Email" type="email" required placeholder="vos@empresa.com" autoComplete="email" />
@@ -1224,13 +1157,13 @@ function Step2Form({
         </div>
         <div>
           <Label htmlFor="notes">
-            {mode === 'project' ? 'Qué problema querés resolver' : 'Cualquier detalle que sume (opcional)'}
+            {isProject ? 'Qué problema querés resolver' : 'Cualquier detalle que sume (opcional)'}
           </Label>
           <textarea
             id="notes"
             name="notes"
             placeholder={
-              mode === 'project'
+              isProject
                 ? 'En 1-2 frases — lo usamos para preparar tu presupuesto.'
                 : 'Por ejemplo: arrancamos el mes que viene, somos 12 personas.'
             }
@@ -1293,104 +1226,170 @@ function ScheduleBody({
   }
   const groupedEntries = Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b));
 
+  const isProject = mode === 'project';
+
   return (
-    <form id="schedule-form" action={formAction} style={{ display: 'grid', gap: 24 }}>
-      <section>
-        <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 6px', color: TEXT }}>
-          1. Elegí día y horario
-        </h2>
-        <p style={{ fontSize: 12.5, color: TEXT_3, margin: '0 0 14px' }}>
-          {BOOKING_TZ.replace(/_/g, ' ')} · L-V 10:00-18:00
-        </p>
+    <div style={twoColLayout}>
+      <aside style={infoColStyle}>
+        <div>
+          <span style={infoEyebrowStyle}>LA REUNIÓN</span>
+          <h3
+            style={{
+              fontSize: 17,
+              fontWeight: 600,
+              color: TEXT,
+              letterSpacing: '-0.015em',
+              margin: '6px 0 6px',
+              lineHeight: 1.25,
+            }}
+          >
+            Una llamada de 1 hora
+          </h3>
+          <p style={{ fontSize: 12.5, color: TEXT_2, margin: 0, lineHeight: 1.55 }}>
+            {isProject
+              ? 'Entendemos tu proyecto, alineamos alcance y armamos el presupuesto juntos.'
+              : 'Vemos tu operación y te asesoramos sobre el plan que mejor encaja.'}
+          </p>
+        </div>
 
-        <SlotSelector
-          grouped={groupedEntries}
-          activeDay={activeDay}
-          setActiveDay={(d) => {
-            onDayChange(d);
-            onSelectSlot('');
-          }}
-          selectedSlot={selectedSlot}
-          setSelectedSlot={onSelectSlot}
-        />
-      </section>
+        <div>
+          <span style={infoEyebrowStyle}>QUÉ HACEMOS EN LA CALL</span>
+          <ul style={infoListStyle}>
+            {(isProject
+              ? [
+                  'Entendemos tu contexto y objetivos',
+                  'Definimos el alcance ideal del proyecto',
+                  'Estimamos tiempo y presupuesto',
+                  'Si no podemos ayudarte, te lo decimos',
+                ]
+              : [
+                  'Vemos cómo es tu operación hoy',
+                  'Identificamos el plan que mejor encaja',
+                  'Repasamos qué incluye y cómo se factura',
+                  'Si no encajamos, te orientamos igual',
+                ]
+            ).map((line) => (
+              <li key={line} style={infoListItemStyle}>
+                <span style={infoCheckBadge} aria-hidden="true">
+                  <SmallCheckIcon />
+                </span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      <section>
-        <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 14px', color: TEXT }}>
-          2. Contanos un poco sobre vos
-        </h2>
-
-        <div className={s.formRow} style={{ marginBottom: 12 }}>
-          <div className={s.formField}>
-            <label className={s.formLabel} htmlFor="schedule-clientName">Nombre y apellido</label>
-            <input
-              id="schedule-clientName"
-              name="clientName"
-              type="text"
-              required
-              autoComplete="name"
-              className={s.formInput}
-              placeholder="María García"
-            />
+        <div>
+          <span style={infoEyebrowStyle}>ZONA HORARIA</span>
+          <div style={{ fontSize: 12.5, color: TEXT, fontWeight: 500, marginTop: 6 }}>
+            {BOOKING_TZ.replace(/_/g, ' ')}
           </div>
-          <div className={s.formField}>
-            <label className={s.formLabel} htmlFor="schedule-clientEmail">Email</label>
-            <input
-              id="schedule-clientEmail"
-              name="clientEmail"
-              type="email"
-              required
-              autoComplete="email"
-              className={s.formInput}
-              placeholder="vos@empresa.com"
-            />
+          <div style={{ fontSize: 12, color: TEXT_3, marginTop: 2 }}>
+            Lunes a viernes · 10:00 a 18:00
           </div>
         </div>
 
-        <div className={s.formRow} style={{ marginBottom: 12 }}>
-          <div className={s.formField}>
-            <label className={s.formLabel} htmlFor="schedule-company">Empresa</label>
-            <input
-              id="schedule-company"
-              name="company"
-              type="text"
-              autoComplete="organization"
-              className={s.formInput}
-              placeholder="Nombre de tu empresa"
-            />
-          </div>
-          <div className={s.formField}>
-            <label className={s.formLabel} htmlFor="schedule-industry">Rubro</label>
-            <select id="schedule-industry" name="industry" className={s.formInput} defaultValue="">
-              {INDUSTRIES.map((it) => (
-                <option key={it.value} value={it.value}>{it.label}</option>
-              ))}
-            </select>
-          </div>
+        <div style={infoFootNoteStyle}>
+          <LockIcon />
+          <span>Sin compromiso. Cuenta gratis en el portal al confirmar.</span>
         </div>
+      </aside>
 
-        <div className={s.formField}>
-          <label className={s.formLabel} htmlFor="schedule-problem">¿Qué problema te trae?</label>
-          <textarea
-            id="schedule-problem"
-            name="problem"
-            className={s.formInput}
-            placeholder={
-              mode === 'project'
-                ? 'En 1-2 frases — para llegar preparados a la call.'
-                : 'Contanos brevemente qué buscás del plan ideal.'
-            }
-            rows={3}
-            maxLength={500}
+      <form id="schedule-form" action={formAction} style={{ ...formColStyle, display: 'grid', gap: 24 }}>
+        <section>
+          <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 14px', color: TEXT }}>
+            1. Elegí día y horario
+          </h2>
+
+          <SlotSelector
+            grouped={groupedEntries}
+            activeDay={activeDay}
+            setActiveDay={(d) => {
+              onDayChange(d);
+              onSelectSlot('');
+            }}
+            selectedSlot={selectedSlot}
+            setSelectedSlot={onSelectSlot}
           />
-        </div>
-      </section>
+        </section>
 
-      <input type="hidden" name="startAt" value={selectedSlot.split('|')[0] ?? ''} />
-      <input type="hidden" name="endAt" value={selectedSlot.split('|')[1] ?? ''} />
+        <section>
+          <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 14px', color: TEXT }}>
+            2. Contanos un poco sobre vos
+          </h2>
 
-      {errorMessage && <div style={errorBoxStyle}>{errorMessage}</div>}
-    </form>
+          <div className={s.formRow} style={{ marginBottom: 12 }}>
+            <div className={s.formField}>
+              <label className={s.formLabel} htmlFor="schedule-clientName">Nombre y apellido</label>
+              <input
+                id="schedule-clientName"
+                name="clientName"
+                type="text"
+                required
+                autoComplete="name"
+                className={s.formInput}
+                placeholder="María García"
+              />
+            </div>
+            <div className={s.formField}>
+              <label className={s.formLabel} htmlFor="schedule-clientEmail">Email</label>
+              <input
+                id="schedule-clientEmail"
+                name="clientEmail"
+                type="email"
+                required
+                autoComplete="email"
+                className={s.formInput}
+                placeholder="vos@empresa.com"
+              />
+            </div>
+          </div>
+
+          <div className={s.formRow} style={{ marginBottom: 12 }}>
+            <div className={s.formField}>
+              <label className={s.formLabel} htmlFor="schedule-company">Empresa</label>
+              <input
+                id="schedule-company"
+                name="company"
+                type="text"
+                autoComplete="organization"
+                className={s.formInput}
+                placeholder="Nombre de tu empresa"
+              />
+            </div>
+            <div className={s.formField}>
+              <label className={s.formLabel} htmlFor="schedule-industry">Rubro</label>
+              <select id="schedule-industry" name="industry" className={s.formInput} defaultValue="">
+                {INDUSTRIES.map((it) => (
+                  <option key={it.value} value={it.value}>{it.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className={s.formField}>
+            <label className={s.formLabel} htmlFor="schedule-problem">¿Qué problema te trae?</label>
+            <textarea
+              id="schedule-problem"
+              name="problem"
+              className={s.formInput}
+              placeholder={
+                isProject
+                  ? 'En 1-2 frases — para llegar preparados a la call.'
+                  : 'Contanos brevemente qué buscás del plan ideal.'
+              }
+              rows={3}
+              maxLength={500}
+            />
+          </div>
+        </section>
+
+        <input type="hidden" name="startAt" value={selectedSlot.split('|')[0] ?? ''} />
+        <input type="hidden" name="endAt" value={selectedSlot.split('|')[1] ?? ''} />
+
+        {errorMessage && <div style={errorBoxStyle}>{errorMessage}</div>}
+      </form>
+    </div>
   );
 }
 
@@ -1805,10 +1804,16 @@ function CatalogChoice({
 }) {
   const popularLabel = POPULAR_UNITS[item.unit];
   const restingShadow =
-    '0 22px 44px -18px rgba(10,10,10,0.28), 0 8px 18px -8px rgba(10,10,10,0.14), 0 2px 4px rgba(10,10,10,0.06)';
+    '0 22px 44px -18px rgba(10,10,10,0.22), 0 6px 14px -6px rgba(10,10,10,0.10), 0 1px 2px rgba(10,10,10,0.04)';
   const hoverShadow =
-    '0 28px 52px -18px rgba(10,10,10,0.32), 0 12px 24px -10px rgba(10,10,10,0.18), 0 3px 6px rgba(10,10,10,0.07)';
+    '0 30px 56px -20px rgba(10,10,10,0.30), 0 12px 24px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.06)';
   const deliverables = item.deliverables?.slice(0, 4) ?? [];
+  const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
+  const kindLabel = isSub ? 'Suscripción' : 'Proyecto';
+  const headlineMeta = isSub
+    ? `${moneyFmt.format(item.monthlyPrice as number)} / mes`
+    : item.timeline ?? 'Presupuestar';
+
   return (
     <button
       type="button"
@@ -1817,75 +1822,80 @@ function CatalogChoice({
       style={{
         position: 'relative',
         textAlign: 'left',
-        padding: '18px 18px 16px',
-        paddingRight: 44,
-        borderRadius: 10,
+        padding: '18px 20px 18px',
+        borderRadius: 12,
         border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
-        background: active ? SELECTED_SOFT : '#fff',
+        background: '#fff',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
         boxShadow: active
-          ? `${SELECTED_RING}, 0 24px 48px -16px rgba(10,10,10,0.32)`
+          ? `${SELECTED_RING}, 0 26px 50px -16px rgba(10,10,10,0.32)`
           : restingShadow,
-        transition: 'background 160ms, border-color 160ms, box-shadow 160ms',
-        minHeight: 268,
+        transition: 'border-color 160ms, box-shadow 160ms, transform 160ms',
+        minHeight: 296,
         width: '100%',
         outline: 'none',
       }}
       onMouseEnter={(e) => {
         if (active) return;
-        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.24)';
+        e.currentTarget.style.borderColor = 'rgba(10,10,10,0.22)';
         e.currentTarget.style.boxShadow = hoverShadow;
+        e.currentTarget.style.transform = 'translateY(-1px)';
       }}
       onMouseLeave={(e) => {
         if (active) return;
         e.currentTarget.style.borderColor = BORDER;
         e.currentTarget.style.boxShadow = restingShadow;
+        e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
-      {/* Popular badge — uses the page's monochrome 'Más elegido' style */}
-      {popularLabel && (
-        <span
-          style={{
-            display: 'inline-flex',
-            alignSelf: 'flex-start',
-            fontSize: 9,
-            fontWeight: 700,
-            padding: '2px 7px',
-            borderRadius: 999,
-            background: TEXT,
-            color: '#fff',
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {popularLabel}
-        </span>
-      )}
+      {/* Eyebrow: kind + headline meta */}
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          fontSize: 10.5,
+          fontWeight: 700,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: TEXT_3,
+        }}
+      >
+        <span style={{ color: TEXT }}>{kindLabel}</span>
+        <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
+        <span>{headlineMeta}</span>
+        {popularLabel && (
+          <>
+            <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
+            <span style={{ color: TEXT }}>{popularLabel}</span>
+          </>
+        )}
+      </span>
 
       <span
         style={{
-          fontSize: 16.5,
+          fontSize: 17,
           fontWeight: 600,
           color: TEXT,
-          letterSpacing: '-0.012em',
-          lineHeight: 1.25,
+          letterSpacing: '-0.015em',
+          lineHeight: 1.2,
+          marginTop: 10,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          marginTop: popularLabel ? 2 : 0,
         }}
       >
         {item.title}
       </span>
       <span
         style={{
-          fontSize: 13.5,
-          color: TEXT_3,
+          fontSize: 13,
+          color: TEXT_2,
           lineHeight: 1.45,
+          marginTop: 6,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -1896,102 +1906,103 @@ function CatalogChoice({
       </span>
 
       {deliverables.length > 0 && (
-        <ul
-          style={{
-            margin: '4px 0 0',
-            padding: 0,
-            listStyle: 'none',
-            display: 'grid',
-            gap: 6,
-          }}
-        >
-          {deliverables.map((d) => (
-            <li
-              key={d}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 7,
-                fontSize: 12.5,
-                color: TEXT_2,
-                lineHeight: 1.4,
-                letterSpacing: '-0.003em',
-              }}
-            >
-              <span
+        <>
+          <div
+            style={{
+              height: 1,
+              background: BORDER,
+              margin: '16px 0 12px',
+            }}
+            aria-hidden="true"
+          />
+          <span
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: '0.10em',
+              textTransform: 'uppercase',
+              color: TEXT_3,
+              marginBottom: 8,
+            }}
+          >
+            Incluye
+          </span>
+          <ul
+            style={{
+              margin: 0,
+              padding: 0,
+              listStyle: 'none',
+              display: 'grid',
+              gap: 6,
+            }}
+          >
+            {deliverables.map((d) => (
+              <li
+                key={d}
                 style={{
-                  flexShrink: 0,
-                  marginTop: 4,
-                  width: 4,
-                  height: 4,
-                  borderRadius: '50%',
-                  background: TEXT_3,
-                }}
-                aria-hidden="true"
-              />
-              <span
-                style={{
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 8,
+                  fontSize: 12.5,
+                  color: TEXT_2,
+                  lineHeight: 1.4,
+                  letterSpacing: '-0.003em',
                 }}
               >
-                {d}
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span
+                  style={{
+                    flexShrink: 0,
+                    marginTop: 1,
+                    width: 14,
+                    height: 14,
+                    borderRadius: 4,
+                    background: active ? TEXT : 'rgba(10,10,10,0.06)',
+                    color: active ? '#fff' : TEXT_2,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                  aria-hidden="true"
+                >
+                  <SmallCheckIcon />
+                </span>
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {d}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
-      {/* Bottom meta strip with badge */}
-      <span
-        style={{
-          marginTop: 'auto',
-          paddingTop: 4,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-        }}
-      >
+      {/* Selection check overlay */}
+      {active && (
         <span
           style={{
-            fontSize: 12,
-            fontWeight: 700,
-            padding: '4px 9px',
-            borderRadius: 4,
-            background: active ? TEXT : 'rgba(10,10,10,0.06)',
-            color: active ? '#fff' : TEXT_2,
-            letterSpacing: '-0.005em',
+            position: 'absolute',
+            top: 14,
+            right: 14,
+            width: 22,
+            height: 22,
+            borderRadius: '50%',
+            background: TEXT,
+            color: '#fff',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 0 0 3px rgba(10,10,10,0.10)',
           }}
+          aria-hidden="true"
         >
-          {item.kind === 'subscription' && item.monthlyPrice !== null
-            ? `${moneyFmt.format(item.monthlyPrice)} /mes`
-            : item.timeline ?? 'Presupuestar'}
+          <SmallCheckIcon />
         </span>
-      </span>
-
-      {/* Selection circle */}
-      <span
-        style={{
-          position: 'absolute',
-          top: 10,
-          right: 10,
-          width: 18,
-          height: 18,
-          borderRadius: '50%',
-          background: active ? TEXT : '#fff',
-          border: active ? `2px solid ${TEXT}` : `1.5px solid ${BORDER}`,
-          color: '#fff',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'background 160ms, border-color 160ms',
-          boxShadow: active ? '0 0 0 3px rgba(10,10,10,0.10)' : 'none',
-        }}
-        aria-hidden="true"
-      >
-        {active && <SmallCheckIcon />}
-      </span>
+      )}
     </button>
   );
 }
@@ -2260,6 +2271,107 @@ const emptyBoxStyle: React.CSSProperties = {
   lineHeight: 1.55,
 };
 
+// Two-column body layout used by the schedule and step-2 views — info
+// column on the left, form on the right. Collapses to a single column on
+// narrow viewports via the parent container query (the modal body is
+// already padded on both sides).
+const twoColLayout: React.CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'minmax(220px, 280px) 1fr',
+  gap: 28,
+  alignItems: 'start',
+};
+
+const infoColStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 22,
+  padding: '18px 20px',
+  background: SURFACE,
+  border: `1px solid ${BORDER}`,
+  borderRadius: 10,
+};
+
+const formColStyle: React.CSSProperties = {
+  minWidth: 0,
+};
+
+const infoEyebrowStyle: React.CSSProperties = {
+  display: 'inline-block',
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: '0.10em',
+  textTransform: 'uppercase',
+  color: TEXT_3,
+};
+
+const infoListStyle: React.CSSProperties = {
+  margin: '10px 0 0',
+  padding: 0,
+  listStyle: 'none',
+  display: 'grid',
+  gap: 8,
+};
+
+const infoListItemStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 8,
+  fontSize: 12.5,
+  color: TEXT_2,
+  lineHeight: 1.45,
+  letterSpacing: '-0.003em',
+};
+
+const infoCheckBadge: React.CSSProperties = {
+  flexShrink: 0,
+  marginTop: 1,
+  width: 14,
+  height: 14,
+  borderRadius: 4,
+  background: TEXT,
+  color: '#fff',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+const infoStepBadge: React.CSSProperties = {
+  flexShrink: 0,
+  marginTop: 1,
+  width: 18,
+  height: 18,
+  borderRadius: 999,
+  background: TEXT,
+  color: '#fff',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: 10.5,
+  fontWeight: 700,
+  letterSpacing: 0,
+};
+
+const infoServicePanelStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  padding: 14,
+  background: '#fff',
+  border: `1px solid ${BORDER}`,
+  borderRadius: 8,
+};
+
+const infoFootNoteStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 8,
+  fontSize: 11.5,
+  color: TEXT_3,
+  lineHeight: 1.5,
+  paddingTop: 14,
+  borderTop: `1px solid ${BORDER}`,
+};
+
 // ─── Icons ─────────────────────────────────────────────────────────
 
 function CheckIcon({ size = 16 }: { size?: number }) {
@@ -2320,6 +2432,24 @@ function HandIcon() {
       <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
       <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
       <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+    </svg>
+  );
+}
+function LockIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ flexShrink: 0, marginTop: 1 }}
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </svg>
   );
 }
