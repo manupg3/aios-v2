@@ -295,11 +295,49 @@ export default function PricingPage() {
 function AreaRow({ t, k }: { t: (key: string) => string; k: string }) {
   return (
     <tr>
-      <th scope="row">{t(`pricing.compare.row.${k}.label`)}</th>
+      <th scope="row">
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {t(`pricing.compare.row.${k}.label`)}
+          <AreaInfo text={t(`pricing.compare.row.${k}.info`)} />
+        </span>
+      </th>
       <td>{renderCell(t(`pricing.compare.row.${k}.projects`))}</td>
       <td>{renderCell(t(`pricing.compare.row.${k}.subs`))}</td>
       <td>{renderCell(t(`pricing.compare.row.${k}.scale`))}</td>
     </tr>
+  );
+}
+
+function AreaInfo({ text }: { text: string }) {
+  return (
+    <span
+      tabIndex={0}
+      aria-label={text}
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 16,
+        height: 16,
+        borderRadius: '50%',
+        border: '1px solid var(--border)',
+        background: '#fff',
+        color: 'var(--text-3)',
+        fontSize: 10.5,
+        fontWeight: 700,
+        fontFamily: 'Georgia, serif',
+        fontStyle: 'italic',
+        cursor: 'help',
+        outline: 'none',
+      }}
+      className={s.areaInfo}
+    >
+      i
+      <span className={s.areaInfoTip} role="tooltip">
+        {text}
+      </span>
+    </span>
   );
 }
 

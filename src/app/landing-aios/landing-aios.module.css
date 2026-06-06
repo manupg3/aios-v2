@@ -1240,25 +1240,18 @@
 .compareTable thead th {
   text-align: left;
   padding: 18px 18px 14px;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--text);
-  letter-spacing: -0.01em;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  vertical-align: bottom;
-  white-space: nowrap;
-}
-.compareTable thead th:first-child {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: bottom;
+  white-space: nowrap;
   padding-bottom: 16px;
 }
 .compareTable thead th:not(:first-child) {
-  text-align: center;
   width: 22%;
 }
 .compareTable tbody td,
@@ -1288,6 +1281,59 @@
 .compareTable tbody tr:nth-child(even) th,
 .compareTable tbody tr:nth-child(even) td {
   background: #fafaf6;
+}
+
+.areaInfo {
+  transition: border-color 120ms, color 120ms, background 120ms;
+}
+.areaInfo:hover,
+.areaInfo:focus-visible {
+  border-color: var(--text);
+  color: var(--text);
+  background: var(--surface);
+}
+.areaInfoTip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px);
+  min-width: 220px;
+  max-width: 280px;
+  padding: 10px 12px;
+  background: var(--text);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: inherit;
+  font-style: normal;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px -10px rgba(10, 10, 10, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 140ms, transform 140ms, visibility 0s linear 140ms;
+  z-index: 10;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+}
+.areaInfoTip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--text);
+}
+.areaInfo:hover .areaInfoTip,
+.areaInfo:focus-visible .areaInfoTip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  visibility: visible;
+  transition: opacity 140ms, transform 140ms;
 }
 
 /* ─── Trust strip / logos ─── */

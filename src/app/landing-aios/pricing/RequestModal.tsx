@@ -72,30 +72,6 @@ type CategoryGroup = {
 };
 const PROJECT_CATEGORIES: CategoryGroup[] = [
   {
-    id: 'ai',
-    label: 'IA & Automatización',
-    cards: [
-      { id: 'ai_audit', unit: 'ai_audit' },
-      { id: 'agents', unit: 'agents' },
-      { id: 'ai_apps', unit: 'ai_apps' },
-      { id: 'automations', unit: 'automations' },
-      {
-        id: 'ai-chatbot',
-        unit: 'agents',
-        title: 'Chatbot de atención 24/7',
-        tagline: 'Resolvé consultas sin sumar headcount',
-        timeline: '4–6 semanas',
-      },
-      {
-        id: 'ai-analytics',
-        unit: 'ai_apps',
-        title: 'Análisis predictivo con IA',
-        tagline: 'Modelos que anticipan demanda y churn',
-        timeline: '8–10 semanas',
-      },
-    ],
-  },
-  {
     id: 'web',
     label: 'Web, Ecommerce & Sistemas',
     cards: [
@@ -128,6 +104,30 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
         title: 'Portal de clientes',
         tagline: 'Autoservicio para tus usuarios y partners',
         timeline: '8–12 semanas',
+      },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'IA & Automatización',
+    cards: [
+      { id: 'ai_audit', unit: 'ai_audit' },
+      { id: 'agents', unit: 'agents' },
+      { id: 'ai_apps', unit: 'ai_apps' },
+      { id: 'automations', unit: 'automations' },
+      {
+        id: 'ai-chatbot',
+        unit: 'agents',
+        title: 'Chatbot de atención 24/7',
+        tagline: 'Resolvé consultas sin sumar headcount',
+        timeline: '4–6 semanas',
+      },
+      {
+        id: 'ai-analytics',
+        unit: 'ai_apps',
+        title: 'Análisis predictivo con IA',
+        tagline: 'Modelos que anticipan demanda y churn',
+        timeline: '8–10 semanas',
       },
     ],
   },
@@ -788,7 +788,8 @@ function Step1Selection({
 
   const useCategories = grouped.length > 0;
 
-  const [activeCat, setActiveCat] = useState<CategoryId>(grouped[0]?.id ?? '');
+  const defaultCatId = mode === 'subscription' ? grouped[0]?.id ?? '' : 'ai';
+  const [activeCat, setActiveCat] = useState<CategoryId>(defaultCatId);
   // Jump tabs only when the currently selected card lives outside the
   // active category. Two cards can share an underlying unit, so we key the
   // check on the card id rather than the unit.
@@ -1291,133 +1292,353 @@ function ScheduleBody({
     grouped.set(day, arr);
   }
   const groupedEntries = Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b));
-  const daySlots = grouped.get(activeDay) ?? [];
 
   return (
-    <form id="schedule-form" action={formAction}>
-      <SectionHeader
-        title="Elegí día y horario"
-        sub={
-          mode === 'project'
-            ? 'Llamada de 1 hora para entender tu proyecto. Después armamos el presupuesto.'
-            : 'Llamada de 1 hora para que te asesoremos sobre el plan ideal.'
-        }
-      />
+    <form id="schedule-form" action={formAction} style={{ display: 'grid', gap: 24 }}>
+      <section>
+        <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 6px', color: TEXT }}>
+          1. Elegí día y horario
+        </h2>
+        <p style={{ fontSize: 12.5, color: TEXT_3, margin: '0 0 14px' }}>
+          {BOOKING_TZ.replace(/_/g, ' ')} · L-V 10:00-18:00
+        </p>
 
-      <div
-        style={{
-          display: 'flex',
-          gap: 8,
-          overflowX: 'auto',
-          paddingBottom: 4,
-          marginBottom: 14,
-        }}
-      >
-        {groupedEntries.map(([day, ds]) => {
-          const active = activeDay === day;
-          const sample = new Date(ds[0].start);
-          return (
-            <button
-              key={day}
-              type="button"
-              onClick={() => onDayChange(day)}
-              aria-pressed={active}
-              style={{
-                flex: '0 0 auto',
-                padding: '10px 14px',
-                border: active ? `1.5px solid ${TEXT}` : `1px solid ${BORDER}`,
-                background: active ? TEXT : '#fff',
-                color: active ? '#fff' : TEXT_2,
-                borderRadius: 6,
-                fontSize: 13,
-                fontWeight: active ? 600 : 500,
-                cursor: 'pointer',
-                textTransform: 'capitalize',
-                letterSpacing: '-0.005em',
-                transition: 'background 120ms, color 120ms, border-color 120ms',
-              }}
-            >
-              {dayFmt.format(sample)} <span style={{ opacity: 0.6 }}>· {ds.length}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(86px, 1fr))',
-          gap: 8,
-          marginBottom: 24,
-        }}
-      >
-        {daySlots.map((slot) => {
-          const start = new Date(slot.start);
-          const value = `${slot.start}|${slot.end}`;
-          const active = selectedSlot === value;
-          return (
-            <label
-              key={value}
-              style={{
-                padding: '11px 8px',
-                border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
-                background: active ? TEXT : '#fff',
-                color: active ? '#fff' : TEXT_2,
-                borderRadius: 6,
-                textAlign: 'center',
-                fontSize: 13,
-                fontWeight: active ? 600 : 500,
-                cursor: 'pointer',
-                letterSpacing: '-0.005em',
-                transition: 'background 160ms, color 160ms, border-color 160ms',
-              }}
-            >
-              <input
-                type="radio"
-                name="slot-selector"
-                value={value}
-                checked={active}
-                onChange={() => onSelectSlot(value)}
-                style={{ display: 'none' }}
-              />
-              {timeFmt.format(start)}
-            </label>
-          );
-        })}
-      </div>
-
-      <SectionHeader title="Datos de contacto" />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
-        <Input name="clientName" label="Nombre y apellido" required placeholder="María García" autoComplete="name" />
-        <Input name="clientEmail" label="Email" type="email" required placeholder="vos@empresa.com" autoComplete="email" />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
-        <Input name="company" label="Empresa" placeholder="Nombre de tu empresa" autoComplete="organization" />
-        <SelectField name="industry" label="Rubro">
-          {INDUSTRIES.map((it) => (
-            <option key={it.value} value={it.value}>
-              {it.label}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-      <div>
-        <Label htmlFor="problem">¿Qué problema te trae?</Label>
-        <textarea
-          id="problem"
-          name="problem"
-          placeholder="En 1-2 frases — para llegar preparados a la call."
-          rows={3}
-          maxLength={500}
-          style={textareaStyle}
+        <SlotSelector
+          grouped={groupedEntries}
+          activeDay={activeDay}
+          setActiveDay={(d) => {
+            onDayChange(d);
+            onSelectSlot('');
+          }}
+          selectedSlot={selectedSlot}
+          setSelectedSlot={onSelectSlot}
         />
-      </div>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 14px', color: TEXT }}>
+          2. Contanos un poco sobre vos
+        </h2>
+
+        <div className={s.formRow} style={{ marginBottom: 12 }}>
+          <div className={s.formField}>
+            <label className={s.formLabel} htmlFor="schedule-clientName">Nombre y apellido</label>
+            <input
+              id="schedule-clientName"
+              name="clientName"
+              type="text"
+              required
+              autoComplete="name"
+              className={s.formInput}
+              placeholder="María García"
+            />
+          </div>
+          <div className={s.formField}>
+            <label className={s.formLabel} htmlFor="schedule-clientEmail">Email</label>
+            <input
+              id="schedule-clientEmail"
+              name="clientEmail"
+              type="email"
+              required
+              autoComplete="email"
+              className={s.formInput}
+              placeholder="vos@empresa.com"
+            />
+          </div>
+        </div>
+
+        <div className={s.formRow} style={{ marginBottom: 12 }}>
+          <div className={s.formField}>
+            <label className={s.formLabel} htmlFor="schedule-company">Empresa</label>
+            <input
+              id="schedule-company"
+              name="company"
+              type="text"
+              autoComplete="organization"
+              className={s.formInput}
+              placeholder="Nombre de tu empresa"
+            />
+          </div>
+          <div className={s.formField}>
+            <label className={s.formLabel} htmlFor="schedule-industry">Rubro</label>
+            <select id="schedule-industry" name="industry" className={s.formInput} defaultValue="">
+              {INDUSTRIES.map((it) => (
+                <option key={it.value} value={it.value}>{it.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className={s.formField}>
+          <label className={s.formLabel} htmlFor="schedule-problem">¿Qué problema te trae?</label>
+          <textarea
+            id="schedule-problem"
+            name="problem"
+            className={s.formInput}
+            placeholder={
+              mode === 'project'
+                ? 'En 1-2 frases — para llegar preparados a la call.'
+                : 'Contanos brevemente qué buscás del plan ideal.'
+            }
+            rows={3}
+            maxLength={500}
+          />
+        </div>
+      </section>
 
       <input type="hidden" name="startAt" value={selectedSlot.split('|')[0] ?? ''} />
       <input type="hidden" name="endAt" value={selectedSlot.split('|')[1] ?? ''} />
 
-      {errorMessage && <div style={{ ...errorBoxStyle, marginTop: 14 }}>{errorMessage}</div>}
+      {errorMessage && <div style={errorBoxStyle}>{errorMessage}</div>}
     </form>
+  );
+}
+
+// ─── Schedule slot picker (dropdown + popovers) ───────────────────
+
+function SlotSelector({
+  grouped,
+  activeDay,
+  setActiveDay,
+  selectedSlot,
+  setSelectedSlot,
+}: {
+  grouped: Array<[string, AvailableSlot[]]>;
+  activeDay: string;
+  setActiveDay: (d: string) => void;
+  selectedSlot: string;
+  setSelectedSlot: (v: string) => void;
+}) {
+  const [openMenu, setOpenMenu] = useState<'day' | 'time' | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!wrapperRef.current?.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [openMenu]);
+
+  const dayEntry = grouped.find(([d]) => d === activeDay) ?? grouped[0];
+  const daySample = dayEntry ? new Date(dayEntry[1][0].start) : null;
+  const slotsForDay = dayEntry?.[1] ?? [];
+  const selectedDate = selectedSlot ? new Date(selectedSlot.split('|')[0]) : null;
+
+  return (
+    <div
+      ref={wrapperRef}
+      style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, position: 'relative' }}
+    >
+      <ScheduleTrigger
+        label="Día"
+        value={daySample ? dayFmt.format(daySample) : 'Elegí día'}
+        open={openMenu === 'day'}
+        onClick={() => setOpenMenu(openMenu === 'day' ? null : 'day')}
+      />
+      <ScheduleTrigger
+        label="Horario"
+        value={selectedDate ? timeFmt.format(selectedDate) : 'Elegí horario'}
+        muted={!selectedDate}
+        open={openMenu === 'time'}
+        onClick={() => setOpenMenu(openMenu === 'time' ? null : 'time')}
+      />
+
+      {openMenu === 'day' && (
+        <SchedulePopover>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))',
+              gap: 6,
+            }}
+          >
+            {grouped.map(([day, daySlots]) => {
+              const active = day === activeDay;
+              const sample = new Date(daySlots[0].start);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => {
+                    setActiveDay(day);
+                    setOpenMenu('time');
+                  }}
+                  style={{
+                    padding: '9px 10px',
+                    border: `1px solid ${active ? TEXT : BORDER}`,
+                    background: active ? TEXT : '#fff',
+                    color: active ? '#fff' : TEXT,
+                    borderRadius: 8,
+                    fontSize: 12.5,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    textTransform: 'capitalize',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div>{dayFmt.format(sample)}</div>
+                  <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 1 }}>
+                    {daySlots.length} {daySlots.length === 1 ? 'slot' : 'slots'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </SchedulePopover>
+      )}
+
+      {openMenu === 'time' && (
+        <SchedulePopover>
+          {slotsForDay.length === 0 ? (
+            <p style={{ fontSize: 12.5, color: TEXT_3, margin: 0, padding: '4px 2px' }}>
+              Elegí primero un día para ver los horarios.
+            </p>
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))',
+                gap: 6,
+              }}
+            >
+              {slotsForDay.map((slot) => {
+                const start = new Date(slot.start);
+                const value = `${slot.start}|${slot.end}`;
+                const active = selectedSlot === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlot(value);
+                      setOpenMenu(null);
+                    }}
+                    style={{
+                      padding: '8px 10px',
+                      border: `1px solid ${active ? TEXT : BORDER}`,
+                      background: active ? TEXT : '#fff',
+                      color: active ? '#fff' : TEXT,
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {timeFmt.format(start)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </SchedulePopover>
+      )}
+    </div>
+  );
+}
+
+function ScheduleTrigger({
+  label,
+  value,
+  muted,
+  open,
+  onClick,
+}: {
+  label: string;
+  value: string;
+  muted?: boolean;
+  open: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        padding: '11px 14px',
+        background: '#fff',
+        border: `1px solid ${open ? TEXT : BORDER}`,
+        borderRadius: 10,
+        cursor: 'pointer',
+        fontSize: 13,
+        textAlign: 'left',
+        boxShadow: open ? '0 0 0 3px rgba(10,10,10,0.06)' : 'none',
+        transition: 'border-color 120ms, box-shadow 120ms',
+      }}
+    >
+      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <span style={{ fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.04em', color: TEXT_3, fontWeight: 600 }}>
+          {label}
+        </span>
+        <span
+          style={{
+            fontSize: 13,
+            fontWeight: 500,
+            color: muted ? TEXT_3 : TEXT,
+            textTransform: 'capitalize',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {value}
+        </span>
+      </span>
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{
+          color: TEXT_3,
+          transform: open ? 'rotate(180deg)' : 'none',
+          transition: 'transform 120ms',
+          flexShrink: 0,
+        }}
+      >
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
+  );
+}
+
+function SchedulePopover({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="dialog"
+      style={{
+        position: 'absolute',
+        top: 'calc(100% + 6px)',
+        left: 0,
+        right: 0,
+        background: '#fff',
+        border: `1px solid ${BORDER}`,
+        borderRadius: 12,
+        boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+        padding: 12,
+        zIndex: 20,
+        maxHeight: 280,
+        overflowY: 'auto',
+      }}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -1609,7 +1830,7 @@ function CatalogChoice({
           ? `${SELECTED_RING}, 0 24px 48px -16px rgba(10,10,10,0.32)`
           : restingShadow,
         transition: 'background 160ms, border-color 160ms, box-shadow 160ms',
-        minHeight: 244,
+        minHeight: 268,
         width: '100%',
         outline: 'none',
       }}
@@ -1646,10 +1867,10 @@ function CatalogChoice({
 
       <span
         style={{
-          fontSize: 15,
+          fontSize: 16.5,
           fontWeight: 600,
           color: TEXT,
-          letterSpacing: '-0.01em',
+          letterSpacing: '-0.012em',
           lineHeight: 1.25,
           display: '-webkit-box',
           WebkitLineClamp: 2,
@@ -1662,7 +1883,7 @@ function CatalogChoice({
       </span>
       <span
         style={{
-          fontSize: 12.5,
+          fontSize: 13.5,
           color: TEXT_3,
           lineHeight: 1.45,
           display: '-webkit-box',
@@ -1681,7 +1902,7 @@ function CatalogChoice({
             padding: 0,
             listStyle: 'none',
             display: 'grid',
-            gap: 5,
+            gap: 6,
           }}
         >
           {deliverables.map((d) => (
@@ -1691,9 +1912,9 @@ function CatalogChoice({
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 7,
-                fontSize: 11.5,
+                fontSize: 12.5,
                 color: TEXT_2,
-                lineHeight: 1.35,
+                lineHeight: 1.4,
                 letterSpacing: '-0.003em',
               }}
             >
@@ -1734,9 +1955,9 @@ function CatalogChoice({
       >
         <span
           style={{
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 700,
-            padding: '3px 8px',
+            padding: '4px 9px',
             borderRadius: 4,
             background: active ? TEXT : 'rgba(10,10,10,0.06)',
             color: active ? '#fff' : TEXT_2,
@@ -1944,17 +2165,6 @@ function GhostButton({
 }
 
 // ─── Form atoms ────────────────────────────────────────────────────
-
-function SectionHeader({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: 13, fontWeight: 600, color: TEXT, letterSpacing: '-0.005em' }}>
-        {title}
-      </div>
-      {sub && <p style={{ fontSize: 12, color: TEXT_3, margin: '4px 0 0', lineHeight: 1.5 }}>{sub}</p>}
-    </div>
-  );
-}
 
 function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
