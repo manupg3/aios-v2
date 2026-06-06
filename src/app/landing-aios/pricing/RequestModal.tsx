@@ -1696,9 +1696,9 @@ function CatalogChoice({
   const t = useT();
   const popularLabel = POPULAR_UNITS[item.unit];
   const restingShadow =
-    '0 18px 36px -16px rgba(10,10,10,0.20), 0 4px 10px -4px rgba(10,10,10,0.08), 0 1px 2px rgba(10,10,10,0.04)';
+    '0 28px 50px -18px rgba(10,10,10,0.32), 0 10px 22px -8px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.06)';
   const hoverShadow =
-    '0 26px 48px -18px rgba(10,10,10,0.28), 0 10px 20px -8px rgba(10,10,10,0.14), 0 2px 4px rgba(10,10,10,0.06)';
+    '0 36px 64px -20px rgba(10,10,10,0.40), 0 16px 30px -10px rgba(10,10,10,0.20), 0 3px 6px rgba(10,10,10,0.08)';
   const deliverables = item.deliverables?.slice(0, 7) ?? [];
   const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
   const kindLabel = isSub ? t('request.card.kind.subscription') : t('request.card.kind.project');
@@ -1716,7 +1716,7 @@ function CatalogChoice({
         textAlign: 'left',
         padding: '14px 16px 14px',
         borderRadius: 10,
-        border: active ? `2px solid ${TEXT}` : `1px solid ${BORDER}`,
+        border: active ? `2px solid ${TEXT}` : `1px solid rgba(10,10,10,0.10)`,
         background: '#fff',
         cursor: 'pointer',
         display: 'flex',
@@ -1742,33 +1742,30 @@ function CatalogChoice({
         e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
-      {/* Eyebrow: kind (+ price for subs, + popular label) */}
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 7,
-          fontSize: 10,
-          fontWeight: 700,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: TEXT_3,
-        }}
-      >
-        <span style={{ color: TEXT }}>{kindLabel}</span>
-        {headlineMeta && (
-          <>
-            <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
-            <span>{headlineMeta}</span>
-          </>
-        )}
-        {popularLabel && (
-          <>
-            <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>
-            <span style={{ color: TEXT }}>{popularLabel}</span>
-          </>
-        )}
-      </span>
+      {/* Optional pricing/popular pill — only shown for subs so the card has
+          a single price indicator without bringing back the kind eyebrow. */}
+      {(headlineMeta || popularLabel) && (
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 10,
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: TEXT,
+          }}
+        >
+          {headlineMeta && <span>{headlineMeta}</span>}
+          {popularLabel && (
+            <>
+              {headlineMeta && <span aria-hidden="true" style={{ opacity: 0.5 }}>·</span>}
+              <span>{popularLabel}</span>
+            </>
+          )}
+        </span>
+      )}
 
       <span
         style={{
@@ -1777,7 +1774,7 @@ function CatalogChoice({
           color: TEXT,
           letterSpacing: '-0.012em',
           lineHeight: 1.2,
-          marginTop: 8,
+          marginTop: headlineMeta || popularLabel ? 8 : 0,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -1870,6 +1867,44 @@ function CatalogChoice({
           </ul>
         </>
       )}
+
+      {/* Extend / commitment footer — fills the empty space at the bottom
+          with a soft chip explaining the long-term flexibility. */}
+      <span
+        style={{
+          marginTop: 'auto',
+          paddingTop: 12,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 7,
+          fontSize: 11,
+          color: TEXT_3,
+          letterSpacing: '-0.003em',
+        }}
+      >
+        <span
+          style={{
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 16,
+            height: 16,
+            borderRadius: '50%',
+            background: 'rgba(10,10,10,0.06)',
+            color: TEXT_2,
+          }}
+          aria-hidden="true"
+        >
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </span>
+        <span style={{ lineHeight: 1.35 }}>
+          {isSub ? t('request.card.extend.subscription') : t('request.card.extend.project')}
+        </span>
+      </span>
 
       {/* Selection check overlay */}
       {active && (
