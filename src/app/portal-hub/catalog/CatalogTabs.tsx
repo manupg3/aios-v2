@@ -338,41 +338,49 @@ function FilterPopover({
       >
         <span className={s.catalogFilterButtonText}>{buttonLabel}</span>
         {selected.length > 0 && <span className={s.catalogFilterButtonCount}>{selected.length}</span>}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
       </button>
 
       {open && (
-        <div id={id} className={s.catalogFilterPopover} role="dialog" aria-label={`Filtrar por ${label}`}>
-          <div className={s.catalogFilterPopoverHead}>
-            <span>{label}</span>
-            {selected.length > 0 && (
-              <button type="button" onClick={() => onChange([])}>
-                Limpiar
+        <>
+          <div className={s.catalogFilterBackdrop} onClick={onOpenChange} aria-hidden="true" />
+          <div id={id} className={s.catalogFilterPopover} role="dialog" aria-modal="true" aria-label={`Filtrar por ${label}`}>
+            <div className={s.catalogFilterPopoverHead}>
+              <div>
+                <span>Filtrar por</span>
+                <strong>{label}</strong>
+              </div>
+              {selected.length > 0 && (
+                <button type="button" onClick={() => onChange([])}>
+                  Limpiar
+                </button>
+              )}
+            </div>
+            <div className={s.catalogFilterOptionList}>
+              {options.length === 0 && (
+                <div className={s.catalogFilterEmpty}>Sin opciones compatibles</div>
+              )}
+              {options.map((option) => (
+                <label
+                  key={option.label}
+                  className={s.catalogFilterOption}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedSet.has(option.label)}
+                    onChange={() => toggleOption(option.label)}
+                  />
+                  <span>{option.label}</span>
+                  <small>{option.count}</small>
+                </label>
+              ))}
+            </div>
+            <div className={s.catalogFilterPopupFoot}>
+              <button type="button" onClick={onOpenChange}>
+                Listo
               </button>
-            )}
+            </div>
           </div>
-          <div className={s.catalogFilterOptionList}>
-            {options.length === 0 && (
-              <div className={s.catalogFilterEmpty}>Sin opciones compatibles</div>
-            )}
-            {options.map((option) => (
-              <label
-                key={option.label}
-                className={s.catalogFilterOption}
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedSet.has(option.label)}
-                  onChange={() => toggleOption(option.label)}
-                />
-                <span>{option.label}</span>
-                <small>{option.count}</small>
-              </label>
-            ))}
-          </div>
-        </div>
+        </>
       )}
     </div>
   );
