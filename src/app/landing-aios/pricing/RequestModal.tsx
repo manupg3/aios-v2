@@ -349,7 +349,7 @@ function Header({
   return (
     <header
       style={{
-        padding: '14px 28px 16px',
+        padding: '10px 28px 12px',
         background: SURFACE,
         borderBottom: `1px solid ${BORDER}`,
         position: 'relative',
@@ -363,8 +363,8 @@ function Header({
           display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
-          padding: '4px 8px 4px 4px',
-          marginBottom: 8,
+          padding: '3px 8px 3px 4px',
+          marginBottom: 4,
           marginLeft: -4,
           background: 'transparent',
           border: 'none',
@@ -401,10 +401,10 @@ function Header({
           <h2
             id="request-modal-title"
             style={{
-              fontSize: 20,
+              fontSize: 17,
               fontWeight: 600,
               margin: 0,
-              letterSpacing: '-0.025em',
+              letterSpacing: '-0.02em',
               color: TEXT,
               lineHeight: 1.2,
             }}
@@ -1803,7 +1803,6 @@ function CatalogChoice({
           ? `${SELECTED_RING}, 0 20px 40px -16px rgba(10,10,10,0.30)`
           : restingShadow,
         transition: 'border-color 160ms, box-shadow 160ms, transform 160ms',
-        minHeight: 304,
         width: '100%',
         outline: 'none',
       }}
@@ -1946,12 +1945,10 @@ function CatalogChoice({
         </>
       )}
 
-      {/* Extend / commitment footer — fills the empty space at the bottom
-          with a soft chip explaining the long-term flexibility. */}
+      {/* Extend / commitment footer — sits right under the deliverables list. */}
       <span
         style={{
-          marginTop: 'auto',
-          paddingTop: 12,
+          marginTop: 10,
           display: 'inline-flex',
           alignItems: 'center',
           gap: 7,
