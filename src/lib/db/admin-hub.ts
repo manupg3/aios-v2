@@ -37,6 +37,17 @@ export type AdminClient = {
   invoices: Invoice[];
 };
 
+export type AdminProject = {
+  project: Project;
+  profile: Profile;
+  invoices: Invoice[];
+};
+
+export type AdminInvoice = {
+  invoice: Invoice;
+  profile: Profile;
+};
+
 export async function listAdminClients(): Promise<AdminClient[]> {
   const admin = createAdminClient();
   const [profilesRes, subscriptionsRes, projectsRes, invoicesRes] = await Promise.all([
@@ -69,6 +80,32 @@ export async function listAdminClients(): Promise<AdminClient[]> {
 export async function getAdminClient(id: string): Promise<AdminClient | null> {
   const clients = await listAdminClients();
   return clients.find(({ profile }) => profile.id === id) ?? null;
+}
+
+export async function listAdminProjects(): Promise<AdminProject[]> {
+  const clients = await listAdminClients();
+  return clients.flatMap(({ profile, projects, invoices }) =>
+    projects.map((project) => ({
+      project,
+      profile,
+      invoices: invoices.filter((invoice) => invoice.project_id === project.id),
+    })),
+  );
+}
+
+export async function getAdminProject(id: string): Promise<AdminProject | null> {
+  const projects = await listAdminProjects();
+  return projects.find(({ project }) => project.id === id) ?? null;
+}
+
+export async function listAdminInvoices(): Promise<AdminInvoice[]> {
+  const clients = await listAdminClients();
+  return clients.flatMap(({ profile, invoices }) =>
+    invoices.map((invoice) => ({
+      invoice,
+      profile,
+    })),
+  );
 }
 
 export async function listContactLeads(): Promise<ContactLead[]> {
@@ -105,12 +142,16 @@ export async function countAdminInbox() {
     listContactLeads(),
     listServiceRequests(),
   ]);
+  const projects = clients.flatMap((client) => client.projects);
+  const invoices = clients.flatMap((client) => client.invoices);
 
   return {
     clients: clients.filter(({ profile }) => profile.account_status === 'active').length,
     profileLeads: clients.filter(({ profile }) => profile.account_status === 'lead').length,
     contactLeads: leads.length,
     requests: requests.filter((request) => request.status === 'new').length,
+    activeProjects: projects.filter((project) => project.status !== 'shipped').length,
+    openInvoices: invoices.filter((invoice) => invoice.status === 'sent' || invoice.status === 'overdue').length,
   };
 }
 

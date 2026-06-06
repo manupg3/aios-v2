@@ -1,57 +1,87 @@
 import Link from 'next/link';
 import s from './admin-hub.module.css';
-import {
-  activity,
-  clients,
-  projects,
-  invoices,
-  totalMRR,
-  activeClientsCount,
-  activeProjectsCount,
-  outstandingAmount,
-  paidThisMonth,
-} from './_lib/mock-data';
-import { fmtMoney, fmtRelative, SERVICE_LABEL } from './_lib/format';
+import { listAdminClients, listContactLeads, listServiceRequests } from '@/lib/db/admin-hub';
+import { profileDisplayName } from '@/lib/db/types';
+import { fmtMoney, fmtDate, SERVICE_LABEL } from './_lib/format';
 import { StatusPill } from './_components/StatusPill';
 import { Sparkline } from './_components/Sparkline';
 
-export default function OverviewPage() {
-  const mrr = totalMRR();
-  const activeClients = activeClientsCount();
-  const activeProjects = activeProjectsCount();
-  const outstanding = outstandingAmount();
-  const paid = paidThisMonth();
+export const dynamic = 'force-dynamic';
+
+export default async function OverviewPage() {
+  const [clients, contactLeads, serviceRequests] = await Promise.all([
+    listAdminClients(),
+    listContactLeads(),
+    listServiceRequests(),
+  ]);
+
+  const projects = clients.flatMap(({ profile, projects: profileProjects }) =>
+    profileProjects.map((project) => ({ project, profile })),
+  );
+  const invoices = clients.flatMap(({ profile, invoices: profileInvoices }) =>
+    profileInvoices.map((invoice) => ({ invoice, profile })),
+  );
+  const activeClients = clients.filter(({ profile }) => profile.account_status === 'active').length;
+  const activeProjects = projects.filter(({ project }) => project.status !== 'shipped').length;
+  const outstanding = invoices
+    .filter(({ invoice }) => invoice.status === 'sent' || invoice.status === 'overdue')
+    .reduce((sum, { invoice }) => sum + invoice.amount, 0);
+  const paid = invoices
+    .filter(({ invoice }) => invoice.status === 'paid')
+    .reduce((sum, { invoice }) => sum + invoice.amount, 0);
+  const openLeads = clients.filter(({ profile }) => profile.account_status === 'lead').length + contactLeads.length;
+  const newRequests = serviceRequests.filter((request) => request.status === 'new').length;
 
   const topProjects = projects
-    .filter((p) => p.status !== 'shipped')
-    .sort((a, b) => b.budget - a.budget)
+    .filter(({ project }) => project.status !== 'shipped')
+    .sort((a, b) => (b.project.budget ?? 0) - (a.project.budget ?? 0))
     .slice(0, 5);
 
-  const recentActivity = activity.slice(0, 6);
-
   const upcomingInvoices = invoices
-    .filter((i) => i.status === 'sent' || i.status === 'overdue')
-    .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())
+    .filter(({ invoice }) => invoice.status === 'sent' || invoice.status === 'overdue')
+    .sort((a, b) => new Date(a.invoice.due_at).getTime() - new Date(b.invoice.due_at).getTime())
     .slice(0, 4);
+
+  const recentActivity = [
+    ...serviceRequests.map((request) => ({
+      id: request.id,
+      at: request.created_at,
+      kind: 'request',
+      summary: `${request.type === 'quote' ? 'Presupuesto' : 'Suscripción'}: ${SERVICE_LABEL[request.unit] ?? request.unit}`,
+      href: '/requests',
+    })),
+    ...contactLeads.map((lead) => ({
+      id: lead.id,
+      at: lead.created_at,
+      kind: 'lead',
+      summary: `Lead: ${lead.name}`,
+      href: '/leads',
+    })),
+    ...invoices.map(({ invoice, profile }) => ({
+      id: invoice.id,
+      at: invoice.created_at,
+      kind: 'invoice',
+      summary: `Factura ${invoice.number} · ${profileDisplayName(profile)}`,
+      href: '/billing',
+    })),
+  ]
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+    .slice(0, 6);
 
   return (
     <>
       <header className={s.pageHead}>
         <div>
           <h1 className={s.pageTitle}>Overview</h1>
-          <p className={s.pageSub}>Resumen del estudio · semana del 26/05 al 01/06 de 2026</p>
-        </div>
-        <div className={s.pageHeadActions}>
-          <button className={s.btn}>Exportar</button>
-          <button className={`${s.btn} ${s.btnPrimary}`}>+ Nuevo cliente</button>
+          <p className={s.pageSub}>Resumen real del Hub · clientes, proyectos, leads y solicitudes</p>
         </div>
       </header>
 
       <section className={s.kpiGrid}>
-        <KpiCard label="MRR" value={fmtMoney(mrr)} delta="+8.2%" deltaUp data={[3200, 3400, 3800, 4200, 5000, 5800, 6400, 7100, 7900, mrr/3.6]} color="var(--green)" />
-        <KpiCard label="Clientes activos" value={String(activeClients)} delta="+2 este mes" deltaUp data={[3, 3, 4, 4, 4, 5, 5, 5, 6, activeClients]} color="var(--accent)" />
-        <KpiCard label="Proyectos en curso" value={String(activeProjects)} delta="+1 semana" deltaUp data={[4, 5, 5, 6, 6, 6, 7, 7, 8, activeProjects]} color="var(--blue)" />
-        <KpiCard label="Por cobrar" value={fmtMoney(outstanding)} delta="1 vencida" deltaUp={false} data={[4800, 5200, 6400, 8000, 9200, 11000, 13400, 16800, 19200, outstanding/1000]} color="var(--amber)" />
+        <KpiCard label="Clientes activos" value={String(activeClients)} delta={`${openLeads} leads`} deltaUp data={[0, activeClients, activeClients]} color="var(--accent)" />
+        <KpiCard label="Proyectos activos" value={String(activeProjects)} delta={`${projects.length} totales`} deltaUp data={[0, activeProjects, activeProjects]} color="var(--blue)" />
+        <KpiCard label="Por cobrar" value={fmtMoney(outstanding)} delta={`${upcomingInvoices.length} abiertas`} deltaUp={false} data={[0, outstanding / 1000, outstanding / 1000]} color="var(--amber)" />
+        <KpiCard label="Solicitudes nuevas" value={String(newRequests)} delta={`${serviceRequests.length} totales`} deltaUp data={[0, newRequests, newRequests]} color="var(--purple)" />
       </section>
 
       <section className={s.twoCol}>
@@ -75,38 +105,38 @@ export default function OverviewPage() {
                 </tr>
               </thead>
               <tbody>
-                {topProjects.map((p) => {
-                  const client = clients.find((c) => c.id === p.clientId);
-                  return (
-                    <tr key={p.id}>
-                      <td>
-                        <Link href={`/projects/${p.id}`} className={s.tableRowLink}>
-                          {p.name}
-                          <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
-                            {SERVICE_LABEL[p.unit]}
-                          </div>
-                        </Link>
-                      </td>
-                      <td>{client?.name ?? '—'}</td>
-                      <td><StatusPill status={p.status} /></td>
-                      <td><StatusPill status={p.health} /></td>
-                      <td className={s.tableNum}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                          <span className={s.numFont}>{p.progress}%</span>
-                          <div className={s.progress}>
-                            <div
-                              className={`${s.progressFill} ${
-                                p.health === 'on_track' ? s.progressFillGreen :
-                                p.health === 'at_risk' ? s.progressFillAmber : s.progressFillRed
-                              }`}
-                              style={{ width: `${p.progress}%` }}
-                            />
-                          </div>
+                {topProjects.map(({ project, profile }) => (
+                  <tr key={project.id}>
+                    <td>
+                      <Link href={`/projects/${project.id}`} className={s.tableRowLink}>
+                        {project.name}
+                        <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
+                          {SERVICE_LABEL[project.unit] ?? project.unit}
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                      </Link>
+                    </td>
+                    <td>{profileDisplayName(profile)}</td>
+                    <td><StatusPill status={project.status} /></td>
+                    <td><StatusPill status={project.health} /></td>
+                    <td className={s.tableNum}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                        <span className={s.numFont}>{project.progress}%</span>
+                        <div className={s.progress}>
+                          <div
+                            className={`${s.progressFill} ${
+                              project.health === 'on_track' ? s.progressFillGreen :
+                              project.health === 'at_risk' ? s.progressFillAmber : s.progressFillRed
+                            }`}
+                            style={{ width: `${project.progress}%` }}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {topProjects.length === 0 && (
+                  <tr><td colSpan={5} className={s.empty}>Sin proyectos activos.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -116,26 +146,25 @@ export default function OverviewPage() {
           <div className={s.panelHead}>
             <div>
               <h2 className={s.panelTitle}>Actividad reciente</h2>
-              <span className={s.panelSub}>Últimos eventos del estudio</span>
+              <span className={s.panelSub}>Leads, solicitudes y facturación</span>
             </div>
           </div>
           <div className={s.feed}>
-            {recentActivity.map((ev) => (
-              <div key={ev.id} className={s.feedItem}>
+            {recentActivity.map((event) => (
+              <Link key={`${event.kind}-${event.id}`} href={event.href} className={s.feedItem}>
                 <span
                   className={`${s.feedDot} ${
-                    ev.kind === 'invoice_paid' ? s.feedDotPaid :
-                    ev.kind === 'project_shipped' ? s.feedDotShipped :
-                    ev.kind === 'notification_sent' ? s.feedDotSent :
-                    ev.kind === 'client_signed' ? s.feedDotSigned : s.feedDotUpdate
+                    event.kind === 'invoice' ? s.feedDotPaid :
+                    event.kind === 'request' ? s.feedDotSent : s.feedDotSigned
                   }`}
                 />
                 <div className={s.feedBody}>
-                  <div className={s.feedSummary}>{ev.summary}</div>
-                  <div className={s.feedMeta}>{fmtRelative(ev.at)}</div>
+                  <div className={s.feedSummary}>{event.summary}</div>
+                  <div className={s.feedMeta}>{fmtDate(event.at)}</div>
                 </div>
-              </div>
+              </Link>
             ))}
+            {recentActivity.length === 0 && <div className={s.drawerEmpty}>Sin actividad real todavía.</div>}
           </div>
         </div>
       </section>
@@ -161,18 +190,18 @@ export default function OverviewPage() {
                 </tr>
               </thead>
               <tbody>
-                {upcomingInvoices.map((i) => {
-                  const client = clients.find((c) => c.id === i.clientId);
-                  return (
-                    <tr key={i.id}>
-                      <td>{i.number}</td>
-                      <td>{client?.name ?? '—'}</td>
-                      <td className={s.muted}>{new Date(i.dueAt).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}</td>
-                      <td><StatusPill status={i.status} /></td>
-                      <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(i.amount, i.currency)}</td>
-                    </tr>
-                  );
-                })}
+                {upcomingInvoices.map(({ invoice, profile }) => (
+                  <tr key={invoice.id}>
+                    <td>{invoice.number}</td>
+                    <td>{profileDisplayName(profile)}</td>
+                    <td className={s.muted}>{fmtDate(invoice.due_at)}</td>
+                    <td><StatusPill status={invoice.status} /></td>
+                    <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(invoice.amount, invoice.currency)}</td>
+                  </tr>
+                ))}
+                {upcomingInvoices.length === 0 && (
+                  <tr><td colSpan={5} className={s.empty}>Sin facturas pendientes.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -181,8 +210,8 @@ export default function OverviewPage() {
         <div className={s.panel}>
           <div className={s.panelHead}>
             <div>
-              <h2 className={s.panelTitle}>Mes en curso</h2>
-              <span className={s.panelSub}>Mayo 2026</span>
+              <h2 className={s.panelTitle}>Ingresos</h2>
+              <span className={s.panelSub}>Facturación registrada</span>
             </div>
           </div>
           <div className={s.panelBodyPadded}>
@@ -193,18 +222,15 @@ export default function OverviewPage() {
               </div>
               <div className={s.statBlock}>
                 <div className={s.statLabel}>Facturado</div>
-                <div className={s.statValue}>{fmtMoney(invoices.filter(i => i.issuedAt.startsWith('2026-05')).reduce((a,i)=>a+i.amount,0))}</div>
+                <div className={s.statValue}>{fmtMoney(invoices.filter(({ invoice }) => invoice.status !== 'void').reduce((sum, { invoice }) => sum + invoice.amount, 0))}</div>
               </div>
               <div className={s.statBlock}>
                 <div className={s.statLabel}>Vencidas</div>
                 <div className={s.statValue} style={{ color: 'var(--pink)' }}>
-                  {fmtMoney(invoices.filter(i => i.status === 'overdue').reduce((a,i)=>a+i.amount,0))}
+                  {fmtMoney(invoices.filter(({ invoice }) => invoice.status === 'overdue').reduce((sum, { invoice }) => sum + invoice.amount, 0))}
                 </div>
               </div>
             </div>
-            <p className={s.muted} style={{ fontSize: 12, marginTop: 14 }}>
-              Vas <strong style={{ color: 'var(--text)' }}>+12% vs abril</strong>. La mayor parte viene de Ola Finanzas y el cierre del hito 3 de Brava.
-            </p>
           </div>
         </div>
       </section>
@@ -229,14 +255,13 @@ function KpiCard({
 }) {
   return (
     <div className={s.kpiCard}>
-      <span className={s.kpiLabel}>{label}</span>
-      <span className={s.kpiValue}>{value}</span>
-      <span className={`${s.kpiDelta} ${deltaUp ? s.kpiDeltaUp : s.kpiDeltaDown}`}>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ transform: deltaUp ? 'none' : 'rotate(180deg)' }}>
-          <path d="m6 9 6-6 6 6"/><path d="M12 3v18"/>
-        </svg>
-        {delta}
-      </span>
+      <div>
+        <span className={s.kpiLabel}>{label}</span>
+        <span className={s.kpiValue}>{value}</span>
+        <span className={`${s.kpiDelta} ${deltaUp ? s.kpiDeltaUp : s.kpiDeltaDown}`}>
+          {delta}
+        </span>
+      </div>
       <Sparkline data={data} color={color} />
     </div>
   );

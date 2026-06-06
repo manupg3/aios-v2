@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import s from '../admin-hub.module.css';
-import { invoices, clients } from '../_lib/mock-data';
+import { listAdminInvoices } from '@/lib/db/admin-hub';
+import { profileDisplayName, type InvoiceStatus } from '@/lib/db/types';
 import { fmtMoney, fmtDate } from '../_lib/format';
 import { StatusPill } from '../_components/StatusPill';
 
-const FILTERS = [
-  { key: 'all',     label: 'Todas' },
-  { key: 'draft',   label: 'Borrador' },
-  { key: 'sent',    label: 'Enviadas' },
-  { key: 'paid',    label: 'Pagadas' },
+export const dynamic = 'force-dynamic';
+
+const FILTERS: Array<{ key: 'all' | InvoiceStatus; label: string }> = [
+  { key: 'all', label: 'Todas' },
+  { key: 'draft', label: 'Borrador' },
+  { key: 'sent', label: 'Enviadas' },
+  { key: 'paid', label: 'Pagadas' },
   { key: 'overdue', label: 'Vencidas' },
-  { key: 'void',    label: 'Anuladas' },
+  { key: 'void', label: 'Anuladas' },
 ];
 
 type SP = { status?: string; client?: string };
@@ -19,32 +22,37 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const status = params.status ?? 'all';
   const clientId = params.client;
+  const invoices = await listAdminInvoices();
 
   let filtered = invoices;
-  if (clientId) filtered = filtered.filter((i) => i.clientId === clientId);
-  if (status !== 'all') filtered = filtered.filter((i) => i.status === status);
+  if (clientId) filtered = filtered.filter(({ profile }) => profile.id === clientId);
+  if (status !== 'all') filtered = filtered.filter(({ invoice }) => invoice.status === status);
 
-  const baseList = clientId ? invoices.filter((i) => i.clientId === clientId) : invoices;
+  const baseList = clientId ? invoices.filter(({ profile }) => profile.id === clientId) : invoices;
   const counts: Record<string, number> = {
     all: baseList.length,
-    ...Object.fromEntries(FILTERS.slice(1).map((f) => [f.key, baseList.filter((i) => i.status === f.key).length])),
+    ...Object.fromEntries(FILTERS.slice(1).map((filter) => [
+      filter.key,
+      baseList.filter(({ invoice }) => invoice.status === filter.key).length,
+    ])),
   };
 
-  const totalPaid = invoices.filter(i => i.status === 'paid').reduce((a,i)=>a+i.amount,0);
-  const totalOutstanding = invoices.filter(i => i.status === 'sent' || i.status === 'overdue').reduce((a,i)=>a+i.amount,0);
-  const totalOverdue = invoices.filter(i => i.status === 'overdue').reduce((a,i)=>a+i.amount,0);
-  const totalDraft = invoices.filter(i => i.status === 'draft').reduce((a,i)=>a+i.amount,0);
+  const totalPaid = invoices.filter(({ invoice }) => invoice.status === 'paid').reduce((sum, { invoice }) => sum + invoice.amount, 0);
+  const totalOutstanding = invoices
+    .filter(({ invoice }) => invoice.status === 'sent' || invoice.status === 'overdue')
+    .reduce((sum, { invoice }) => sum + invoice.amount, 0);
+  const totalOverdue = invoices.filter(({ invoice }) => invoice.status === 'overdue').reduce((sum, { invoice }) => sum + invoice.amount, 0);
+  const totalDraft = invoices.filter(({ invoice }) => invoice.status === 'draft').reduce((sum, { invoice }) => sum + invoice.amount, 0);
 
   return (
     <>
       <header className={s.pageHead}>
         <div>
           <h1 className={s.pageTitle}>Facturación</h1>
-          <p className={s.pageSub}>{invoices.length} facturas registradas · todas en USD</p>
+          <p className={s.pageSub}>{invoices.length} facturas reales registradas</p>
         </div>
         <div className={s.pageHeadActions}>
-          <button className={s.btn}>Exportar mes</button>
-          <button className={`${s.btn} ${s.btnPrimary}`}>+ Nueva factura</button>
+          {clientId && <Link href="/billing" className={s.btn}>Limpiar filtro</Link>}
         </div>
       </header>
 
@@ -72,26 +80,21 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </section>
 
       <div className={s.filterBar}>
-        {FILTERS.map((f) => {
-          const href = f.key === 'all'
+        {FILTERS.map((filter) => {
+          const href = filter.key === 'all'
             ? (clientId ? `/billing?client=${clientId}` : '/billing')
-            : (clientId ? `/billing?client=${clientId}&status=${f.key}` : `/billing?status=${f.key}`);
+            : (clientId ? `/billing?client=${clientId}&status=${filter.key}` : `/billing?status=${filter.key}`);
           return (
             <Link
-              key={f.key}
+              key={filter.key}
               href={href}
-              className={`${s.filterChip} ${status === f.key ? s.filterChipActive : ''}`}
+              className={`${s.filterChip} ${status === filter.key ? s.filterChipActive : ''}`}
             >
-              {f.label}
-              <span className={s.filterCount}>{counts[f.key] ?? 0}</span>
+              {filter.label}
+              <span className={s.filterCount}>{counts[filter.key] ?? 0}</span>
             </Link>
           );
         })}
-        <span className={s.filterSpacer} />
-        {clientId && (
-          <Link href="/billing" className={s.btn}>Limpiar filtro</Link>
-        )}
-        <button className={s.btn}>Ordenar: emisión ↓</button>
       </div>
 
       <div className={s.panel}>
@@ -108,26 +111,23 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             </tr>
           </thead>
           <tbody>
-            {filtered.map((i) => {
-              const client = clients.find((c) => c.id === i.clientId);
-              return (
-                <tr key={i.id}>
-                  <td>{i.number}</td>
-                  <td>
-                    <Link href={`/clients/${i.clientId}`} className={s.linkText}>
-                      {client?.name ?? '—'}
-                    </Link>
-                  </td>
-                  <td className={s.muted} style={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {i.concept}
-                  </td>
-                  <td><StatusPill status={i.status} /></td>
-                  <td className={s.muted}>{fmtDate(i.issuedAt)}</td>
-                  <td className={s.muted}>{fmtDate(i.dueAt)}</td>
-                  <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(i.amount, i.currency)}</td>
-                </tr>
-              );
-            })}
+            {filtered.map(({ invoice, profile }) => (
+              <tr key={invoice.id}>
+                <td>{invoice.number}</td>
+                <td>
+                  <Link href={`/clients/${profile.id}`} className={s.linkText}>
+                    {profileDisplayName(profile)}
+                  </Link>
+                </td>
+                <td className={s.muted} style={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {invoice.concept}
+                </td>
+                <td><StatusPill status={invoice.status} /></td>
+                <td className={s.muted}>{fmtDate(invoice.issued_at)}</td>
+                <td className={s.muted}>{fmtDate(invoice.due_at)}</td>
+                <td className={`${s.tableNum} ${s.numFont}`}>{fmtMoney(invoice.amount, invoice.currency)}</td>
+              </tr>
+            ))}
             {filtered.length === 0 && (
               <tr><td colSpan={7} className={s.empty}>Sin facturas para este filtro.</td></tr>
             )}

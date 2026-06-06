@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import s from '../admin-hub.module.css';
-import { projects, clients } from '../_lib/mock-data';
+import { listAdminProjects } from '@/lib/db/admin-hub';
+import { profileDisplayName, type ProjectStatus } from '@/lib/db/types';
 import { fmtMoney, fmtShortDate, SERVICE_LABEL } from '../_lib/format';
 import { StatusPill } from '../_components/StatusPill';
 
-const FILTERS = [
-  { key: 'all',         label: 'Todos' },
+export const dynamic = 'force-dynamic';
+
+const FILTERS: Array<{ key: 'all' | ProjectStatus; label: string }> = [
+  { key: 'all', label: 'Todos' },
   { key: 'in_progress', label: 'En curso' },
-  { key: 'review',      label: 'Revisión' },
-  { key: 'discovery',   label: 'Discovery' },
-  { key: 'on_hold',     label: 'En espera' },
-  { key: 'shipped',     label: 'Entregados' },
+  { key: 'review', label: 'Revisión' },
+  { key: 'discovery', label: 'Discovery' },
+  { key: 'on_hold', label: 'En espera' },
+  { key: 'shipped', label: 'Entregados' },
 ];
 
 type SP = { status?: string; client?: string };
@@ -19,18 +22,28 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const params = await searchParams;
   const status = params.status ?? 'all';
   const clientId = params.client;
+  const projects = await listAdminProjects();
 
   let filtered = projects;
-  if (clientId) filtered = filtered.filter((p) => p.clientId === clientId);
-  if (status !== 'all') filtered = filtered.filter((p) => p.status === status);
+  if (clientId) filtered = filtered.filter(({ profile }) => profile.id === clientId);
+  if (status !== 'all') filtered = filtered.filter(({ project }) => project.status === status);
 
-  const baseList = clientId ? projects.filter((p) => p.clientId === clientId) : projects;
+  const baseList = clientId ? projects.filter(({ profile }) => profile.id === clientId) : projects;
   const counts: Record<string, number> = {
     all: baseList.length,
-    ...Object.fromEntries(FILTERS.slice(1).map((f) => [f.key, baseList.filter((p) => p.status === f.key).length])),
+    ...Object.fromEntries(FILTERS.slice(1).map((filter) => [
+      filter.key,
+      baseList.filter(({ project }) => project.status === filter.key).length,
+    ])),
   };
-
-  const clientName = clientId ? clients.find(c => c.id === clientId)?.name : null;
+  const clientName = clientId
+    ? profileDisplayName(projects.find(({ profile }) => profile.id === clientId)?.profile ?? {
+        first_name: null,
+        last_name: null,
+        company_name: null,
+        contact_email: null,
+      })
+    : null;
 
   return (
     <>
@@ -38,36 +51,30 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         <div>
           <h1 className={s.pageTitle}>Proyectos</h1>
           <p className={s.pageSub}>
-            {clientName ? `Filtrando por ${clientName}` : `${projects.length} proyectos · ${counts.in_progress ?? 0} en curso`}
+            {clientName ? `Filtrando por ${clientName}` : `${projects.length} proyectos reales · ${counts.in_progress ?? 0} en curso`}
           </p>
         </div>
         <div className={s.pageHeadActions}>
-          {clientId && (
-            <Link href="/projects" className={s.btn}>Limpiar filtro</Link>
-          )}
-          <button className={s.btn}>Tablero kanban</button>
-          <button className={`${s.btn} ${s.btnPrimary}`}>+ Nuevo proyecto</button>
+          {clientId && <Link href="/projects" className={s.btn}>Limpiar filtro</Link>}
         </div>
       </header>
 
       <div className={s.filterBar}>
-        {FILTERS.map((f) => {
-          const href = f.key === 'all'
+        {FILTERS.map((filter) => {
+          const href = filter.key === 'all'
             ? (clientId ? `/projects?client=${clientId}` : '/projects')
-            : (clientId ? `/projects?client=${clientId}&status=${f.key}` : `/projects?status=${f.key}`);
+            : (clientId ? `/projects?client=${clientId}&status=${filter.key}` : `/projects?status=${filter.key}`);
           return (
             <Link
-              key={f.key}
+              key={filter.key}
               href={href}
-              className={`${s.filterChip} ${status === f.key ? s.filterChipActive : ''}`}
+              className={`${s.filterChip} ${status === filter.key ? s.filterChipActive : ''}`}
             >
-              {f.label}
-              <span className={s.filterCount}>{counts[f.key] ?? 0}</span>
+              {filter.label}
+              <span className={s.filterCount}>{counts[filter.key] ?? 0}</span>
             </Link>
           );
         })}
-        <span className={s.filterSpacer} />
-        <button className={s.btn}>Ordenar: vencimiento ↑</button>
       </div>
 
       <div className={s.panel}>
@@ -85,45 +92,48 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             </tr>
           </thead>
           <tbody>
-            {filtered.map((p) => {
-              const client = clients.find((c) => c.id === p.clientId);
-              const spentPct = p.budget > 0 ? Math.round((p.spent / p.budget) * 100) : 0;
+            {filtered.map(({ project, profile }) => {
+              const spentPct = project.budget && project.budget > 0
+                ? Math.round((project.spent / project.budget) * 100)
+                : 0;
               return (
-                <tr key={p.id}>
+                <tr key={project.id}>
                   <td>
-                    <Link href={`/projects/${p.id}`} className={s.tableRowLink}>
-                      {p.name}
+                    <Link href={`/projects/${project.id}`} className={s.tableRowLink}>
+                      {project.name}
                     </Link>
                   </td>
                   <td>
-                    <Link href={`/clients/${p.clientId}`} className={s.linkText}>
-                      {client?.name ?? '—'}
+                    <Link href={`/clients/${profile.id}`} className={s.linkText}>
+                      {profileDisplayName(profile)}
                     </Link>
                   </td>
-                  <td>{SERVICE_LABEL[p.unit]}</td>
-                  <td><StatusPill status={p.status} /></td>
-                  <td><StatusPill status={p.health} /></td>
+                  <td>{SERVICE_LABEL[project.unit] ?? project.unit}</td>
+                  <td><StatusPill status={project.status} /></td>
+                  <td><StatusPill status={project.health} /></td>
                   <td className={s.tableNum}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      <span className={s.numFont}>{p.progress}%</span>
+                      <span className={s.numFont}>{project.progress}%</span>
                       <div className={s.progress}>
                         <div
                           className={`${s.progressFill} ${
-                            p.health === 'on_track' ? s.progressFillGreen :
-                            p.health === 'at_risk' ? s.progressFillAmber : s.progressFillRed
+                            project.health === 'on_track' ? s.progressFillGreen :
+                            project.health === 'at_risk' ? s.progressFillAmber : s.progressFillRed
                           }`}
-                          style={{ width: `${p.progress}%` }}
+                          style={{ width: `${project.progress}%` }}
                         />
                       </div>
                     </div>
                   </td>
                   <td className={`${s.tableNum} ${s.numFont}`}>
-                    {fmtMoney(p.budget)}
-                    <div style={{ fontSize: 11, color: 'var(--text-3)' }}>
-                      {spentPct}% consumido
-                    </div>
+                    {project.budget === null ? <span className={s.muted}>—</span> : fmtMoney(project.budget)}
+                    {project.budget !== null && (
+                      <div style={{ fontSize: 11, color: 'var(--text-3)' }}>
+                        {spentPct}% consumido
+                      </div>
+                    )}
                   </td>
-                  <td className={s.muted}>{fmtShortDate(p.dueAt)}</td>
+                  <td className={s.muted}>{project.due_at ? fmtShortDate(project.due_at) : '—'}</td>
                 </tr>
               );
             })}

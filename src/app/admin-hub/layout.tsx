@@ -4,11 +4,6 @@ import { redirect } from 'next/navigation';
 import s from './admin-hub.module.css';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
-import {
-  invoices,
-  notifications,
-  activeProjectsCount,
-} from './_lib/mock-data';
 import { listAllBookings } from '@/lib/db/bookings';
 import { countAdminInbox } from '@/lib/db/admin-hub';
 import { createClient } from '@/lib/supabase/server';
@@ -57,10 +52,10 @@ export default async function AdminHubLayout({ children }: { children: React.Rea
     clients: inbox.clients,
     leads: inbox.profileLeads + inbox.contactLeads,
     requests: inbox.requests,
-    projects: activeProjectsCount(),
-    billing: invoices.filter((i) => i.status === 'sent' || i.status === 'overdue').length,
+    projects: inbox.activeProjects,
+    billing: inbox.openInvoices,
     consultations: consultationsPending,
-    notifications: notifications.filter((n) => n.status === 'draft' || n.status === 'scheduled').length,
+    notifications: 0,
   };
 
   const supabase = await createClient();
