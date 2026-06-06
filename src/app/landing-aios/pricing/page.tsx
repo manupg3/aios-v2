@@ -129,7 +129,15 @@ export default function PricingPage() {
             style={{ animation: 'plansFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1)' }}
           >
             {view === 'plans' ? (
-              <div className={s.engageGrid}>
+              <>
+                <Reveal>
+                  <div className={s.sectionHead} style={{ marginBottom: 40 }}>
+                    <span className={s.sectionLabel}>{t('pricing.plans.eyebrow')}</span>
+                    <h2 className={s.h2}>{t('pricing.plans.title')}</h2>
+                    <p className={s.sectionSub}>{t('pricing.plans.sub')}</p>
+                  </div>
+                </Reveal>
+                <div className={s.engageGrid}>
                 <Reveal delay={0}>
                   <div className={s.engageCard}>
                     <p className={s.engageName}>{t('pricing.cards.projects.name')}</p>
@@ -205,6 +213,7 @@ export default function PricingPage() {
                   </div>
                 </Reveal>
               </div>
+              </>
             ) : (
               <RequestPanel mode={view} onBack={back} />
             )}
