@@ -212,6 +212,16 @@ export function RequestPanel({
     if (!isKnownCatalog) return;
     setPending(true);
     setKnownState({ status: 'idle' });
+    const websiteRaw = String(form.get('website') ?? '').trim();
+    const notesRaw = String(form.get('notes') ?? '').trim();
+    // No website column on service_requests yet — fold it into notes so the
+    // sales team still sees it.
+    const notes =
+      websiteRaw && notesRaw
+        ? `Sitio web: ${websiteRaw}\n\n${notesRaw}`
+        : websiteRaw
+          ? `Sitio web: ${websiteRaw}`
+          : notesRaw || undefined;
     const result = await submitKnownRequest({
       unit: selected,
       type: isProject ? 'quote' : 'subscribe',
@@ -219,7 +229,7 @@ export function RequestPanel({
       clientEmail: String(form.get('clientEmail') ?? ''),
       company: String(form.get('company') ?? '') || undefined,
       industry: String(form.get('industry') ?? '') || undefined,
-      notes: String(form.get('notes') ?? '') || undefined,
+      notes,
     });
     setPending(false);
     setKnownState(result);
@@ -349,7 +359,7 @@ function Header({
   return (
     <header
       style={{
-        padding: '10px 28px 12px',
+        padding: '8px 28px 10px',
         background: SURFACE,
         borderBottom: `1px solid ${BORDER}`,
         position: 'relative',
@@ -392,7 +402,7 @@ function Header({
       <div
         style={{
           display: 'flex',
-          alignItems: 'flex-start',
+          alignItems: copy.subtitle ? 'flex-start' : 'center',
           justifyContent: 'space-between',
           gap: 20,
         }}
@@ -433,7 +443,6 @@ function Header({
               alignItems: 'center',
               gap: 10,
               flexShrink: 0,
-              marginTop: 2,
             }}
           >
             <SegmentedTabs
@@ -1139,6 +1148,15 @@ function Step2Form({
             ))}
           </SelectField>
         </div>
+        <div style={{ marginBottom: 14 }}>
+          <Input
+            name="website"
+            label={t('request.field.website')}
+            type="url"
+            placeholder={t('request.field.website.placeholder')}
+            autoComplete="url"
+          />
+        </div>
         <div>
           <Label htmlFor="notes">{t(`request.step2.notes.label.${variant}`)}</Label>
           <textarea
@@ -1182,11 +1200,7 @@ function ScheduleBody({
   const variant = isProject ? 'project' : 'subscription';
 
   if (slots === null) {
-    return (
-      <div style={{ padding: '40px 20px', textAlign: 'center', fontSize: 13, color: TEXT_3 }}>
-        {t('request.loading')}
-      </div>
-    );
+    return <ScheduleSkeleton ariaLabel={t('request.loading')} />;
   }
 
   if (slots.length === 0) {
@@ -1333,6 +1347,18 @@ function ScheduleBody({
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className={s.formField} style={{ marginBottom: 12 }}>
+            <label className={s.formLabel} htmlFor="schedule-website">{t('request.field.website')}</label>
+            <input
+              id="schedule-website"
+              name="website"
+              type="url"
+              autoComplete="url"
+              className={s.formInput}
+              placeholder={t('request.field.website.placeholder')}
+            />
           </div>
 
           <div className={s.formField}>
@@ -1606,6 +1632,90 @@ function SchedulePopover({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* ─── Skeleton shown while we fetch upcoming slots ──────────────── */
+
+function SkeletonBox({
+  height,
+  width = '100%',
+  radius = 6,
+  delay = 0,
+}: { height: number; width?: number | string; radius?: number; delay?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'block',
+        height,
+        width,
+        borderRadius: radius,
+        background:
+          'linear-gradient(90deg, rgba(10,10,10,0.06) 0%, rgba(10,10,10,0.12) 50%, rgba(10,10,10,0.06) 100%)',
+        backgroundSize: '200% 100%',
+        animation: `aiosSkeletonShimmer 1.4s ease-in-out infinite`,
+        animationDelay: `${delay}ms`,
+      }}
+    />
+  );
+}
+
+function ScheduleSkeleton({ ariaLabel }: { ariaLabel: string }) {
+  return (
+    <>
+      <style>{`
+        @keyframes aiosSkeletonShimmer {
+          0%   { background-position: 100% 0; }
+          100% { background-position: -100% 0; }
+        }
+      `}</style>
+      <div style={twoColLayout} role="status" aria-label={ariaLabel} aria-busy="true">
+        <aside style={infoColStyle}>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <SkeletonBox height={10} width={70} />
+            <SkeletonBox height={18} width="65%" delay={80} />
+            <SkeletonBox height={11} width="100%" delay={120} />
+            <SkeletonBox height={11} width="90%" delay={160} />
+          </div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <SkeletonBox height={10} width={120} delay={200} />
+            <SkeletonBox height={12} width="80%" delay={240} />
+            <SkeletonBox height={12} width="75%" delay={280} />
+            <SkeletonBox height={12} width="85%" delay={320} />
+            <SkeletonBox height={12} width="70%" delay={360} />
+          </div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <SkeletonBox height={10} width={90} delay={400} />
+            <SkeletonBox height={12} width="60%" delay={440} />
+            <SkeletonBox height={10} width="45%" delay={480} />
+          </div>
+        </aside>
+        <div style={{ ...formColStyle, display: 'grid', gap: 24 }}>
+          <section>
+            <SkeletonBox height={14} width={160} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 14 }}>
+              <SkeletonBox height={56} delay={80} />
+              <SkeletonBox height={56} delay={120} />
+            </div>
+          </section>
+          <section>
+            <SkeletonBox height={14} width={200} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 14 }}>
+              <SkeletonBox height={56} delay={160} />
+              <SkeletonBox height={56} delay={200} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 12 }}>
+              <SkeletonBox height={56} delay={240} />
+              <SkeletonBox height={56} delay={280} />
+            </div>
+            <div style={{ marginTop: 12 }}>
+              <SkeletonBox height={90} delay={320} />
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ─── Footer ────────────────────────────────────────────────────────
 
 function Footer({
@@ -1704,6 +1814,16 @@ function Footer({
           const form = document.getElementById('schedule-form') as HTMLFormElement | null;
           if (!form) return;
           if (!form.reportValidity()) return;
+          // Fold the website into the problem field so the team still sees it
+          // even though the booking action has no dedicated column.
+          const websiteInput = form.elements.namedItem('website') as HTMLInputElement | null;
+          const problemInput = form.elements.namedItem('problem') as HTMLTextAreaElement | null;
+          const site = websiteInput?.value.trim() ?? '';
+          if (site && problemInput) {
+            const prefix = `Sitio web: ${site}`;
+            const current = problemInput.value.trim();
+            problemInput.value = current ? `${prefix}\n\n${current}` : prefix;
+          }
           form.requestSubmit();
         }}
       >

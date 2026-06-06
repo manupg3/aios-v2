@@ -137,6 +137,7 @@
   transition: background 120ms, color 120ms, border-color 120ms, transform 120ms;
   white-space: nowrap;
   border: 1px solid transparent;
+  cursor: pointer;
 }
 .btnPrimary {
   background: var(--text);
