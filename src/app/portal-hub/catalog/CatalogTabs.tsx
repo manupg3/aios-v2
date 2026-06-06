@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import s from '../portal-hub.module.css';
 import { fmtMoney } from '../../admin-hub/_lib/format';
@@ -65,8 +65,6 @@ const CATALOG_META: Record<ServiceUnit, CatalogMeta> = {
   consulting: { rubro: 'Estrategia', services: ['Consultoría', 'Diagnóstico'], icon: 'spark' },
 };
 
-const ALL_FILTER = 'Todos';
-
 export function CatalogTabs({
   subscriptions,
   projects,
@@ -77,59 +75,81 @@ export function CatalogTabs({
   contracted: string[];
 }) {
   const [tab, setTab] = useState<Tab>('projects');
-  const [rubro, setRubro] = useState(ALL_FILTER);
-  const [service, setService] = useState(ALL_FILTER);
+  const [rubros, setRubros] = useState<string[]>([]);
+  const [services, setServices] = useState<string[]>([]);
   const [openItem, setOpenItem] = useState<CatalogItem | null>(null);
   const [requested, setRequested] = useState<Set<string>>(new Set());
   const contractedSet = useMemo(() => new Set(contracted), [contracted]);
   const items = tab === 'projects' ? projects : subscriptions;
-  const rubroOptions = useMemo(() => buildOptions(items, (item) => [getMeta(item).rubro]), [items]);
-  const serviceOptions = useMemo(() => buildOptions(items, (item) => getMeta(item).services), [items]);
+  const rubroOptions = useMemo(
+    () => buildOptions(filterByServices(items, services), (item) => [getMeta(item).rubro]),
+    [items, services],
+  );
+  const serviceOptions = useMemo(
+    () => buildOptions(filterByRubros(items, rubros), (item) => getMeta(item).services),
+    [items, rubros],
+  );
   const filteredItems = useMemo(
     () =>
       items.filter((item) => {
         const meta = getMeta(item);
         return (
-          (rubro === ALL_FILTER || meta.rubro === rubro) &&
-          (service === ALL_FILTER || meta.services.includes(service))
+          (rubros.length === 0 || rubros.includes(meta.rubro)) &&
+          (services.length === 0 || meta.services.some((service) => services.includes(service)))
         );
       }),
-    [items, rubro, service],
+    [items, rubros, services],
   );
 
   const setTabAndReset = (nextTab: Tab) => {
     setTab(nextTab);
-    setRubro(ALL_FILTER);
-    setService(ALL_FILTER);
+    setRubros([]);
+    setServices([]);
   };
 
   return (
     <>
-      <div
-        role="tablist"
-        aria-label="Tipo de servicio"
-        style={{
-          display: 'inline-flex',
-          padding: 4,
-          gap: 4,
-          background: 'var(--surface-2, rgba(0,0,0,0.04))',
-          borderRadius: 10,
-          marginBottom: 22,
-        }}
-      >
-        <TabButton
-          active={tab === 'projects'}
-          onClick={() => setTabAndReset('projects')}
-          label="Proyectos"
-          count={projects.length}
-          accent="#eb5757"
-        />
-        <TabButton
-          active={tab === 'subscriptions'}
-          onClick={() => setTabAndReset('subscriptions')}
-          label="Suscripciones"
-          count={subscriptions.length}
-          accent="#5e6ad2"
+      <div className={s.catalogControls}>
+        <div
+          role="tablist"
+          aria-label="Tipo de servicio"
+          style={{
+            display: 'inline-flex',
+            padding: 4,
+            gap: 4,
+            background: 'var(--surface-2, rgba(0,0,0,0.04))',
+            borderRadius: 10,
+          }}
+        >
+          <TabButton
+            active={tab === 'projects'}
+            onClick={() => setTabAndReset('projects')}
+            label="Proyectos"
+            count={projects.length}
+            accent="#eb5757"
+          />
+          <TabButton
+            active={tab === 'subscriptions'}
+            onClick={() => setTabAndReset('subscriptions')}
+            label="Suscripciones"
+            count={subscriptions.length}
+            accent="#5e6ad2"
+          />
+        </div>
+
+        <CatalogFilters
+          rubros={rubros}
+          services={services}
+          rubroOptions={rubroOptions}
+          serviceOptions={serviceOptions}
+          visibleCount={filteredItems.length}
+          totalCount={items.length}
+          onRubrosChange={setRubros}
+          onServicesChange={setServices}
+          onClear={() => {
+            setRubros([]);
+            setServices([]);
+          }}
         />
       </div>
 
@@ -138,21 +158,6 @@ export function CatalogTabs({
           ? 'Una solución concreta, plazo y alcance definidos.'
           : 'Costo mensual fijo. Cuidamos las soluciones que ya están funcionando.'}
       </p>
-
-      <CatalogFilters
-        rubro={rubro}
-        service={service}
-        rubroOptions={rubroOptions}
-        serviceOptions={serviceOptions}
-        visibleCount={filteredItems.length}
-        totalCount={items.length}
-        onRubroChange={setRubro}
-        onServiceChange={setService}
-        onClear={() => {
-          setRubro(ALL_FILTER);
-          setService(ALL_FILTER);
-        }}
-      />
 
       <div className={s.cardGrid}>
         {filteredItems.map((item) => (
@@ -200,44 +205,82 @@ function getMeta(item: CatalogItem) {
   return CATALOG_META[item.unit];
 }
 
+function filterByRubros(items: CatalogItem[], rubros: string[]) {
+  if (rubros.length === 0) return items;
+  return items.filter((item) => rubros.includes(getMeta(item).rubro));
+}
+
+function filterByServices(items: CatalogItem[], services: string[]) {
+  if (services.length === 0) return items;
+  return items.filter((item) =>
+    getMeta(item).services.some((service) => services.includes(service)),
+  );
+}
+
 function CatalogFilters({
-  rubro,
-  service,
+  rubros,
+  services,
   rubroOptions,
   serviceOptions,
   visibleCount,
   totalCount,
-  onRubroChange,
-  onServiceChange,
+  onRubrosChange,
+  onServicesChange,
   onClear,
 }: {
-  rubro: string;
-  service: string;
+  rubros: string[];
+  services: string[];
   rubroOptions: Array<{ label: string; count: number }>;
   serviceOptions: Array<{ label: string; count: number }>;
   visibleCount: number;
   totalCount: number;
-  onRubroChange: (value: string) => void;
-  onServiceChange: (value: string) => void;
+  onRubrosChange: (value: string[]) => void;
+  onServicesChange: (value: string[]) => void;
   onClear: () => void;
 }) {
-  const hasFilters = rubro !== ALL_FILTER || service !== ALL_FILTER;
+  const [openFilter, setOpenFilter] = useState<'rubro' | 'service' | null>(null);
+  const filtersRef = useRef<HTMLDivElement | null>(null);
+  const hasFilters = rubros.length > 0 || services.length > 0;
+
+  useEffect(() => {
+    if (!openFilter) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!filtersRef.current?.contains(event.target as Node)) {
+        setOpenFilter(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenFilter(null);
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openFilter]);
 
   return (
-    <div className={s.catalogFilterPanel} aria-label="Filtros del catálogo">
-      <FilterGroup
+    <div className={s.catalogFilterPanel} ref={filtersRef} aria-label="Filtros del catálogo">
+      <FilterPopover
+        id="catalog-rubro-filter"
         label="Rubro"
-        value={rubro}
+        selected={rubros}
         options={rubroOptions}
-        allCount={totalCount}
-        onChange={onRubroChange}
+        open={openFilter === 'rubro'}
+        onOpenChange={() => setOpenFilter((current) => (current === 'rubro' ? null : 'rubro'))}
+        onChange={onRubrosChange}
       />
-      <FilterGroup
-        label="Servicio ofrecido"
-        value={service}
+      <FilterPopover
+        id="catalog-service-filter"
+        label="Servicio"
+        selected={services}
         options={serviceOptions}
-        allCount={totalCount}
-        onChange={onServiceChange}
+        open={openFilter === 'service'}
+        onOpenChange={() => setOpenFilter((current) => (current === 'service' ? null : 'service'))}
+        onChange={onServicesChange}
       />
       <div className={s.catalogFilterMeta}>
         <span>{visibleCount} de {totalCount}</span>
@@ -251,41 +294,86 @@ function CatalogFilters({
   );
 }
 
-function FilterGroup({
+function FilterPopover({
+  id,
   label,
-  value,
+  selected,
   options,
-  allCount,
+  open,
+  onOpenChange,
   onChange,
 }: {
+  id: string;
   label: string;
-  value: string;
+  selected: string[];
   options: Array<{ label: string; count: number }>;
-  allCount: number;
-  onChange: (value: string) => void;
+  open: boolean;
+  onOpenChange: () => void;
+  onChange: (value: string[]) => void;
 }) {
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
+  const buttonLabel =
+    selected.length === 0
+      ? label
+      : selected.length === 1
+      ? selected[0]
+      : `${label} (${selected.length})`;
+
+  const toggleOption = (option: string) => {
+    if (selectedSet.has(option)) {
+      onChange(selected.filter((current) => current !== option));
+      return;
+    }
+    onChange([...selected, option]);
+  };
+
   return (
     <div className={s.catalogFilterGroup}>
-      <label className={s.catalogFilterLabel}>
-        <span>{label}</span>
-        <select
-          className={s.catalogFilterSelect}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        >
-          <option value={ALL_FILTER}>
-            {ALL_FILTER} ({allCount})
-          </option>
-          {options.map((option) => (
-            <option
-              key={option.label}
-              value={option.label}
-            >
-              {option.label} ({option.count})
-            </option>
-          ))}
-        </select>
-      </label>
+      <button
+        type="button"
+        className={`${s.catalogFilterButton} ${selected.length > 0 ? s.catalogFilterButtonActive : ''}`}
+        onClick={onOpenChange}
+        aria-expanded={open}
+        aria-controls={id}
+      >
+        <span className={s.catalogFilterButtonText}>{buttonLabel}</span>
+        {selected.length > 0 && <span className={s.catalogFilterButtonCount}>{selected.length}</span>}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {open && (
+        <div id={id} className={s.catalogFilterPopover} role="dialog" aria-label={`Filtrar por ${label}`}>
+          <div className={s.catalogFilterPopoverHead}>
+            <span>{label}</span>
+            {selected.length > 0 && (
+              <button type="button" onClick={() => onChange([])}>
+                Limpiar
+              </button>
+            )}
+          </div>
+          <div className={s.catalogFilterOptionList}>
+            {options.length === 0 && (
+              <div className={s.catalogFilterEmpty}>Sin opciones compatibles</div>
+            )}
+            {options.map((option) => (
+              <label
+                key={option.label}
+                className={s.catalogFilterOption}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedSet.has(option.label)}
+                  onChange={() => toggleOption(option.label)}
+                />
+                <span>{option.label}</span>
+                <small>{option.count}</small>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
