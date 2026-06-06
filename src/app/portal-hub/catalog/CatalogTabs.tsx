@@ -342,23 +342,21 @@ function FilterPopover({
                   <div className={s.catalogFilterEmpty}>Sin opciones compatibles</div>
                 )}
                 {options.map((option) => (
-                  <label
+                  <button
+                    type="button"
                     key={option.label}
-                    className={s.catalogFilterOption}
+                    className={`${s.catalogFilterOption} ${selectedSet.has(option.label) ? s.catalogFilterOptionActive : ''}`}
+                    onClick={() => toggleOption(option.label)}
+                    aria-pressed={selectedSet.has(option.label)}
                   >
-                    <input
-                      type="checkbox"
-                      checked={selectedSet.has(option.label)}
-                      onChange={() => toggleOption(option.label)}
-                    />
                     <span>{option.label}</span>
                     <small>{option.count}</small>
-                  </label>
+                  </button>
                 ))}
               </div>
               <div className={s.catalogFilterPopupFoot}>
                 <button type="button" onClick={onOpenChange}>
-                  Listo
+                  Aplicar
                 </button>
               </div>
             </div>
