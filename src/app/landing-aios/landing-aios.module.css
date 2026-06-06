@@ -5379,3 +5379,168 @@ select.formInput option { background: #ffffff; color: var(--text); }
 }
 @media (max-width: 880px) { .aiappsCaps { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 540px) { .aiappsCaps { grid-template-columns: 1fr; } }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * /consulting/audit — opportunity scorecard mockup + ideal-for grid
+ * ────────────────────────────────────────────────────────────────── */
+
+.auditMockup {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -20px rgba(10,10,10,0.22),
+    0 12px 24px -10px rgba(10,10,10,0.12);
+  transform: rotate(-0.4deg);
+}
+.auditMockupHead {
+  padding: 14px 18px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.auditMockupHeadTitle {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.auditMockupHeadCount {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  margin-top: 4px;
+  display: block;
+}
+.auditMockupHeadBadge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(76,183,130,0.15);
+  color: #2f7d4f;
+}
+.auditMockupRow {
+  display: grid;
+  grid-template-columns: 1fr 60px 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 200ms;
+}
+.auditMockupRow:last-child { border-bottom: none; }
+.auditMockupRowTop {
+  background: rgba(10,10,10,0.03);
+}
+.auditMockupRowName {
+  font-size: 12.5px;
+  color: var(--text);
+  letter-spacing: -0.005em;
+  font-weight: 500;
+}
+.auditMockupRowTop .auditMockupRowName::before {
+  content: '#1';
+  display: inline-block;
+  margin-right: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #2f7d4f;
+  font-weight: 700;
+}
+.auditMockupRowEffort {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-3);
+  text-align: center;
+}
+.auditMockupRowScore {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.auditMockupRowBar {
+  flex: 1;
+  height: 6px;
+  background: rgba(10,10,10,0.06);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.auditMockupRowBarFill {
+  height: 100%;
+  background: var(--text);
+  border-radius: 999px;
+  animation: auditMockupBarFill 1.6s cubic-bezier(0.22,1,0.36,1) forwards;
+  transform-origin: left center;
+}
+@keyframes auditMockupBarFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.auditMockupRowVal {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text);
+  font-weight: 700;
+  min-width: 34px;
+  text-align: right;
+}
+
+/* Ideal-for: 2-col grid */
+.auditIdealFor {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+@media (max-width: 720px) { .auditIdealFor { grid-template-columns: 1fr; } }
+.auditIdealForCard {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: border-color 160ms, box-shadow 160ms, transform 160ms;
+}
+.auditIdealForCard:hover {
+  border-color: rgba(10,10,10,0.22);
+  box-shadow: 0 20px 40px -16px rgba(10,10,10,0.20);
+  transform: translateY(-2px);
+}
+.auditIdealForIcon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--text);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.auditIdealForBody {
+  flex: 1;
+  min-width: 0;
+}
+.auditIdealForTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  margin: 0 0 5px;
+}
+.auditIdealForDesc {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0;
+}
