@@ -681,11 +681,6 @@
   flex-wrap: wrap;
 }
 
-.heroHelpText {
-  color: var(--text-3);
-  font-size: 13px;
-}
-
 .heroAside {
   position: relative;
   z-index: 1;
