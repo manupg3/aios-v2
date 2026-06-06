@@ -6515,3 +6515,185 @@ select.formInput option { background: #ffffff; color: var(--text); }
 }
 @media (max-width: 880px) { .ecomFeatures { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 540px) { .ecomFeatures { grid-template-columns: 1fr; } }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * /web/platforms — system status dashboard mockup
+ * ────────────────────────────────────────────────────────────────── */
+
+.platMockup {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -20px rgba(10,10,10,0.22),
+    0 12px 24px -10px rgba(10,10,10,0.12);
+  transform: rotate(-0.4deg);
+}
+.platMockupHead {
+  padding: 14px 18px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.platMockupHeadTitle {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.platMockupHeadSub {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  margin-top: 4px;
+  display: block;
+}
+.platMockupHealth {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2f7d4f;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+.platMockupHealthDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2f7d4f;
+  box-shadow: 0 0 0 3px rgba(47,125,79,0.18);
+  animation: landMockupLive 1.4s ease-in-out infinite;
+}
+.platMockupBody {
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 320px;
+}
+.platMockupSectionLbl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.platMockupSectionLbl::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+/* Workspaces row */
+.platMockupTenants {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.platMockupTenant {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: platTenantIn 320ms cubic-bezier(0.22,1,0.36,1) backwards;
+}
+@keyframes platTenantIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.platMockupTenantName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.platMockupTenantBadge {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--text);
+}
+.platMockupTenantUsers {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.platMockupTenantMrr {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-top: 2px;
+}
+/* Health rows */
+.platMockupHealthList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.platMockupHealthRow {
+  display: grid;
+  grid-template-columns: 14px 1fr 80px 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-radius: 6px;
+}
+.platMockupHealthRowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.platMockupHealthRowName {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.platMockupHealthRowMetric {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-2);
+  text-align: right;
+}
+.platMockupHealthRowBars {
+  display: inline-flex;
+  gap: 2px;
+  justify-self: end;
+}
+.platMockupHealthRowBar {
+  width: 3px;
+  background: #2f7d4f;
+  border-radius: 1px;
+  animation: platHealthBar 1.6s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.platMockupHealthRowBar:nth-child(1) { height: 8px;  animation-delay: 0s; }
+.platMockupHealthRowBar:nth-child(2) { height: 12px; animation-delay: 0.16s; }
+.platMockupHealthRowBar:nth-child(3) { height: 16px; animation-delay: 0.32s; }
+@keyframes platHealthBar {
+  0%, 100% { opacity: 0.4; transform: scaleY(0.7); }
+  50%      { opacity: 1;   transform: scaleY(1); }
+}
