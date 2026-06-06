@@ -38,7 +38,15 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     description:
       'Vigilamos y ajustamos tus soluciones IA en marcha para que sigan dando resultados, mes a mes.',
     monthlyPrice: 1800,
-    deliverables: ['Vigilancia 24/7', 'Ajustes continuos', 'Control de gastos', 'Informe mensual'],
+    deliverables: [
+      'Vigilancia 24/7',
+      'Ajustes continuos',
+      'Control de gastos',
+      'Informe mensual',
+      'Alertas de degradación',
+      'Optimización de prompts',
+      'Reporte ejecutivo trimestral',
+    ],
     accent: '#5e6ad2',
     timeline: 'Mensual · alta inmediata',
     idealFor:
@@ -64,7 +72,15 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     description:
       'Una dirección técnica senior 3 a 5 días por semana para definir el plan y acompañar al equipo.',
     monthlyPrice: 4800,
-    deliverables: ['Plan trimestral', 'Acompañamiento técnico', 'Selección de talento', 'Reporte mensual'],
+    deliverables: [
+      'Plan trimestral',
+      'Acompañamiento técnico',
+      'Selección de talento',
+      'Reporte mensual',
+      'Roadmap a 6 meses',
+      'Reviews de arquitectura',
+      'Decisiones técnicas con respaldo',
+    ],
     accent: '#9b7ae0',
     timeline: 'Mensual · mínimo 3 meses',
     idealFor:
@@ -90,7 +106,15 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     description:
       'Respondemos en menos de 4 horas, mantenemos todo seguro y dejamos 10 horas mensuales para mejoras.',
     monthlyPrice: 1200,
-    deliverables: ['Respuesta < 4 h', 'Updates de seguridad', '10 h mejoras/mes', 'Atención prioritaria'],
+    deliverables: [
+      'Respuesta < 4 h',
+      'Updates de seguridad',
+      '10 h mejoras/mes',
+      'Atención prioritaria',
+      'On-call en urgencias',
+      'Documentación viva',
+      'Reporte mensual de uso',
+    ],
     accent: '#eb5757',
     timeline: 'Mensual · alta inmediata',
     idealFor:
@@ -116,7 +140,15 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     description:
       'Sesiones prácticas mensuales y atención semanal para que tu equipo use IA en su día a día.',
     monthlyPrice: 1500,
-    deliverables: ['Sesiones mensuales', 'Atención semanal', 'Biblioteca interna', 'Soporte continuo'],
+    deliverables: [
+      'Sesiones mensuales',
+      'Atención semanal',
+      'Biblioteca interna',
+      'Soporte continuo',
+      'Casos prácticos a medida',
+      'Certificación interna',
+      'Métricas de adopción',
+    ],
     accent: '#f2994a',
     timeline: 'Mensual · resultados en 3-6 meses',
     idealFor:
@@ -142,7 +174,15 @@ const SUBSCRIPTIONS: CatalogItem[] = [
     description:
       'Cada mes revisamos tu IA en producción y te entregamos un informe con desvíos y prioridades.',
     monthlyPrice: 1200,
-    deliverables: ['Análisis mensual', 'Detección de desvíos', 'Informe ejecutivo', 'Mejoras aplicadas'],
+    deliverables: [
+      'Análisis mensual',
+      'Detección de desvíos',
+      'Informe ejecutivo',
+      'Mejoras aplicadas',
+      'Benchmarks vs industria',
+      'Alertas en caídas de calidad',
+      'Roadmap de mejoras',
+    ],
     accent: '#4ea1f3',
     timeline: 'Mensual · primer informe a las 3 semanas',
     idealFor:
@@ -175,7 +215,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Auditamos tu operación, priorizamos 3 oportunidades y entregamos una versión funcional en 2 semanas.',
     monthlyPrice: null,
-    deliverables: ['Auditoría operativa', '3 oportunidades', 'Versión funcional', 'Plan a 6 meses'],
+    deliverables: [
+      'Auditoría operativa',
+      '3 oportunidades',
+      'Versión funcional',
+      'Plan a 6 meses',
+      'Estimación de retorno',
+      'Mapa de riesgos',
+      'Presentación ejecutiva',
+    ],
     accent: '#4cb782',
     timeline: '2 semanas',
     idealFor:
@@ -201,7 +249,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Diseñamos y dejamos en marcha un asistente que ejecuta tareas reales de tu operación, 24/7.',
     monthlyPrice: null,
-    deliverables: ['Diseño a medida', 'Conexión a sistemas', 'Panel de control', 'Capacitación al equipo'],
+    deliverables: [
+      'Diseño a medida',
+      'Conexión a sistemas',
+      'Panel de control',
+      'Capacitación al equipo',
+      'Pruebas con datos reales',
+      'Monitoreo 24/7',
+      'Soporte 30 días post-launch',
+    ],
     accent: '#5e6ad2',
     timeline: '5–8 semanas',
     idealFor:
@@ -227,7 +283,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Automatizamos procesos repetitivos entre tus sistemas. Tu equipo deja de copiar y pegar entre apps.',
     monthlyPrice: null,
-    deliverables: ['Mapeo de procesos', 'Implementación', 'Documentación', 'Capacitación al equipo'],
+    deliverables: [
+      'Mapeo de procesos',
+      'Implementación',
+      'Documentación',
+      'Capacitación al equipo',
+      'Tests automatizados',
+      'Alertas en errores',
+      'Backups y rollback',
+    ],
     accent: '#f2994a',
     timeline: '3–5 semanas',
     idealFor:
@@ -253,7 +317,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Construimos apps a medida donde la IA es protagonista — asistentes, generación de docs, recomendaciones.',
     monthlyPrice: null,
-    deliverables: ['Diseño y arquitectura', 'Experiencia (UX)', 'Desarrollo completo', 'Puesta en producción'],
+    deliverables: [
+      'Diseño y arquitectura',
+      'Experiencia (UX)',
+      'Desarrollo completo',
+      'Puesta en producción',
+      'Streaming responses',
+      'Observabilidad de costos',
+      'Roadmap a 6 meses',
+    ],
     accent: '#9b7ae0',
     timeline: '8–12 semanas',
     idealFor:
@@ -279,7 +351,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Construimos tu producto digital completo — base, facturación y panel admin. Listo para escalar.',
     monthlyPrice: null,
-    deliverables: ['Arquitectura', 'Producto funcional', 'Panel admin', 'Plan a 6 meses'],
+    deliverables: [
+      'Arquitectura',
+      'Producto funcional',
+      'Panel admin',
+      'Plan a 6 meses',
+      'Auth + billing integrados',
+      'CI/CD configurado',
+      'Métricas y analytics',
+    ],
     accent: '#eb5757',
     timeline: '8–14 semanas',
     idealFor:
@@ -305,7 +385,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Sitios web de alta conversión y tiendas online optimizadas. Velocidad, posicionamiento y resultados.',
     monthlyPrice: null,
-    deliverables: ['Diseño', 'Desarrollo', 'Posicionamiento SEO', 'Velocidad optimizada'],
+    deliverables: [
+      'Diseño',
+      'Desarrollo',
+      'Posicionamiento SEO',
+      'Velocidad optimizada',
+      'Gestor de contenidos',
+      'Conversión optimizada',
+      'Analytics configurado',
+    ],
     accent: '#4ea1f3',
     timeline: '3–6 semanas',
     idealFor:
@@ -331,7 +419,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       '3 semanas de entrevistas y análisis para entregarte un plan a 6-12 meses con estimaciones reales.',
     monthlyPrice: null,
-    deliverables: ['Entrevistas a referentes', 'Análisis de situación', 'Metas medibles', 'Plan 6-12 meses'],
+    deliverables: [
+      'Entrevistas a referentes',
+      'Análisis de situación',
+      'Metas medibles',
+      'Plan 6-12 meses',
+      'Mapa de stakeholders',
+      'Casos comparables',
+      'Resumen ejecutivo',
+    ],
     accent: '#9b7ae0',
     timeline: '3 semanas',
     idealFor:
@@ -357,7 +453,15 @@ const PROJECTS: CatalogItem[] = [
     description:
       'Para cuando sabés qué necesitás pero no tenés tiempo. Alcance fijo, plazo fijo, sin sorpresas.',
     monthlyPrice: null,
-    deliverables: ['Alcance acotado', '4 semanas', 'Avances semanales', 'Documentación'],
+    deliverables: [
+      'Alcance acotado',
+      '4 semanas',
+      'Avances semanales',
+      'Documentación',
+      'Demos en vivo',
+      'Video explicativo',
+      'Plan post-sprint',
+    ],
     accent: '#f2a93b',
     timeline: '4 semanas',
     idealFor:

@@ -80,10 +80,6 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
     cards: [
       { id: 'web', unit: 'web' },
       { id: 'products', unit: 'products' },
-      { id: 'ecommerce', unit: 'web', showKey: 'request.show.ecommerce' },
-      { id: 'landing', unit: 'web', showKey: 'request.show.landing' },
-      { id: 'crm-erp', unit: 'products', showKey: 'request.show.crmErp' },
-      { id: 'portal-clientes', unit: 'products', showKey: 'request.show.portalClients' },
     ],
   },
   {
@@ -92,10 +88,8 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
     cards: [
       { id: 'ai_audit', unit: 'ai_audit' },
       { id: 'agents', unit: 'agents' },
-      { id: 'ai_apps', unit: 'ai_apps' },
       { id: 'automations', unit: 'automations' },
-      { id: 'ai-chatbot', unit: 'agents', showKey: 'request.show.aiChatbot' },
-      { id: 'ai-analytics', unit: 'ai_apps', showKey: 'request.show.aiAnalytics' },
+      { id: 'ai_apps', unit: 'ai_apps' },
     ],
   },
   {
@@ -104,10 +98,6 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
     cards: [
       { id: 'discovery', unit: 'discovery' },
       { id: 'sprint', unit: 'sprint' },
-      { id: 'roadmap', unit: 'discovery', showKey: 'request.show.roadmap' },
-      { id: 'workshop', unit: 'discovery', showKey: 'request.show.workshop' },
-      { id: 'mvp', unit: 'sprint', showKey: 'request.show.mvp' },
-      { id: 'prototype', unit: 'sprint', showKey: 'request.show.prototype' },
     ],
   },
 ];
@@ -119,8 +109,6 @@ const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
     cards: [
       { id: 'ai_ops', unit: 'ai_ops' },
       { id: 'quality_audit', unit: 'quality_audit' },
-      { id: 'ai_ops_cost', unit: 'ai_ops', showKey: 'request.show.aiOpsCost' },
-      { id: 'monitoring', unit: 'quality_audit', showKey: 'request.show.monitoring' },
     ],
   },
   {
@@ -129,8 +117,6 @@ const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
     cards: [
       { id: 'cto_fractional', unit: 'cto_fractional' },
       { id: 'team_training', unit: 'team_training' },
-      { id: 'cto_advisor', unit: 'cto_fractional', showKey: 'request.show.ctoAdvisor' },
-      { id: 'team_workshops', unit: 'team_training', showKey: 'request.show.teamWorkshops' },
     ],
   },
   {
@@ -138,9 +124,6 @@ const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
     labelKey: 'request.cat.support',
     cards: [
       { id: 'support_sla', unit: 'support_sla' },
-      { id: 'support_premium', unit: 'support_sla', showKey: 'request.show.supportPremium' },
-      { id: 'maint_updates', unit: 'support_sla', showKey: 'request.show.maintUpdates' },
-      { id: 'ai_ops_lite', unit: 'ai_ops', showKey: 'request.show.aiOpsLite' },
     ],
   },
 ];
@@ -1704,7 +1687,7 @@ function CatalogChoice({
     '0 22px 44px -18px rgba(10,10,10,0.22), 0 6px 14px -6px rgba(10,10,10,0.10), 0 1px 2px rgba(10,10,10,0.04)';
   const hoverShadow =
     '0 30px 56px -20px rgba(10,10,10,0.30), 0 12px 24px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.06)';
-  const deliverables = item.deliverables?.slice(0, 4) ?? [];
+  const deliverables = item.deliverables?.slice(0, 7) ?? [];
   const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
   const kindLabel = isSub ? t('request.card.kind.subscription') : t('request.card.kind.project');
   const headlineMeta = isSub
@@ -1730,7 +1713,7 @@ function CatalogChoice({
           ? `${SELECTED_RING}, 0 26px 50px -16px rgba(10,10,10,0.32)`
           : restingShadow,
         transition: 'border-color 160ms, box-shadow 160ms, transform 160ms',
-        minHeight: 296,
+        minHeight: 380,
         width: '100%',
         outline: 'none',
       }}
@@ -1863,13 +1846,7 @@ function CatalogChoice({
                 >
                   <SmallCheckIcon />
                 </span>
-                <span
-                  style={{
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {d}
                 </span>
               </li>
