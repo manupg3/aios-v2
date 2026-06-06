@@ -48,7 +48,7 @@ export default function PricingPage() {
 
       {/* Empezá sin compromiso — consultoría gratuita */}
       {freeItem && (
-        <section className={s.section} style={{ borderTop: 'none', paddingTop: 48 }}>
+        <section className={s.section} style={{ borderTop: 'none', padding: '32px 0 40px' }}>
           <div className={s.container}>
             <Reveal>
               <div

@@ -6,6 +6,7 @@ import { catalog, type CatalogItem } from '@/app/portal-hub/_lib/catalog';
 import type { ServiceUnit } from '@/lib/db/types';
 import type { AvailableSlot } from '@/lib/db/bookings';
 import { submitBooking, type SubmitBookingState } from '../agendar/actions';
+import { useT } from '../_lib/i18n';
 import {
   fetchUpcomingSlots,
   submitKnownRequest,
@@ -32,17 +33,17 @@ const SELECTED_RING = '0 0 0 4px rgba(10, 10, 10, 0.06)';
 // Error stays in a muted brick tone so people see what went wrong.
 const ERROR = '#b94646';
 
-const INDUSTRIES = [
-  { value: '', label: 'Elegí tu rubro' },
-  { value: 'real-estate', label: 'Real estate' },
-  { value: 'e-commerce', label: 'E-commerce' },
-  { value: 'salud', label: 'Salud' },
-  { value: 'finanzas', label: 'Finanzas' },
-  { value: 'marketing', label: 'Marketing' },
-  { value: 'saas', label: 'SaaS' },
-  { value: 'educacion', label: 'Educación' },
-  { value: 'logistica', label: 'Logística' },
-  { value: 'otra', label: 'Otra' },
+const INDUSTRY_OPTIONS = [
+  { value: '', key: 'request.industry.placeholder' },
+  { value: 'real-estate', key: 'request.industry.realEstate' },
+  { value: 'e-commerce', key: 'request.industry.ecommerce' },
+  { value: 'salud', key: 'request.industry.health' },
+  { value: 'finanzas', key: 'request.industry.finance' },
+  { value: 'marketing', key: 'request.industry.marketing' },
+  { value: 'saas', key: 'request.industry.saas' },
+  { value: 'educacion', key: 'request.industry.education' },
+  { value: 'logistica', key: 'request.industry.logistics' },
+  { value: 'otra', key: 'request.industry.other' },
 ] as const;
 
 const projects = catalog.filter((c) => c.kind === 'project');
@@ -60,110 +61,53 @@ type CategoryId = string;
 type ShowcaseCard = {
   id: string;
   unit: ServiceUnit;
-  title?: string;
-  tagline?: string;
-  timeline?: string;
+  /**
+   * Optional i18n key prefix for showcase variants. When set, the card uses
+   * `<showKey>.title`, `<showKey>.tagline` and `<showKey>.timeline` instead of
+   * the base catalog item's strings.
+   */
+  showKey?: string;
 };
 type CategoryGroup = {
   id: CategoryId;
-  label: string;
+  labelKey: string;
   cards: ShowcaseCard[];
 };
 const PROJECT_CATEGORIES: CategoryGroup[] = [
   {
     id: 'web',
-    label: 'Web, Ecommerce & Sistemas',
+    labelKey: 'request.cat.web',
     cards: [
       { id: 'web', unit: 'web' },
       { id: 'products', unit: 'products' },
-      {
-        id: 'ecommerce',
-        unit: 'web',
-        title: 'Tienda online (ecommerce)',
-        tagline: 'Catálogo, checkout y pagos integrados',
-        timeline: '6–10 semanas',
-      },
-      {
-        id: 'landing',
-        unit: 'web',
-        title: 'Landing de alta conversión',
-        tagline: 'Página orientada a captar leads o ventas',
-        timeline: '3–5 semanas',
-      },
-      {
-        id: 'crm-erp',
-        unit: 'products',
-        title: 'CRM o ERP a medida',
-        tagline: 'Gestión interna sin atarte a un SaaS',
-        timeline: '10–14 semanas',
-      },
-      {
-        id: 'portal-clientes',
-        unit: 'products',
-        title: 'Portal de clientes',
-        tagline: 'Autoservicio para tus usuarios y partners',
-        timeline: '8–12 semanas',
-      },
+      { id: 'ecommerce', unit: 'web', showKey: 'request.show.ecommerce' },
+      { id: 'landing', unit: 'web', showKey: 'request.show.landing' },
+      { id: 'crm-erp', unit: 'products', showKey: 'request.show.crmErp' },
+      { id: 'portal-clientes', unit: 'products', showKey: 'request.show.portalClients' },
     ],
   },
   {
     id: 'ai',
-    label: 'IA & Automatización',
+    labelKey: 'request.cat.ai',
     cards: [
       { id: 'ai_audit', unit: 'ai_audit' },
       { id: 'agents', unit: 'agents' },
       { id: 'ai_apps', unit: 'ai_apps' },
       { id: 'automations', unit: 'automations' },
-      {
-        id: 'ai-chatbot',
-        unit: 'agents',
-        title: 'Chatbot de atención 24/7',
-        tagline: 'Resolvé consultas sin sumar headcount',
-        timeline: '4–6 semanas',
-      },
-      {
-        id: 'ai-analytics',
-        unit: 'ai_apps',
-        title: 'Análisis predictivo con IA',
-        tagline: 'Modelos que anticipan demanda y churn',
-        timeline: '8–10 semanas',
-      },
+      { id: 'ai-chatbot', unit: 'agents', showKey: 'request.show.aiChatbot' },
+      { id: 'ai-analytics', unit: 'ai_apps', showKey: 'request.show.aiAnalytics' },
     ],
   },
   {
     id: 'strategy',
-    label: 'Estrategia & Sprints',
+    labelKey: 'request.cat.strategy',
     cards: [
       { id: 'discovery', unit: 'discovery' },
       { id: 'sprint', unit: 'sprint' },
-      {
-        id: 'roadmap',
-        unit: 'discovery',
-        title: 'Roadmap de producto',
-        tagline: 'Plan a 6 meses validado con datos',
-        timeline: '3 semanas',
-      },
-      {
-        id: 'workshop',
-        unit: 'discovery',
-        title: 'Workshop de descubrimiento',
-        tagline: 'Alineá producto + negocio en una semana',
-        timeline: '1 semana',
-      },
-      {
-        id: 'mvp',
-        unit: 'sprint',
-        title: 'MVP en 4 semanas',
-        tagline: 'Validá una idea con usuarios reales',
-        timeline: '4 semanas',
-      },
-      {
-        id: 'prototype',
-        unit: 'sprint',
-        title: 'Sprint de prototipado',
-        tagline: 'Diseño funcional listo para mostrar',
-        timeline: '2–3 semanas',
-      },
+      { id: 'roadmap', unit: 'discovery', showKey: 'request.show.roadmap' },
+      { id: 'workshop', unit: 'discovery', showKey: 'request.show.workshop' },
+      { id: 'mvp', unit: 'sprint', showKey: 'request.show.mvp' },
+      { id: 'prototype', unit: 'sprint', showKey: 'request.show.prototype' },
     ],
   },
 ];
@@ -171,74 +115,32 @@ const PROJECT_CATEGORIES: CategoryGroup[] = [
 const SUBSCRIPTION_CATEGORIES: CategoryGroup[] = [
   {
     id: 'ai-ops',
-    label: 'IA en producción',
+    labelKey: 'request.cat.aiOps',
     cards: [
       { id: 'ai_ops', unit: 'ai_ops' },
       { id: 'quality_audit', unit: 'quality_audit' },
-      {
-        id: 'ai_ops_cost',
-        unit: 'ai_ops',
-        title: 'Optimización de costos IA',
-        tagline: 'Reducimos tu gasto en LLMs y APIs',
-        timeline: 'Mensual · ahorro promedio 35%',
-      },
-      {
-        id: 'monitoring',
-        unit: 'quality_audit',
-        title: 'Monitoreo continuo de calidad',
-        tagline: 'Alertas en cuanto la calidad baja',
-        timeline: 'Mensual · alertas en tiempo real',
-      },
+      { id: 'ai_ops_cost', unit: 'ai_ops', showKey: 'request.show.aiOpsCost' },
+      { id: 'monitoring', unit: 'quality_audit', showKey: 'request.show.monitoring' },
     ],
   },
   {
     id: 'team',
-    label: 'Equipo & Liderazgo',
+    labelKey: 'request.cat.team',
     cards: [
       { id: 'cto_fractional', unit: 'cto_fractional' },
       { id: 'team_training', unit: 'team_training' },
-      {
-        id: 'cto_advisor',
-        unit: 'cto_fractional',
-        title: 'Asesoría técnica ejecutiva',
-        tagline: 'Decisiones tech con respaldo senior',
-        timeline: 'Mensual · 4–8 h por semana',
-      },
-      {
-        id: 'team_workshops',
-        unit: 'team_training',
-        title: 'Workshops mensuales de IA',
-        tagline: 'Sesiones prácticas para tu equipo',
-        timeline: 'Mensual · grupos de hasta 15',
-      },
+      { id: 'cto_advisor', unit: 'cto_fractional', showKey: 'request.show.ctoAdvisor' },
+      { id: 'team_workshops', unit: 'team_training', showKey: 'request.show.teamWorkshops' },
     ],
   },
   {
     id: 'support',
-    label: 'Soporte & Mantenimiento',
+    labelKey: 'request.cat.support',
     cards: [
       { id: 'support_sla', unit: 'support_sla' },
-      {
-        id: 'support_premium',
-        unit: 'support_sla',
-        title: 'Soporte premium 24/7',
-        tagline: 'Atención fuera de horarios y feriados',
-        timeline: 'Mensual · respuesta < 1 h',
-      },
-      {
-        id: 'maint_updates',
-        unit: 'support_sla',
-        title: 'Mantenimiento de plataformas',
-        tagline: 'Actualizaciones y parches al día',
-        timeline: 'Mensual · sin cargas operativas',
-      },
-      {
-        id: 'ai_ops_lite',
-        unit: 'ai_ops',
-        title: 'Mantenimiento ligero de IA',
-        tagline: 'Para soluciones IA en producción',
-        timeline: 'Mensual · plan reducido',
-      },
+      { id: 'support_premium', unit: 'support_sla', showKey: 'request.show.supportPremium' },
+      { id: 'maint_updates', unit: 'support_sla', showKey: 'request.show.maintUpdates' },
+      { id: 'ai_ops_lite', unit: 'ai_ops', showKey: 'request.show.aiOpsLite' },
     ],
   },
 ];
@@ -269,6 +171,7 @@ export function RequestPanel({
   mode: RequestPanelMode;
   onBack: () => void;
 }) {
+  const t = useT();
   const isProject = mode === 'project';
   const isKnownCatalog = mode === 'project' || mode === 'subscription';
 
@@ -317,7 +220,10 @@ export function RequestPanel({
 
   const submitKnown = async (form: FormData) => {
     if (!selected) {
-      setKnownState({ status: 'error', message: isProject ? 'Elegí un tipo de proyecto.' : 'Elegí un plan.' });
+      setKnownState({
+        status: 'error',
+        message: isProject ? t('request.error.pickProject') : t('request.error.pickPlan'),
+      });
       return;
     }
     if (!isKnownCatalog) return;
@@ -451,24 +357,11 @@ function Header({
   onBack: () => void;
   showTabs: boolean;
 }) {
-  const copy = (() => {
-    if (mode === 'project') {
-      return {
-        title: 'Pedir presupuesto de un proyecto',
-        subtitle: 'Contanos qué necesitás. Presupuesto en menos de 48 horas, sin compromiso.',
-      };
-    }
-    if (mode === 'subscription') {
-      return {
-        title: 'Activar una suscripción',
-        subtitle: 'Elegí el plan que mejor encaje. Alta inmediata, baja cuando quieras.',
-      };
-    }
-    return {
-      title: 'Hablar con los fundadores',
-      subtitle: 'Partnership a largo plazo con equipo dedicado. Agendá una llamada y armamos la propuesta juntos.',
-    };
-  })();
+  const t = useT();
+  const copy = {
+    title: t(`request.${mode}.title`),
+    subtitle: t(`request.${mode}.subtitle`),
+  };
 
   return (
     <header
@@ -510,7 +403,7 @@ function Header({
         }}
       >
         <ArrowIcon flip />
-        Volver a planes
+        {t('request.back')}
       </button>
 
       <div
@@ -561,7 +454,8 @@ function Header({
             <SegmentedTabs
               tab={tab}
               onChange={onTabChange}
-              knowLabel={mode === 'project' ? 'Sé lo que quiero' : 'Elegir plan'}
+              knowLabel={mode === 'project' ? t('request.tab.know.project') : t('request.tab.know.subscription')}
+              scheduleLabel={t('request.tab.schedule')}
             />
           </div>
         )}
@@ -576,10 +470,12 @@ function SegmentedTabs({
   tab,
   onChange,
   knowLabel,
+  scheduleLabel,
 }: {
   tab: Tab;
   onChange: (t: Tab) => void;
   knowLabel: string;
+  scheduleLabel: string;
 }) {
   return (
     <div
@@ -596,7 +492,7 @@ function SegmentedTabs({
       <SegmentedTab
         active={tab === 'schedule'}
         onClick={() => onChange('schedule')}
-        label="Agendar reunión"
+        label={scheduleLabel}
         icon={<CalendarIcon />}
       />
       <SegmentedTab
@@ -753,6 +649,7 @@ function Step1Selection({
   selectedCardId: string;
   onToggle: (card: DisplayCard) => void;
 }) {
+  const t = useT();
   // Build category groups with display cards. For each showcase entry, we
   // start from the real catalog item for the underlying unit and merge in
   // any title/tagline/timeline overrides, so the card looks consistent with
@@ -765,18 +662,20 @@ function Step1Selection({
         .map((c) => {
           const base = byUnit.get(c.unit);
           if (!base) return null;
-          const item: CatalogItem = {
-            ...base,
-            title: c.title ?? base.title,
-            tagline: c.tagline ?? base.tagline,
-            timeline: c.timeline ?? base.timeline,
-          };
+          const item: CatalogItem = c.showKey
+            ? {
+                ...base,
+                title: t(`${c.showKey}.title`),
+                tagline: t(`${c.showKey}.tagline`),
+                timeline: t(`${c.showKey}.timeline`),
+              }
+            : base;
           return { id: c.id, unit: c.unit, item };
         })
         .filter((x): x is DisplayCard => Boolean(x));
-      return { id: cat.id, label: cat.label, cards };
+      return { id: cat.id, label: t(cat.labelKey), cards };
     }).filter((g) => g.cards.length > 0);
-  }, [items, mode]);
+  }, [items, mode, t]);
 
   const useCategories = grouped.length > 0;
 
@@ -1035,11 +934,12 @@ function SliderArrow({
   direction: 'prev' | 'next';
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={direction === 'prev' ? 'Anterior' : 'Siguiente'}
+      aria-label={direction === 'prev' ? t('request.slider.prev') : t('request.slider.next')}
       style={{
         width: 36,
         height: 36,
@@ -1073,19 +973,21 @@ function Step2Form({
   onChangeSelected: () => void;
   errorMessage: string | null;
 }) {
+  const t = useT();
   const isProject = mode === 'project';
+  const variant = isProject ? 'project' : 'subscription';
   return (
     <div style={twoColLayout}>
       <aside style={infoColStyle}>
         {selectedItem && (
           <div style={infoServicePanelStyle}>
-            <span style={infoEyebrowStyle}>SERVICIO ELEGIDO</span>
+            <span style={infoEyebrowStyle}>{t('request.step2.eyebrow.selected')}</span>
             <div style={{ fontSize: 15, fontWeight: 600, color: TEXT, letterSpacing: '-0.01em', marginTop: 4 }}>
               {selectedItem.title}
             </div>
             <div style={{ fontSize: 12.5, color: TEXT_3, marginTop: 4 }}>
               {selectedItem.kind === 'subscription' && selectedItem.monthlyPrice !== null
-                ? `${moneyFmt.format(selectedItem.monthlyPrice)} / mes`
+                ? `${moneyFmt.format(selectedItem.monthlyPrice)} ${t('request.card.priceSuffix')}`
                 : selectedItem.timeline ?? ''}
             </div>
             <button
@@ -1104,69 +1006,71 @@ function Step2Form({
                 borderRadius: 6,
               }}
             >
-              Cambiar
+              {t('request.step2.change')}
             </button>
           </div>
         )}
 
         <div>
-          <span style={infoEyebrowStyle}>QUÉ PASA DESPUÉS</span>
+          <span style={infoEyebrowStyle}>{t('request.step2.eyebrow.next')}</span>
           <ol style={infoListStyle}>
-            {(isProject
-              ? [
-                  'Recibimos tu solicitud y te creamos cuenta gratis en el portal.',
-                  'Revisamos el caso en menos de 24 horas.',
-                  'Te llega un presupuesto detallado en menos de 48 horas.',
-                  'Si no podemos ayudarte, te lo decimos sin vueltas.',
-                ]
-              : [
-                  'Recibimos tu solicitud y activamos tu cuenta en el portal.',
-                  'Coordinamos kickoff dentro de las 24 horas.',
-                  'Alta del plan inmediata, baja con 30 días de aviso.',
-                  'Si el plan no encaja, te asesoramos sobre uno mejor.',
-                ]
-            ).map((line, i) => (
-              <li key={line} style={infoListItemStyle}>
-                <span style={infoStepBadge}>{i + 1}</span>
-                <span>{line}</span>
-              </li>
-            ))}
+            {[1, 2, 3, 4].map((i) => {
+              const line = t(`request.step2.next.${variant}.${i}`);
+              return (
+                <li key={line} style={infoListItemStyle}>
+                  <span style={infoStepBadge}>{i}</span>
+                  <span>{line}</span>
+                </li>
+              );
+            })}
           </ol>
         </div>
 
         <div style={infoFootNoteStyle}>
           <LockIcon />
-          <span>Te creamos cuenta gratis en el portal Aios al enviar.</span>
+          <span>{t('request.step2.footnote')}</span>
         </div>
       </aside>
 
       <form id="know-form" style={formColStyle}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
-          <Input name="clientName" label="Nombre y apellido" required placeholder="María García" autoComplete="name" />
-          <Input name="clientEmail" label="Email" type="email" required placeholder="vos@empresa.com" autoComplete="email" />
+          <Input
+            name="clientName"
+            label={t('request.field.name')}
+            required
+            placeholder={t('request.field.name.placeholder')}
+            autoComplete="name"
+          />
+          <Input
+            name="clientEmail"
+            label={t('request.field.email')}
+            type="email"
+            required
+            placeholder={t('request.field.email.placeholder')}
+            autoComplete="email"
+          />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
-          <Input name="company" label="Empresa" placeholder="Nombre de tu empresa" autoComplete="organization" />
-          <SelectField name="industry" label="Rubro">
-            {INDUSTRIES.map((it) => (
+          <Input
+            name="company"
+            label={t('request.field.company')}
+            placeholder={t('request.field.company.placeholder')}
+            autoComplete="organization"
+          />
+          <SelectField name="industry" label={t('request.field.industry')}>
+            {INDUSTRY_OPTIONS.map((it) => (
               <option key={it.value} value={it.value}>
-                {it.label}
+                {t(it.key)}
               </option>
             ))}
           </SelectField>
         </div>
         <div>
-          <Label htmlFor="notes">
-            {isProject ? 'Qué problema querés resolver' : 'Cualquier detalle que sume (opcional)'}
-          </Label>
+          <Label htmlFor="notes">{t(`request.step2.notes.label.${variant}`)}</Label>
           <textarea
             id="notes"
             name="notes"
-            placeholder={
-              isProject
-                ? 'En 1-2 frases — lo usamos para preparar tu presupuesto.'
-                : 'Por ejemplo: arrancamos el mes que viene, somos 12 personas.'
-            }
+            placeholder={t(`request.step2.notes.placeholder.${variant}`)}
             rows={3}
             maxLength={500}
             style={textareaStyle}
@@ -1199,10 +1103,14 @@ function ScheduleBody({
   errorMessage: string | null;
   formAction: (form: FormData) => void;
 }) {
+  const t = useT();
+  const isProject = mode === 'project';
+  const variant = isProject ? 'project' : 'subscription';
+
   if (slots === null) {
     return (
       <div style={{ padding: '40px 20px', textAlign: 'center', fontSize: 13, color: TEXT_3 }}>
-        Buscando horarios disponibles…
+        {t('request.loading')}
       </div>
     );
   }
@@ -1210,9 +1118,9 @@ function ScheduleBody({
   if (slots.length === 0) {
     return (
       <div style={emptyBoxStyle}>
-        No hay horarios en las próximas 2 semanas. Escribinos a{' '}
+        {t('request.noSlots.intro')}{' '}
         <a href="mailto:hola@aios.studio" style={{ color: TEXT, fontWeight: 600 }}>hola@aios.studio</a>{' '}
-        y coordinamos por fuera.
+        {t('request.noSlots.outro')}
       </div>
     );
   }
@@ -1226,13 +1134,11 @@ function ScheduleBody({
   }
   const groupedEntries = Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b));
 
-  const isProject = mode === 'project';
-
   return (
     <div style={twoColLayout}>
       <aside style={infoColStyle}>
         <div>
-          <span style={infoEyebrowStyle}>LA REUNIÓN</span>
+          <span style={infoEyebrowStyle}>{t('request.schedule.eyebrow.meeting')}</span>
           <h3
             style={{
               fontSize: 17,
@@ -1243,62 +1149,50 @@ function ScheduleBody({
               lineHeight: 1.25,
             }}
           >
-            Una llamada de 1 hora
+            {t('request.schedule.meetingTitle')}
           </h3>
           <p style={{ fontSize: 12.5, color: TEXT_2, margin: 0, lineHeight: 1.55 }}>
-            {isProject
-              ? 'Entendemos tu proyecto, alineamos alcance y armamos el presupuesto juntos.'
-              : 'Vemos tu operación y te asesoramos sobre el plan que mejor encaja.'}
+            {t(`request.schedule.meetingDesc.${variant}`)}
           </p>
         </div>
 
         <div>
-          <span style={infoEyebrowStyle}>QUÉ HACEMOS EN LA CALL</span>
+          <span style={infoEyebrowStyle}>{t('request.schedule.eyebrow.agenda')}</span>
           <ul style={infoListStyle}>
-            {(isProject
-              ? [
-                  'Entendemos tu contexto y objetivos',
-                  'Definimos el alcance ideal del proyecto',
-                  'Estimamos tiempo y presupuesto',
-                  'Si no podemos ayudarte, te lo decimos',
-                ]
-              : [
-                  'Vemos cómo es tu operación hoy',
-                  'Identificamos el plan que mejor encaja',
-                  'Repasamos qué incluye y cómo se factura',
-                  'Si no encajamos, te orientamos igual',
-                ]
-            ).map((line) => (
-              <li key={line} style={infoListItemStyle}>
-                <span style={infoCheckBadge} aria-hidden="true">
-                  <SmallCheckIcon />
-                </span>
-                <span>{line}</span>
-              </li>
-            ))}
+            {[1, 2, 3, 4].map((i) => {
+              const line = t(`request.schedule.agenda.${variant}.${i}`);
+              return (
+                <li key={line} style={infoListItemStyle}>
+                  <span style={infoCheckBadge} aria-hidden="true">
+                    <SmallCheckIcon />
+                  </span>
+                  <span>{line}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
         <div>
-          <span style={infoEyebrowStyle}>ZONA HORARIA</span>
+          <span style={infoEyebrowStyle}>{t('request.schedule.eyebrow.tz')}</span>
           <div style={{ fontSize: 12.5, color: TEXT, fontWeight: 500, marginTop: 6 }}>
             {BOOKING_TZ.replace(/_/g, ' ')}
           </div>
           <div style={{ fontSize: 12, color: TEXT_3, marginTop: 2 }}>
-            Lunes a viernes · 10:00 a 18:00
+            {t('request.schedule.tz.hours')}
           </div>
         </div>
 
         <div style={infoFootNoteStyle}>
           <LockIcon />
-          <span>Sin compromiso. Cuenta gratis en el portal al confirmar.</span>
+          <span>{t('request.schedule.footnote')}</span>
         </div>
       </aside>
 
       <form id="schedule-form" action={formAction} style={{ ...formColStyle, display: 'grid', gap: 24 }}>
         <section>
           <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 14px', color: TEXT }}>
-            1. Elegí día y horario
+            {t('request.schedule.section1')}
           </h2>
 
           <SlotSelector
@@ -1315,12 +1209,12 @@ function ScheduleBody({
 
         <section>
           <h2 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 14px', color: TEXT }}>
-            2. Contanos un poco sobre vos
+            {t('request.schedule.section2')}
           </h2>
 
           <div className={s.formRow} style={{ marginBottom: 12 }}>
             <div className={s.formField}>
-              <label className={s.formLabel} htmlFor="schedule-clientName">Nombre y apellido</label>
+              <label className={s.formLabel} htmlFor="schedule-clientName">{t('request.field.name')}</label>
               <input
                 id="schedule-clientName"
                 name="clientName"
@@ -1328,11 +1222,11 @@ function ScheduleBody({
                 required
                 autoComplete="name"
                 className={s.formInput}
-                placeholder="María García"
+                placeholder={t('request.field.name.placeholder')}
               />
             </div>
             <div className={s.formField}>
-              <label className={s.formLabel} htmlFor="schedule-clientEmail">Email</label>
+              <label className={s.formLabel} htmlFor="schedule-clientEmail">{t('request.field.email')}</label>
               <input
                 id="schedule-clientEmail"
                 name="clientEmail"
@@ -1340,44 +1234,40 @@ function ScheduleBody({
                 required
                 autoComplete="email"
                 className={s.formInput}
-                placeholder="vos@empresa.com"
+                placeholder={t('request.field.email.placeholder')}
               />
             </div>
           </div>
 
           <div className={s.formRow} style={{ marginBottom: 12 }}>
             <div className={s.formField}>
-              <label className={s.formLabel} htmlFor="schedule-company">Empresa</label>
+              <label className={s.formLabel} htmlFor="schedule-company">{t('request.field.company')}</label>
               <input
                 id="schedule-company"
                 name="company"
                 type="text"
                 autoComplete="organization"
                 className={s.formInput}
-                placeholder="Nombre de tu empresa"
+                placeholder={t('request.field.company.placeholder')}
               />
             </div>
             <div className={s.formField}>
-              <label className={s.formLabel} htmlFor="schedule-industry">Rubro</label>
+              <label className={s.formLabel} htmlFor="schedule-industry">{t('request.field.industry')}</label>
               <select id="schedule-industry" name="industry" className={s.formInput} defaultValue="">
-                {INDUSTRIES.map((it) => (
-                  <option key={it.value} value={it.value}>{it.label}</option>
+                {INDUSTRY_OPTIONS.map((it) => (
+                  <option key={it.value} value={it.value}>{t(it.key)}</option>
                 ))}
               </select>
             </div>
           </div>
 
           <div className={s.formField}>
-            <label className={s.formLabel} htmlFor="schedule-problem">¿Qué problema te trae?</label>
+            <label className={s.formLabel} htmlFor="schedule-problem">{t('request.field.problem')}</label>
             <textarea
               id="schedule-problem"
               name="problem"
               className={s.formInput}
-              placeholder={
-                isProject
-                  ? 'En 1-2 frases — para llegar preparados a la call.'
-                  : 'Contanos brevemente qué buscás del plan ideal.'
-              }
+              placeholder={t(`request.field.problem.placeholder.${variant}`)}
               rows={3}
               maxLength={500}
             />
@@ -1408,6 +1298,7 @@ function SlotSelector({
   selectedSlot: string;
   setSelectedSlot: (v: string) => void;
 }) {
+  const t = useT();
   const [openMenu, setOpenMenu] = useState<'day' | 'time' | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
@@ -1438,14 +1329,14 @@ function SlotSelector({
       style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, position: 'relative' }}
     >
       <ScheduleTrigger
-        label="Día"
-        value={daySample ? dayFmt.format(daySample) : 'Elegí día'}
+        label={t('request.trigger.day')}
+        value={daySample ? dayFmt.format(daySample) : t('request.trigger.day.placeholder')}
         open={openMenu === 'day'}
         onClick={() => setOpenMenu(openMenu === 'day' ? null : 'day')}
       />
       <ScheduleTrigger
-        label="Horario"
-        value={selectedDate ? timeFmt.format(selectedDate) : 'Elegí horario'}
+        label={t('request.trigger.time')}
+        value={selectedDate ? timeFmt.format(selectedDate) : t('request.trigger.time.placeholder')}
         muted={!selectedDate}
         open={openMenu === 'time'}
         onClick={() => setOpenMenu(openMenu === 'time' ? null : 'time')}
@@ -1486,7 +1377,7 @@ function SlotSelector({
                 >
                   <div>{dayFmt.format(sample)}</div>
                   <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 1 }}>
-                    {daySlots.length} {daySlots.length === 1 ? 'slot' : 'slots'}
+                    {daySlots.length} {daySlots.length === 1 ? t('request.popover.slot') : t('request.popover.slots')}
                   </div>
                 </button>
               );
@@ -1499,7 +1390,7 @@ function SlotSelector({
         <SchedulePopover>
           {slotsForDay.length === 0 ? (
             <p style={{ fontSize: 12.5, color: TEXT_3, margin: 0, padding: '4px 2px' }}>
-              Elegí primero un día para ver los horarios.
+              {t('request.popover.timeFirst')}
             </p>
           ) : (
             <div
@@ -1664,7 +1555,12 @@ function Footer({
   onBack: () => void;
   onSubmitKnown: (form: FormData) => void | Promise<void>;
 }) {
+  const t = useT();
   const isProject = mode === 'project';
+  const stepLabels: [string, string] = [
+    t('request.footer.step.choose'),
+    t('request.footer.step.yourData'),
+  ];
 
   let helper: React.ReactNode = null;
   let actions: React.ReactNode = null;
@@ -1672,15 +1568,11 @@ function Footer({
   if (tab === 'know') {
     if (step === 1) {
       helper = (
-        <FooterStepIndicator
-          current={1}
-          labels={['Elegí qué necesitás', 'Tus datos']}
-          onJump={() => {}}
-        />
+        <FooterStepIndicator current={1} labels={stepLabels} onJump={() => {}} />
       );
       actions = (
         <PrimaryButton onClick={onContinue} disabled={!selectedItem}>
-          Continuar
+          {t('request.footer.continue')}
           <ArrowIcon />
         </PrimaryButton>
       );
@@ -1688,7 +1580,7 @@ function Footer({
       helper = (
         <FooterStepIndicator
           current={2}
-          labels={['Elegí qué necesitás', 'Tus datos']}
+          labels={stepLabels}
           onJump={(n) => {
             if (n === 1) onBack();
           }}
@@ -1698,7 +1590,7 @@ function Footer({
         <>
           <GhostButton onClick={onBack}>
             <ArrowIcon flip />
-            Atrás
+            {t('request.footer.back')}
           </GhostButton>
           <PrimaryButton
             disabled={pending}
@@ -1710,7 +1602,11 @@ function Footer({
               onSubmitKnown(data);
             }}
           >
-            {pending ? 'Enviando…' : isProject ? 'Pedir presupuesto' : 'Solicitar suscripción'}
+            {pending
+              ? t('request.footer.sending')
+              : isProject
+                ? t('request.footer.submit.project')
+                : t('request.footer.submit.subscription')}
             {!pending && <ArrowIcon />}
           </PrimaryButton>
         </>
@@ -1725,7 +1621,7 @@ function Footer({
         · {timeFmt.format(new Date(selectedSlot.split('|')[0]))} (ART)
       </HelperLine>
     ) : (
-      <HelperLine icon={<HandIcon />}>Elegí un horario para confirmar.</HelperLine>
+      <HelperLine icon={<HandIcon />}>{t('request.schedule.helper.pickTime')}</HelperLine>
     );
     actions = (
       <PrimaryButton
@@ -1737,7 +1633,7 @@ function Footer({
           form.requestSubmit();
         }}
       >
-        {pending ? 'Reservando…' : 'Confirmar reunión'}
+        {pending ? t('request.footer.booking') : t('request.footer.submit.schedule')}
         {!pending && <ArrowIcon />}
       </PrimaryButton>
     );
@@ -1802,6 +1698,7 @@ function CatalogChoice({
   active: boolean;
   onClick: () => void;
 }) {
+  const t = useT();
   const popularLabel = POPULAR_UNITS[item.unit];
   const restingShadow =
     '0 22px 44px -18px rgba(10,10,10,0.22), 0 6px 14px -6px rgba(10,10,10,0.10), 0 1px 2px rgba(10,10,10,0.04)';
@@ -1809,10 +1706,10 @@ function CatalogChoice({
     '0 30px 56px -20px rgba(10,10,10,0.30), 0 12px 24px -10px rgba(10,10,10,0.16), 0 2px 4px rgba(10,10,10,0.06)';
   const deliverables = item.deliverables?.slice(0, 4) ?? [];
   const isSub = item.kind === 'subscription' && item.monthlyPrice !== null;
-  const kindLabel = isSub ? 'Suscripción' : 'Proyecto';
+  const kindLabel = isSub ? t('request.card.kind.subscription') : t('request.card.kind.project');
   const headlineMeta = isSub
-    ? `${moneyFmt.format(item.monthlyPrice as number)} / mes`
-    : item.timeline ?? 'Presupuestar';
+    ? `${moneyFmt.format(item.monthlyPrice as number)} ${t('request.card.priceSuffix')}`
+    : item.timeline ?? t('request.card.fallbackMeta');
 
   return (
     <button
@@ -1925,7 +1822,7 @@ function CatalogChoice({
               marginBottom: 8,
             }}
           >
-            Incluye
+            {t('request.card.includes')}
           </span>
           <ul
             style={{
@@ -2020,11 +1917,13 @@ function isBookingSuccess(
 }
 
 function RequestSuccess({ state }: { state: SuccessState }) {
+  const t = useT();
   const email = isBookingSuccess(state) ? state.booking.clientEmail : state.clientEmail;
   const accountCreated = isBookingSuccess(state) ? state.booking.accountCreated : state.accountCreated;
   const initialPassword = isBookingSuccess(state) ? state.booking.initialPassword : state.initialPassword;
   const emailSent = isBookingSuccess(state) ? state.booking.emailSent : state.emailSent;
   const loginUrl = isBookingSuccess(state) ? state.booking.loginUrl : state.loginUrl;
+  const isBooking = isBookingSuccess(state);
 
   return (
     <div style={{ display: 'grid', gap: 22, paddingTop: 8 }}>
@@ -2046,13 +1945,11 @@ function RequestSuccess({ state }: { state: SuccessState }) {
         </span>
         <div>
           <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            {isBookingSuccess(state) ? '¡Reunión reservada!' : '¡Solicitud enviada!'}
+            {isBooking ? t('request.success.booking.title') : t('request.success.known.title')}
           </div>
           <p style={{ margin: '2px 0 0', fontSize: 13, color: TEXT_3, lineHeight: 1.5 }}>
-            Te confirmamos a <strong>{email}</strong>.{' '}
-            {isBookingSuccess(state)
-              ? 'Te esperamos en la call.'
-              : 'El equipo te contacta dentro de las 24 h.'}
+            {t('request.success.confirmEmail')} <strong>{email}</strong>.{' '}
+            {isBooking ? t('request.success.booking.body') : t('request.success.known.body')}
           </p>
         </div>
       </div>
@@ -2076,17 +1973,17 @@ function RequestSuccess({ state }: { state: SuccessState }) {
               marginBottom: 8,
             }}
           >
-            Tu acceso al portal Aios
+            {t('request.success.portal.eyebrow')}
           </div>
           <div style={{ fontSize: 13, color: TEXT_2, marginBottom: 10, lineHeight: 1.55 }}>
             {emailSent
-              ? `Te mandamos las credenciales a ${email}. Revisá tu bandeja (y promociones por las dudas).`
-              : 'Anotá la contraseña temporal de acá abajo. No la vamos a volver a mostrar.'}
+              ? t('request.success.portal.emailSent').replace('{email}', email)
+              : t('request.success.portal.copyPassword')}
           </div>
           <div style={{ fontSize: 13, display: 'grid', gap: 6 }}>
-            <span><strong>Email:</strong> {email}</span>
+            <span><strong>{t('request.success.field.email')}:</strong> {email}</span>
             <span>
-              <strong>Contraseña:</strong>{' '}
+              <strong>{t('request.success.field.password')}:</strong>{' '}
               <span style={{ fontFamily: 'monospace', letterSpacing: '0.02em' }}>{initialPassword}</span>
             </span>
           </div>
@@ -2100,7 +1997,7 @@ function RequestSuccess({ state }: { state: SuccessState }) {
         className={`${s.btn} ${s.btnPrimary}`}
         style={{ justifyContent: 'center', padding: '12px 22px', fontSize: 13.5 }}
       >
-        Entrar al portal →
+        {t('request.success.enterPortal')} →
       </a>
     </div>
   );
@@ -2277,7 +2174,7 @@ const emptyBoxStyle: React.CSSProperties = {
 // already padded on both sides).
 const twoColLayout: React.CSSProperties = {
   display: 'grid',
-  gridTemplateColumns: 'minmax(220px, 280px) 1fr',
+  gridTemplateColumns: 'minmax(260px, 320px) 1fr',
   gap: 28,
   alignItems: 'start',
 };
