@@ -304,6 +304,7 @@ export function RequestPanel({
                     setSelected(card.unit);
                   }
                 }}
+                onScheduleInstead={() => setTab('schedule')}
               />
             ) : (
               <Step2Form
@@ -647,12 +648,14 @@ function Step1Selection({
   selected,
   selectedCardId,
   onToggle,
+  onScheduleInstead,
 }: {
   items: CatalogItem[];
   mode: RequestPanelMode;
   selected: ServiceUnit | '';
   selectedCardId: string;
   onToggle: (card: DisplayCard) => void;
+  onScheduleInstead: () => void;
 }) {
   const t = useT();
   // Build category groups with display cards. For each showcase entry, we
@@ -736,6 +739,58 @@ function Step1Selection({
           ))}
         </div>
       )}
+
+      {/* Soft escape hatch for visitors who aren't sure which service fits —
+          jumps them to the schedule tab so we capture the lead instead of
+          losing them at decision paralysis. */}
+      <div
+        style={{
+          marginTop: 20,
+          padding: '14px 18px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 12,
+          background: SURFACE,
+          border: `1px solid ${BORDER}`,
+          borderRadius: 10,
+          flexWrap: 'wrap',
+        }}
+      >
+        <span style={{ fontSize: 13, color: TEXT_2, letterSpacing: '-0.005em' }}>
+          {t('request.notSure.text')}
+        </span>
+        <button
+          type="button"
+          onClick={onScheduleInstead}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            background: '#fff',
+            border: `1px solid ${TEXT}`,
+            color: TEXT,
+            fontSize: 12.5,
+            fontWeight: 600,
+            cursor: 'pointer',
+            padding: '7px 14px',
+            borderRadius: 6,
+            letterSpacing: '-0.005em',
+            transition: 'background 120ms, color 120ms',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = TEXT;
+            e.currentTarget.style.color = '#fff';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = '#fff';
+            e.currentTarget.style.color = TEXT;
+          }}
+        >
+          <CalendarIcon />
+          {t('request.notSure.cta')}
+        </button>
+      </div>
     </div>
   );
 }
