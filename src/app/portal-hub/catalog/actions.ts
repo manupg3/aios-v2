@@ -41,7 +41,7 @@ const VALID_UNITS: ServiceUnit[] = [
 export async function requestService(
   unit: ServiceUnit,
   type: 'subscribe' | 'quote',
-  notes?: string,
+  details?: { need?: string; context?: string },
 ): Promise<RequestServiceState> {
   if (!VALID_UNITS.includes(unit)) {
     return { status: 'error', message: 'Servicio inválido' };
@@ -85,7 +85,9 @@ export async function requestService(
     unit,
     type,
     status: 'new' as const,
-    notes: notes?.trim() || null,
+    notes: null,
+    client_need: details?.need?.trim() || null,
+    client_context: details?.context?.trim() || null,
   };
   const { error } = await admin
     .from('service_requests')

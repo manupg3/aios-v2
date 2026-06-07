@@ -92,7 +92,9 @@ export async function submitKnownRequest(
     unit: input.unit,
     type: input.type,
     status: 'new' as const,
-    notes: input.notes?.trim() || null,
+    notes: null,
+    client_need: input.notes?.trim() || null,
+    client_context: null,
   };
   const { error } = await admin
     .from('service_requests')

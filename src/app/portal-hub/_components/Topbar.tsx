@@ -14,6 +14,7 @@ const LABELS: Record<string, string> = {
   'portal-hub': 'Mi Portal',
   services: 'Mis servicios',
   subscriptions: 'Suscripciones',
+  requests: 'Solicitudes',
   billing: 'Facturación',
   catalog: 'Catálogo Aios',
   profile: 'Perfil',

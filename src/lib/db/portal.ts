@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import type { ServiceRequest } from './admin-hub'
 import type { Invoice, Profile, Project, Subscription } from './types'
 
 async function requireUserId(): Promise<string | null> {
@@ -69,4 +70,20 @@ export async function getMyInvoices(): Promise<Invoice[]> {
     return []
   }
   return (data ?? []) as Invoice[]
+}
+
+export async function getMyServiceRequests(): Promise<ServiceRequest[]> {
+  const uid = await requireUserId()
+  if (!uid) return []
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('service_requests')
+    .select('*')
+    .eq('profile_id', uid)
+    .order('created_at', { ascending: false })
+  if (error) {
+    console.error('[portal] getMyServiceRequests:', error)
+    return []
+  }
+  return (data ?? []) as ServiceRequest[]
 }

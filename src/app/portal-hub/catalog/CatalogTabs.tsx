@@ -678,13 +678,8 @@ function CatalogItemDrawer({
     if (requested || contracted || pending) return;
     const need = requestNeed.trim();
     const context = requestContext.trim();
-    const notes = [
-      need ? `Necesidad: ${need}` : '',
-      context ? `Contexto: ${context}` : '',
-    ].filter(Boolean).join('\n\n') || undefined;
-
     startTransition(async () => {
-      const result = await requestService(item.unit, reqType, notes);
+      const result = await requestService(item.unit, reqType, { need, context });
       setState(result);
       if (result.status === 'success') {
         onRequested();

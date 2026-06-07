@@ -31,6 +31,14 @@ export type ServiceRequest = {
   type: ServiceRequestType;
   status: ServiceRequestStatus;
   notes: string | null;
+  client_need: string | null;
+  client_context: string | null;
+  quote_file_url: string | null;
+  quote_file_name: string | null;
+  admin_message: string | null;
+  meeting_url: string | null;
+  meeting_scheduled_at: string | null;
+  last_admin_action_at: string | null;
 };
 
 export type AdminClient = {
@@ -283,6 +291,42 @@ export async function updateServiceRequestStatus(id: string, status: ServiceRequ
   return { ok: true as const };
 }
 
+export async function updateServiceRequestFollowUp(
+  id: string,
+  input: {
+    quoteFileUrl?: string | null;
+    quoteFileName?: string | null;
+    adminMessage?: string | null;
+    meetingUrl?: string | null;
+    meetingScheduledAt?: string | null;
+  },
+) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!isAdminUser(user)) return { ok: false as const, error: 'No autorizado' };
+
+  const patch = {
+    quote_file_url: input.quoteFileUrl ?? null,
+    quote_file_name: input.quoteFileName ?? null,
+    admin_message: input.adminMessage ?? null,
+    meeting_url: input.meetingUrl ?? null,
+    meeting_scheduled_at: input.meetingScheduledAt || null,
+    last_admin_action_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('service_requests')
+    .update(patch as unknown as never)
+    .eq('id', id);
+  if (error) {
+    console.error('[admin-hub] updateServiceRequestFollowUp:', error);
+    return { ok: false as const, error: 'No pudimos guardar el seguimiento.' };
+  }
+  return { ok: true as const };
+}
+
 async function fulfillServiceRequest(admin: ReturnType<typeof createAdminClient>, id: string) {
   const { data, error } = await admin
     .from('service_requests')
@@ -354,7 +398,7 @@ async function fulfillServiceRequest(admin: ReturnType<typeof createAdminClient>
         status: 'discovery',
         health: 'on_track',
         progress: 0,
-        description: request.notes,
+        description: [request.client_need, request.client_context].filter(Boolean).join('\n\n') || request.notes,
         spent: 0,
       } as unknown as never);
     if (insertError) {

@@ -5,11 +5,12 @@ type Tone = 'green' | 'amber' | 'red' | 'blue' | 'purple' | 'gray';
 
 const TONE_BY_KEY: Record<string, Tone> = {
   active: 'green', paid: 'green', shipped: 'green', on_track: 'green',
-  in_progress: 'blue', review: 'blue', sent: 'blue',
-  discovery: 'purple', scheduled: 'purple',
+  won: 'green',
+  in_progress: 'blue', review: 'blue', sent: 'blue', contacted: 'blue',
+  discovery: 'purple', scheduled: 'purple', new: 'purple',
   paused: 'amber', on_hold: 'amber', at_risk: 'amber',
   draft: 'gray', lead: 'gray', void: 'gray',
-  churned: 'red', off_track: 'red', overdue: 'red', failed: 'red',
+  churned: 'red', off_track: 'red', overdue: 'red', failed: 'red', lost: 'red',
 };
 
 const TONE_CLASS: Record<Tone, string> = {
