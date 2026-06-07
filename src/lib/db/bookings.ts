@@ -309,7 +309,7 @@ function generateInitialPassword(): string {
  * exists; the lead can still create a portal account manually later.
  */
 export async function provisionLeadAccount(input: {
-  bookingId: string;
+  bookingId: string | null;
   clientName: string;
   clientEmail: string;
   company?: string | null;
@@ -396,12 +396,14 @@ export async function provisionLeadAccount(input: {
     }
 
     // Link the booking we just created to this profile.
-    const { error: linkErr } = await admin
-      .from('bookings')
-      .update({ profile_id: userId } as unknown as never)
-      .eq('id', input.bookingId);
-    if (linkErr) {
-      console.error('[provisionLeadAccount] booking link:', linkErr);
+    if (input.bookingId) {
+      const { error: linkErr } = await admin
+        .from('bookings')
+        .update({ profile_id: userId } as unknown as never)
+        .eq('id', input.bookingId);
+      if (linkErr) {
+        console.error('[provisionLeadAccount] booking link:', linkErr);
+      }
     }
   }
 

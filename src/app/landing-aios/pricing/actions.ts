@@ -73,10 +73,8 @@ export async function submitKnownRequest(
   }
 
   const origin = await portalOrigin();
-  // Provisioning doesn't need a real booking id; pass null and the helper
-  // will skip the booking-link step.
   const provision = await provisionLeadAccount({
-    bookingId: '00000000-0000-0000-0000-000000000000',
+    bookingId: null,
     clientName: input.clientName,
     clientEmail: email,
     company: input.company || null,

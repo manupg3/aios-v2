@@ -5,6 +5,7 @@ import { getAdminClient, ACCOUNT_STATUS_LABEL } from '@/lib/db/admin-hub';
 import { profileDisplayName } from '@/lib/db/types';
 import { fmtMoney, fmtDate, SERVICE_LABEL } from '../../_lib/format';
 import { StatusPill } from '../../_components/StatusPill';
+import { DeleteClientButton } from './DeleteClientButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +54,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
           {profile.contact_email && (
             <Link href={`mailto:${profile.contact_email}`} className={`${s.btn} ${s.btnPrimary}`}>Contactar</Link>
           )}
+          <DeleteClientButton id={profile.id} name={displayName} email={profile.contact_email} />
         </div>
       </div>
 

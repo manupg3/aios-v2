@@ -12,6 +12,9 @@ export async function changeRequestStatus(id: string, status: ServiceRequestStat
   const result = await updateServiceRequestStatus(id, status);
   if (result.ok) {
     revalidatePath('/requests');
+    revalidatePath('/clients');
+    revalidatePath('/projects');
+    revalidatePath('/billing');
   }
   return result;
 }

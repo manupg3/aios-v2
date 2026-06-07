@@ -1,4 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
+import { isAdminUser } from '@/lib/auth/admin';
 import type { AccountStatus, Invoice, Profile, Project, ServiceUnit, Subscription } from './types';
 import { profileDisplayName } from './types';
 
@@ -265,6 +267,11 @@ export async function countAdminInbox() {
 
 export async function updateServiceRequestStatus(id: string, status: ServiceRequestStatus) {
   const admin = createAdminClient();
+  if (status === 'won') {
+    const fulfilled = await fulfillServiceRequest(admin, id);
+    if (!fulfilled.ok) return fulfilled;
+  }
+
   const { error } = await admin
     .from('service_requests')
     .update({ status, updated_at: new Date().toISOString() } as unknown as never)
@@ -274,6 +281,182 @@ export async function updateServiceRequestStatus(id: string, status: ServiceRequ
     return { ok: false as const, error: error.message };
   }
   return { ok: true as const };
+}
+
+async function fulfillServiceRequest(admin: ReturnType<typeof createAdminClient>, id: string) {
+  const { data, error } = await admin
+    .from('service_requests')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[admin-hub] fulfill request lookup:', error);
+    return { ok: false as const, error: 'No pudimos leer la solicitud.' };
+  }
+  if (!data) return { ok: false as const, error: 'Solicitud no encontrada.' };
+
+  const request = data as ServiceRequest;
+  if (request.status === 'won') return { ok: true as const };
+  if (!request.profile_id) {
+    return {
+      ok: false as const,
+      error: 'La solicitud no tiene perfil App asociado. Creá o vinculá el cliente antes de ganarla.',
+    };
+  }
+
+  if (request.type === 'subscribe') {
+    const { data: existing, error: existingError } = await admin
+      .from('subscriptions')
+      .select('id')
+      .eq('profile_id', request.profile_id)
+      .eq('unit', request.unit)
+      .eq('status', 'active')
+      .limit(1);
+    if (existingError) {
+      console.error('[admin-hub] fulfill subscription lookup:', existingError);
+      return { ok: false as const, error: 'No pudimos revisar suscripciones existentes.' };
+    }
+    if (!existing || existing.length === 0) {
+      const { error: insertError } = await admin
+        .from('subscriptions')
+        .insert({
+          profile_id: request.profile_id,
+          unit: request.unit,
+          status: 'active',
+        } as unknown as never);
+      if (insertError) {
+        console.error('[admin-hub] fulfill subscription insert:', insertError);
+        return { ok: false as const, error: 'No pudimos crear la suscripción en App.' };
+      }
+    }
+    return { ok: true as const };
+  }
+
+  const { data: existing, error: existingError } = await admin
+    .from('projects')
+    .select('id')
+    .eq('profile_id', request.profile_id)
+    .eq('unit', request.unit)
+    .neq('status', 'shipped')
+    .limit(1);
+  if (existingError) {
+    console.error('[admin-hub] fulfill project lookup:', existingError);
+    return { ok: false as const, error: 'No pudimos revisar proyectos existentes.' };
+  }
+  if (!existing || existing.length === 0) {
+    const { error: insertError } = await admin
+      .from('projects')
+      .insert({
+        profile_id: request.profile_id,
+        name: serviceRequestProjectName(request),
+        unit: request.unit,
+        status: 'discovery',
+        health: 'on_track',
+        progress: 0,
+        description: request.notes,
+        spent: 0,
+      } as unknown as never);
+    if (insertError) {
+      console.error('[admin-hub] fulfill project insert:', insertError);
+      return { ok: false as const, error: 'No pudimos crear el proyecto en App.' };
+    }
+  }
+  return { ok: true as const };
+}
+
+function serviceRequestProjectName(request: ServiceRequest) {
+  const base = request.unit
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+  return `${base} · ${request.client_name ?? request.company ?? request.email}`;
+}
+
+export async function deleteAdminClient(id: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!isAdminUser(user)) {
+    return { ok: false as const, error: 'No autorizado' };
+  }
+
+  const admin = createAdminClient();
+  const { data: profile, error: profileError } = await admin
+    .from('profiles')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (profileError) {
+    console.error('[admin-hub] delete profile lookup:', profileError);
+    return { ok: false as const, error: 'No pudimos buscar el cliente.' };
+  }
+  if (!profile) {
+    return { ok: false as const, error: 'Cliente no encontrado.' };
+  }
+
+  const identities = await getAdminIdentitySet();
+  const typedProfile = profile as Profile;
+  const contactEmail = typedProfile.contact_email?.toLowerCase() ?? null;
+  if (identities.ids.has(id) || (contactEmail && identities.emails.has(contactEmail))) {
+    return { ok: false as const, error: 'No se puede borrar un usuario admin desde clientes.' };
+  }
+
+  const authUser = await findAuthUserByIdOrEmail(id, contactEmail);
+  const emails = new Set<string>();
+  if (contactEmail) emails.add(contactEmail);
+  if (authUser?.email) emails.add(authUser.email.toLowerCase());
+
+  const cleanupErrors: string[] = [];
+  const run = async (label: string, action: () => PromiseLike<{ error: { message: string } | null }>) => {
+    const { error } = await action();
+    if (error) {
+      console.error(`[admin-hub] delete ${label}:`, error);
+      cleanupErrors.push(label);
+    }
+  };
+
+  await run('service_requests profile', () => admin.from('service_requests').delete().eq('profile_id', id));
+  await run('bookings profile', () => admin.from('bookings').delete().eq('profile_id', id));
+  await run('client_logins user', () => admin.from('client_logins').delete().eq('user_id', id));
+
+  for (const email of emails) {
+    await run('service_requests email', () => admin.from('service_requests').delete().eq('email', email));
+    await run('bookings email', () => admin.from('bookings').delete().eq('client_email', email));
+    await run('client_logins email', () => admin.from('client_logins').delete().eq('email', email));
+    await run('leads email', () => admin.from('leads').delete().eq('email', email));
+  }
+
+  if (authUser?.id) {
+    const { error } = await admin.auth.admin.deleteUser(authUser.id);
+    if (error) {
+      console.error('[admin-hub] delete auth user:', error);
+      return { ok: false as const, error: 'No pudimos borrar el usuario Auth del cliente.' };
+    }
+  } else {
+    await run('profile', () => admin.from('profiles').delete().eq('id', id));
+  }
+
+  if (cleanupErrors.length > 0) {
+    return {
+      ok: false as const,
+      error: `El usuario fue eliminado, pero falló limpiar: ${cleanupErrors.join(', ')}.`,
+    };
+  }
+
+  return { ok: true as const };
+}
+
+async function findAuthUserByIdOrEmail(id: string, email: string | null) {
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (error) {
+    console.error('[admin-hub] auth lookup:', error);
+    return null;
+  }
+  return data.users.find((user) =>
+    user.id === id || (!!email && user.email?.toLowerCase() === email),
+  ) ?? null;
 }
 
 export const ACCOUNT_STATUS_LABEL: Record<AccountStatus, string> = {
