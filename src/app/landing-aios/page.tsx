@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Reveal } from './_components/Reveal';
 import { useLang, useT } from './_lib/i18n';
+import { PORTAL_SIGNUP_URL } from './_lib/links';
 import s from './landing-aios.module.css';
 
 const ArrowInCircle = ({ light = false }: { light?: boolean }) => (
@@ -106,7 +107,7 @@ function Hero() {
               <Link href="/agendar" className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
                 {t('common.bookCall')} <ArrowInCircle />
               </Link>
-              <Link href="/portal-hub/signup" className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
+              <Link href={PORTAL_SIGNUP_URL} className={`${s.btn} ${s.btnGhost} ${s.btnLg}`}>
                 {t('common.createFreeAccount')}
               </Link>
             </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLang, useT } from '../_lib/i18n';
+import { PORTAL_LOGIN_URL } from '../_lib/links';
 import s from '../landing-aios.module.css';
 
 /**
@@ -253,7 +254,7 @@ export default function Nav() {
               aria-pressed={lang === 'en'}
             >EN</button>
           </div>
-          <Link href="/portal-hub/login" className={s.navLink}>{t('nav.login')}</Link>
+          <Link href={PORTAL_LOGIN_URL} className={s.navLink}>{t('nav.login')}</Link>
           <Link href="/agendar" className={`${s.btn} ${s.btnPrimary}`}>{t('nav.book')}</Link>
         </div>
       </div>
