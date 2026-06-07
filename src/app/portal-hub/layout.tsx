@@ -5,9 +5,10 @@ import s from './portal-hub.module.css';
 import { ThemeShell } from './_components/ThemeShell';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
-import { getMyProfile } from '@/lib/db/portal';
+import { getMyProfile, getMyServiceRequests } from '@/lib/db/portal';
 import { profileDisplayName } from '@/lib/db/types';
 import type { Notification } from '../admin-hub/_lib/types';
+import { SERVICE_LABEL } from '../admin-hub/_lib/format';
 
 export const metadata: Metadata = {
   title: 'Aios · Portal',
@@ -23,8 +24,6 @@ const AUTH_PATHS = [
 ];
 const ONBOARDING_PATH = '/portal-hub/onboarding';
 const ONBOARDING_BYPASS_PATHS = ['/portal-hub/reset-password'];
-
-const EMPTY_NOTIFICATIONS: Notification[] = [];
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const h = await headers();
@@ -53,6 +52,30 @@ export default async function PortalLayout({ children }: { children: React.React
     return <ThemeShell>{children}</ThemeShell>;
   }
 
+  const requests = await getMyServiceRequests();
+  const requestNotifications = requests
+    .filter((request) =>
+      !!request.last_admin_action_at &&
+      (!!request.quote_file_url || !!request.admin_message || !!request.meeting_url),
+    )
+    .map((request): Notification => ({
+      id: `service-request-${request.id}`,
+      title: 'Respuesta a tu solicitud',
+      body: `${SERVICE_LABEL[request.unit] ?? request.unit}: ${
+        request.quote_file_url
+          ? 'presupuesto disponible'
+          : request.meeting_url
+            ? 'reunión propuesta'
+            : 'mensaje del equipo Aios'
+      }`,
+      audience: 'client',
+      clientId: request.profile_id ?? undefined,
+      channel: 'in_app',
+      status: 'sent',
+      createdAt: request.created_at,
+      sentAt: request.last_admin_action_at ?? request.updated_at,
+    }));
+
   const displayName = profile ? profileDisplayName(profile) : 'Cliente';
   const displayEmail = profile?.contact_email ?? '';
 
@@ -61,7 +84,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <div className={s.shell}>
         <Sidebar clientName={displayName} clientEmail={displayEmail} />
         <div className={s.main}>
-          <Topbar updates={EMPTY_NOTIFICATIONS} notifications={EMPTY_NOTIFICATIONS} />
+          <Topbar updates={requestNotifications} notifications={requestNotifications} />
           <div className={s.content}>{children}</div>
         </div>
       </div>

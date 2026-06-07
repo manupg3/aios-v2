@@ -1779,6 +1779,30 @@
   margin: 0;
 }
 
+.requestDetailRow {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.requestDetailRow:last-child {
+  border-bottom: none;
+}
+
+.requestDetailRow span {
+  color: var(--text-3);
+}
+
+.requestDetailRow strong {
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
 .drawerList {
   list-style: none;
   padding: 0;
