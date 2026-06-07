@@ -1621,7 +1621,10 @@
   border-radius: 10px;
   background: var(--surface-2);
   cursor: pointer;
-  transition: background 80ms, border-color 80ms;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  transition: background 80ms, border-color 80ms, transform 80ms;
 }
 
 .paymentMethodCard:hover {
@@ -1629,14 +1632,23 @@
   border-color: var(--border-2);
 }
 
-.paymentMethodCard input {
-  grid-column: 3;
-  grid-row: 1;
-  width: 16px;
-  height: 16px;
-  margin: 2px 0 0;
-  accent-color: var(--accent);
-  cursor: pointer;
+.paymentMethodCard:active {
+  transform: translateY(1px);
+}
+
+.paymentMethodCard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.paymentMethodCardConnected {
+  border-color: rgba(76, 183, 130, 0.45);
+  background: rgba(76, 183, 130, 0.06);
+}
+
+.paymentMethodCardConnected:hover {
+  border-color: rgba(76, 183, 130, 0.65);
+  background: rgba(76, 183, 130, 0.10);
 }
 
 .paymentMethodIcon {
@@ -1673,9 +1685,29 @@
 
 .paymentMethodStatus {
   grid-column: 2 / 4;
-  color: var(--green);
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.paymentMethodStatus[data-state='available'] {
+  color: var(--accent);
+}
+
+.paymentMethodStatus[data-state='connected'] {
+  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.paymentMethodStatus[data-state='connected']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(76, 183, 130, 0.20);
 }
 
 @media (max-width: 760px) {

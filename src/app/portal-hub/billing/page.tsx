@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import s from '../portal-hub.module.css';
-import { getMyInvoices } from '@/lib/db/portal';
+import { getMyInvoices, getMyPaymentIntegrations } from '@/lib/db/portal';
 import { fmtDate, fmtMoney } from '../../admin-hub/_lib/format';
 import { StatusPill } from '../_components/StatusPill';
 import { Reveal } from '../_components/Reveal';
+import { PaymentMethodsList } from './_components/PaymentMethodsList';
 
 type BillingTab = 'billing' | 'payment-methods';
 
@@ -173,62 +174,20 @@ export default async function PortalBillingPage({
   );
 }
 
-function PaymentMethodsTab() {
-  const methods = [
-    {
-      id: 'mercado-pago',
-      name: 'Mercado Pago',
-      meta: 'Tarjetas locales, dinero en cuenta y pagos en Argentina.',
-      status: 'Disponible',
-      accent: '#00a6ff',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M7 11c1.5-1.5 3-1.5 4.5 0l1 1c1.5 1.5 3 1.5 4.5 0" />
-          <path d="M3 9.5C5.5 5 18.5 5 21 9.5" />
-          <path d="M5 14c2.5 4 11.5 4 14 0" />
-        </svg>
-      ),
-    },
-    {
-      id: 'stripe',
-      name: 'Stripe',
-      meta: 'Tarjetas internacionales, suscripciones y pagos en USD.',
-      status: 'Disponible',
-      accent: '#635bff',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="M3 10h18" />
-          <path d="M7 15h4" />
-        </svg>
-      ),
-    },
-  ];
-
+async function PaymentMethodsTab() {
+  const connected = await getMyPaymentIntegrations();
   return (
     <Reveal variant="fadeUp" delay={2}>
       <div className={s.panel}>
         <div className={s.panelHead}>
           <div>
             <h2 className={s.panelTitle}>Medios de pago</h2>
-            <span className={s.panelSub}>Elegí qué procesadores querés usar para tus pagos</span>
+            <span className={s.panelSub}>
+              Tocá un procesador para conectarlo y empezar a cobrar con él
+            </span>
           </div>
         </div>
-        <div className={s.paymentMethodGrid}>
-          {methods.map((method) => (
-            <label key={method.id} className={s.paymentMethodCard}>
-              <input type="checkbox" name="payment-method" value={method.id} defaultChecked />
-              <span className={s.paymentMethodIcon} style={{ background: method.accent }}>
-                {method.icon}
-              </span>
-              <span className={s.paymentMethodBody}>
-                <span className={s.paymentMethodName}>{method.name}</span>
-                <span className={s.paymentMethodMeta}>{method.meta}</span>
-              </span>
-              <span className={s.paymentMethodStatus}>{method.status}</span>
-            </label>
-          ))}
-        </div>
+        <PaymentMethodsList connected={connected} />
       </div>
     </Reveal>
   );

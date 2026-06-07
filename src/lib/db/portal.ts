@@ -72,6 +72,23 @@ export async function getMyInvoices(): Promise<Invoice[]> {
   return (data ?? []) as Invoice[]
 }
 
+export type PaymentProvider = 'mercado_pago' | 'stripe'
+
+export async function getMyPaymentIntegrations(): Promise<PaymentProvider[]> {
+  const uid = await requireUserId()
+  if (!uid) return []
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('payment_integrations')
+    .select('provider')
+    .eq('profile_id', uid)
+  if (error) {
+    console.error('[portal] getMyPaymentIntegrations:', error)
+    return []
+  }
+  return (data ?? []).map((r) => (r as { provider: PaymentProvider }).provider)
+}
+
 export async function getMyServiceRequests(): Promise<ServiceRequest[]> {
   const uid = await requireUserId()
   if (!uid) return []
