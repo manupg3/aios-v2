@@ -1,8 +1,13 @@
 import s from '../portal-hub.module.css';
 import { Reveal } from '../_components/Reveal';
-import { BOOKING_URL } from '../_lib/links';
+import { BookConsultingDrawer } from './_components/BookConsultingDrawer';
+import { getAvailableSlots, BOOKING_TZ } from '@/lib/db/bookings';
+import { getMyProfile } from '@/lib/db/portal';
+import { createClient } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Aios · Portal · Consultoría gratuita' };
+
+const DAYS_AHEAD = 14;
 
 const STEPS = [
   {
@@ -26,7 +31,27 @@ const EXPECTATIONS = [
   'Sin pitch comercial: si no podemos ayudarte, te lo decimos',
 ];
 
-export default function ConsultingPage() {
+export default async function ConsultingPage() {
+  const now = new Date();
+  const from = new Date(now);
+  from.setUTCHours(0, 0, 0, 0);
+  from.setUTCDate(from.getUTCDate() + 1);
+  const to = new Date(from);
+  to.setUTCDate(to.getUTCDate() + DAYS_AHEAD);
+
+  const [slots, profile, supabase] = await Promise.all([
+    getAvailableSlots(from, to, 60),
+    getMyProfile(),
+    createClient(),
+  ]);
+  const { data: { user } } = await supabase.auth.getUser();
+  const clientEmail = user?.email ?? '';
+  const clientName =
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim() ||
+    profile?.company_name ||
+    clientEmail.split('@')[0] ||
+    'Tu cuenta';
+
   return (
     <>
       <Reveal variant="fadeUp" delay={0}>
@@ -38,9 +63,12 @@ export default function ConsultingPage() {
             </p>
           </div>
           <div className={s.pageHeadActions}>
-            <a href={BOOKING_URL} className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
-              Agendar consultoría
-            </a>
+            <BookConsultingDrawer
+              slots={slots}
+              tz={BOOKING_TZ}
+              clientName={clientName}
+              clientEmail={clientEmail}
+            />
           </div>
         </header>
       </Reveal>
@@ -157,9 +185,13 @@ export default function ConsultingPage() {
               <h2 className={s.panelTitle}>¿Listo para hablar?</h2>
               <span className={s.panelSub}>Reservá el horario que mejor te quede.</span>
             </div>
-            <a href={BOOKING_URL} className={`${s.btn} ${s.btnPrimary} ${s.btnLg}`}>
-              Agendar consultoría gratis
-            </a>
+            <BookConsultingDrawer
+              slots={slots}
+              tz={BOOKING_TZ}
+              clientName={clientName}
+              clientEmail={clientEmail}
+              triggerLabel="Agendar consultoría gratis"
+            />
           </div>
         </div>
       </Reveal>
