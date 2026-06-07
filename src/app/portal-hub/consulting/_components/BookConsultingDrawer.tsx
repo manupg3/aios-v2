@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import s from '../../portal-hub.module.css';
 import { bookConsultingSlot, type BookConsultingState } from '../actions';
 import type { AvailableSlot } from '@/lib/db/bookings';
@@ -89,19 +90,9 @@ export function BookConsultingDrawer({
 
   const slotsForDay = grouped.find(([d]) => d === activeDay)?.[1] ?? [];
 
-  return (
+  const drawer = open ? (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={triggerClassName ?? `${s.btn} ${s.btnPrimary} ${s.btnLg}`}
-      >
-        {triggerLabel}
-      </button>
-
-      {open && (
-        <>
-          <div className={s.drawerOverlay} onClick={close} aria-hidden="true" />
+      <div className={s.drawerOverlay} onClick={close} aria-hidden="true" />
           <aside
             className={s.drawerPanel}
             role="dialog"
@@ -382,9 +373,20 @@ export function BookConsultingDrawer({
                 </div>
               </div>
             )}
-          </aside>
-        </>
-      )}
+      </aside>
+    </>
+  ) : null;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={triggerClassName ?? `${s.btn} ${s.btnPrimary} ${s.btnLg}`}
+      >
+        {triggerLabel}
+      </button>
+      {drawer && typeof document !== 'undefined' ? createPortal(drawer, document.body) : null}
     </>
   );
 }
