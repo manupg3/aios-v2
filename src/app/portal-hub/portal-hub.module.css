@@ -490,6 +490,42 @@
   font-size: 13px;
 }
 
+.segmentTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.segmentTab {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 80ms, color 80ms;
+}
+
+.segmentTab:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.segmentTabActive {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
 /* ----------------------------------------- KPI grid */
 
 .kpiGrid {
@@ -576,6 +612,7 @@
 
 .table tbody tr:last-child { border-bottom: none; }
 .table tbody tr:hover { background: var(--surface-2); }
+.table tbody tr.tableRowActive { background: var(--accent-soft); }
 
 .table tbody td {
   padding: 12px 18px;
@@ -1550,6 +1587,11 @@
   box-shadow: var(--shadow);
 }
 
+.invoiceCardActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft), var(--shadow);
+}
+
 .invoiceCardNum { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
 .invoiceCardAmount {
   font-family: 'Inter Tight', var(--font-inter-tight), inherit;
@@ -1560,6 +1602,95 @@
 
 .invoiceCardConcept { font-size: 12px; color: var(--text-2); }
 .invoiceCardFoot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+
+.paymentMethodGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px;
+}
+
+.paymentMethodCard {
+  min-height: 112px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background 80ms, border-color 80ms;
+}
+
+.paymentMethodCard:hover {
+  background: var(--surface-3);
+  border-color: var(--border-2);
+}
+
+.paymentMethodCard input {
+  grid-column: 3;
+  grid-row: 1;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.paymentMethodIcon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+}
+
+.paymentMethodBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paymentMethodName {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.paymentMethodMeta {
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.paymentMethodStatus {
+  grid-column: 2 / 4;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .paymentMethodGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .segmentTabs {
+    width: 100%;
+  }
+
+  .segmentTab {
+    flex: 1;
+  }
+}
 
 /* ----------------------------------------- Entry animations */
 

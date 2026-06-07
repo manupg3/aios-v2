@@ -5,6 +5,15 @@ export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'void';
 export type ServiceUnit = 'agents' | 'automations' | 'ai_apps' | 'products' | 'consulting' | 'web';
 export type NotificationChannel = 'in_app' | 'email';
 export type NotificationStatus = 'draft' | 'scheduled' | 'sent' | 'failed';
+export type NotificationKind =
+  | 'request_response'
+  | 'project_update'
+  | 'subscription_active'
+  | 'billing_invoice'
+  | 'billing_overdue'
+  | 'billing_payment_failed'
+  | 'payment_methods'
+  | 'catalog_new_service';
 
 export type Client = {
   id: string;
@@ -56,6 +65,9 @@ export type Notification = {
   title: string;
   body: string;
   href?: string;
+  kind?: NotificationKind;
+  entityId?: string;
+  serviceUnit?: string;
   audience: 'all' | 'client';
   clientId?: string;
   channel: NotificationChannel;

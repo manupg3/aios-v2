@@ -7,6 +7,7 @@ import s from '../portal-hub.module.css';
 import { useTheme } from './ThemeShell';
 import type { Notification } from '../../admin-hub/_lib/types';
 import { fmtRelative } from '../../admin-hub/_lib/format';
+import { resolveNotificationHref } from '../_lib/notification-routing';
 
 type DrawerKind = 'updates' | 'notifications';
 
@@ -218,6 +219,7 @@ function Drawer({
 }
 
 function DrawerItem({ item, onClose }: { item: Notification; onClose: () => void }) {
+  const href = resolveNotificationHref(item);
   const content = (
     <>
       <span className={s.drawerItemDot} />
@@ -233,9 +235,9 @@ function DrawerItem({ item, onClose }: { item: Notification; onClose: () => void
     </>
   );
 
-  if (item.href) {
+  if (href) {
     return (
-      <Link href={item.href} className={s.drawerItem} onClick={onClose}>
+      <Link href={href} className={s.drawerItem} onClick={onClose}>
         {content}
       </Link>
     );

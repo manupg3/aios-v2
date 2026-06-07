@@ -1,10 +1,20 @@
+import Link from 'next/link';
 import s from '../portal-hub.module.css';
 import { getMyInvoices } from '@/lib/db/portal';
 import { fmtDate, fmtMoney } from '../../admin-hub/_lib/format';
 import { StatusPill } from '../_components/StatusPill';
 import { Reveal } from '../_components/Reveal';
 
-export default async function PortalBillingPage() {
+type BillingTab = 'billing' | 'payment-methods';
+
+export default async function PortalBillingPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string; invoice?: string }>;
+}) {
+  const params = await searchParams;
+  const activeTab: BillingTab = params?.tab === 'payment-methods' ? 'payment-methods' : 'billing';
+  const selectedInvoiceId = params?.invoice ?? null;
   const invoices = await getMyInvoices();
   const pending = invoices.filter((i) => i.status === 'sent' || i.status === 'overdue');
   const paid = invoices.filter((i) => i.status === 'paid');
@@ -26,7 +36,30 @@ export default async function PortalBillingPage() {
         </header>
       </Reveal>
 
-      {invoices.length === 0 ? (
+      <Reveal variant="fadeUp" delay={1}>
+        <div className={s.segmentTabs} role="tablist" aria-label="Facturación">
+          <Link
+            href="/billing"
+            className={`${s.segmentTab} ${activeTab === 'billing' ? s.segmentTabActive : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'billing'}
+          >
+            Facturación
+          </Link>
+          <Link
+            href="/billing?tab=payment-methods"
+            className={`${s.segmentTab} ${activeTab === 'payment-methods' ? s.segmentTabActive : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'payment-methods'}
+          >
+            Medios de pago
+          </Link>
+        </div>
+      </Reveal>
+
+      {activeTab === 'payment-methods' ? (
+        <PaymentMethodsTab />
+      ) : invoices.length === 0 ? (
         <Reveal variant="fadeUp" delay={1}>
           <div
             style={{
@@ -81,7 +114,7 @@ export default async function PortalBillingPage() {
               <div className={s.invoiceCardRow}>
                 {pending.map((i, idx) => (
                   <Reveal key={i.id} variant="scaleIn" delay={(6 + Math.min(idx, 2)) as 6 | 7 | 8}>
-                    <div className={s.invoiceCard}>
+                    <div className={`${s.invoiceCard} ${selectedInvoiceId === i.id ? s.invoiceCardActive : ''}`}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <span className={s.invoiceCardNum}>{i.number}</span>
                         <StatusPill status={i.status} />
@@ -120,7 +153,7 @@ export default async function PortalBillingPage() {
                   </thead>
                   <tbody>
                     {invoices.map((inv) => (
-                      <tr key={inv.id}>
+                      <tr key={inv.id} className={selectedInvoiceId === inv.id ? s.tableRowActive : undefined}>
                         <td>{inv.number}</td>
                         <td className={s.muted}>{inv.concept}</td>
                         <td className={s.muted}>{fmtDate(inv.issued_at)}</td>
@@ -137,5 +170,66 @@ export default async function PortalBillingPage() {
         </>
       )}
     </>
+  );
+}
+
+function PaymentMethodsTab() {
+  const methods = [
+    {
+      id: 'mercado-pago',
+      name: 'Mercado Pago',
+      meta: 'Tarjetas locales, dinero en cuenta y pagos en Argentina.',
+      status: 'Disponible',
+      accent: '#00a6ff',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 11c1.5-1.5 3-1.5 4.5 0l1 1c1.5 1.5 3 1.5 4.5 0" />
+          <path d="M3 9.5C5.5 5 18.5 5 21 9.5" />
+          <path d="M5 14c2.5 4 11.5 4 14 0" />
+        </svg>
+      ),
+    },
+    {
+      id: 'stripe',
+      name: 'Stripe',
+      meta: 'Tarjetas internacionales, suscripciones y pagos en USD.',
+      status: 'Disponible',
+      accent: '#635bff',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 10h18" />
+          <path d="M7 15h4" />
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <Reveal variant="fadeUp" delay={2}>
+      <div className={s.panel}>
+        <div className={s.panelHead}>
+          <div>
+            <h2 className={s.panelTitle}>Medios de pago</h2>
+            <span className={s.panelSub}>Elegí qué procesadores querés usar para tus pagos</span>
+          </div>
+        </div>
+        <div className={s.paymentMethodGrid}>
+          {methods.map((method) => (
+            <label key={method.id} className={s.paymentMethodCard}>
+              <input type="checkbox" name="payment-method" value={method.id} defaultChecked />
+              <span className={s.paymentMethodIcon} style={{ background: method.accent }}>
+                {method.icon}
+              </span>
+              <span className={s.paymentMethodBody}>
+                <span className={s.paymentMethodName}>{method.name}</span>
+                <span className={s.paymentMethodMeta}>{method.meta}</span>
+              </span>
+              <span className={s.paymentMethodStatus}>{method.status}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    </Reveal>
   );
 }

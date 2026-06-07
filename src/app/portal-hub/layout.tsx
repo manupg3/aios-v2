@@ -5,7 +5,7 @@ import s from './portal-hub.module.css';
 import { ThemeShell } from './_components/ThemeShell';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
-import { getMyProfile, getMyProjects, getMyServiceRequests, getMySubscriptions } from '@/lib/db/portal';
+import { getMyInvoices, getMyProfile, getMyProjects, getMyServiceRequests, getMySubscriptions } from '@/lib/db/portal';
 import { profileDisplayName } from '@/lib/db/types';
 import type { Notification } from '../admin-hub/_lib/types';
 import { SERVICE_LABEL, STATUS_LABEL } from '../admin-hub/_lib/format';
@@ -52,10 +52,11 @@ export default async function PortalLayout({ children }: { children: React.React
     return <ThemeShell>{children}</ThemeShell>;
   }
 
-  const [requests, projects, subscriptions] = await Promise.all([
+  const [requests, projects, subscriptions, invoices] = await Promise.all([
     getMyServiceRequests(),
     getMyProjects(),
     getMySubscriptions(),
+    getMyInvoices(),
   ]);
 
   const projectUpdates = projects
@@ -64,7 +65,9 @@ export default async function PortalLayout({ children }: { children: React.React
       id: `project-${project.id}`,
       title: project.name,
       body: `${SERVICE_LABEL[project.unit] ?? project.unit}: ${project.progress}% · ${STATUS_LABEL[project.status] ?? project.status}`,
-      href: '/services',
+      kind: 'project_update',
+      entityId: project.id,
+      serviceUnit: project.unit,
       audience: 'client',
       clientId: project.profile_id,
       channel: 'in_app',
@@ -79,7 +82,9 @@ export default async function PortalLayout({ children }: { children: React.React
       id: `subscription-${subscription.id}`,
       title: SERVICE_LABEL[subscription.unit] ?? subscription.unit,
       body: 'Suscripción activa',
-      href: '/subscriptions',
+      kind: 'subscription_active',
+      entityId: subscription.id,
+      serviceUnit: subscription.unit,
       audience: 'client',
       clientId: subscription.profile_id,
       channel: 'in_app',
@@ -107,7 +112,9 @@ export default async function PortalLayout({ children }: { children: React.React
             ? 'reunión propuesta'
             : 'mensaje del equipo Aios'
       }`,
-      href: `/requests?request=${request.id}&view=response`,
+      kind: 'request_response',
+      entityId: request.id,
+      serviceUnit: request.unit,
       audience: 'client',
       clientId: request.profile_id ?? undefined,
       channel: 'in_app',
@@ -115,6 +122,26 @@ export default async function PortalLayout({ children }: { children: React.React
       createdAt: request.created_at,
       sentAt: request.last_admin_action_at ?? request.updated_at,
     }));
+
+  const billingNotifications = invoices
+    .filter((invoice) => invoice.status === 'overdue' || invoice.status === 'sent')
+    .map((invoice): Notification => ({
+      id: `invoice-${invoice.id}`,
+      title: invoice.status === 'overdue' ? 'Pago vencido' : 'Factura pendiente',
+      body: `${invoice.number}: ${invoice.concept}`,
+      kind: invoice.status === 'overdue' ? 'billing_overdue' : 'billing_invoice',
+      entityId: invoice.id,
+      audience: 'client',
+      clientId: invoice.profile_id,
+      channel: 'in_app',
+      status: 'sent',
+      createdAt: invoice.created_at,
+      sentAt: invoice.status === 'overdue' ? invoice.due_at : invoice.issued_at,
+    }));
+
+  const notifications = [...requestNotifications, ...billingNotifications]
+    .sort((a, b) => new Date(b.sentAt ?? b.createdAt).getTime() - new Date(a.sentAt ?? a.createdAt).getTime())
+    .slice(0, 10);
 
   const displayName = profile ? profileDisplayName(profile) : 'Cliente';
   const displayEmail = profile?.contact_email ?? '';
@@ -124,7 +151,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <div className={s.shell}>
         <Sidebar clientName={displayName} clientEmail={displayEmail} />
         <div className={s.main}>
-          <Topbar updates={portalUpdates} notifications={requestNotifications} />
+          <Topbar updates={portalUpdates} notifications={notifications} />
           <div className={s.content}>{children}</div>
         </div>
       </div>
