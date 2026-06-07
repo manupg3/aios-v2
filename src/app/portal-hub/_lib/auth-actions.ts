@@ -90,7 +90,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
 
   // Now sign in to put the session cookies on the browser.
   const supabase = await createClient()
-  const { error: signInError } = await supabase.auth.signInWithPassword({
+  const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   })
@@ -101,6 +101,12 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
       message: 'Cuenta creada. Iniciá sesión para continuar.',
     }
   }
+  await recordLogin({
+    email: parsed.data.email,
+    userId: signInData.user?.id ?? null,
+    method: 'password',
+    success: true,
+  })
 
   redirect('/onboarding')
 }

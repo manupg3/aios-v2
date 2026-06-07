@@ -42,7 +42,13 @@ export async function recordLogin(input: {
   failureReason?: string;
 }) {
   const { ip, userAgent } = await captureRequestMeta();
-  const admin = createAdminClient();
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (error) {
+    console.error('[recordLogin] admin client unavailable', error);
+    return;
+  }
   const payload = {
     email: input.email.toLowerCase(),
     user_id: input.userId ?? null,
@@ -64,22 +70,69 @@ export async function listClientLogins(limit = 200): Promise<ClientLoginWithProf
   const admin = createAdminClient();
   const { data, error } = await admin
     .from('client_logins')
-    .select(
-      'id, created_at, user_id, email, method, success, failure_reason, ip_address, user_agent, profile:profiles(first_name, last_name, company_name)',
-    )
+    .select('id, created_at, user_id, email, method, success, failure_reason, ip_address, user_agent')
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) {
     console.error('[listClientLogins]', error);
     return [];
   }
-  type Row = ClientLogin & {
-    profile: { first_name: string | null; last_name: string | null; company_name: string | null } | null;
-  };
-  return ((data ?? []) as unknown as Row[]).map((row) => ({
-    ...row,
-    profile_first_name: row.profile?.first_name ?? null,
-    profile_last_name: row.profile?.last_name ?? null,
-    profile_company_name: row.profile?.company_name ?? null,
-  }));
+
+  const rows = (data ?? []) as unknown as ClientLogin[];
+  const userIds = Array.from(new Set(rows.map((row) => row.user_id).filter((id): id is string => !!id)));
+  const emails = Array.from(new Set(rows.map((row) => row.email.toLowerCase())));
+  const profileById = new Map<string, ProfileLookup>();
+  const profileByEmail = new Map<string, ProfileLookup>();
+
+  if (userIds.length > 0) {
+    const { data: profiles, error: profileError } = await admin
+      .from('profiles')
+      .select('id, contact_email, first_name, last_name, company_name')
+      .in('id', userIds);
+    if (profileError) {
+      console.error('[listClientLogins] profiles by id', profileError);
+    } else {
+      for (const profile of (profiles ?? []) as unknown as ProfileLookup[]) {
+        profileById.set(profile.id, profile);
+        if (profile.contact_email) profileByEmail.set(profile.contact_email.toLowerCase(), profile);
+      }
+    }
+  }
+
+  const missingEmails = emails.filter((email) => !profileByEmail.has(email));
+  if (missingEmails.length > 0) {
+    const { data: profiles, error: profileError } = await admin
+      .from('profiles')
+      .select('id, contact_email, first_name, last_name, company_name')
+      .in('contact_email', missingEmails);
+    if (profileError) {
+      console.error('[listClientLogins] profiles by email', profileError);
+    } else {
+      for (const profile of (profiles ?? []) as unknown as ProfileLookup[]) {
+        profileById.set(profile.id, profile);
+        if (profile.contact_email) profileByEmail.set(profile.contact_email.toLowerCase(), profile);
+      }
+    }
+  }
+
+  return rows.map((row) => {
+    const profile =
+      (row.user_id ? profileById.get(row.user_id) : null) ??
+      profileByEmail.get(row.email.toLowerCase()) ??
+      null;
+    return {
+      ...row,
+      profile_first_name: profile?.first_name ?? null,
+      profile_last_name: profile?.last_name ?? null,
+      profile_company_name: profile?.company_name ?? null,
+    };
+  });
 }
+
+type ProfileLookup = {
+  id: string;
+  contact_email: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  company_name: string | null;
+};
