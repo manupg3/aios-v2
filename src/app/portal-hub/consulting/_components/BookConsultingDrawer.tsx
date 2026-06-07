@@ -4,6 +4,7 @@ import { useActionState, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import s from '../../portal-hub.module.css';
 import { bookConsultingSlot, type BookConsultingState } from '../actions';
+import { useTheme } from '../../_components/ThemeShell';
 import type { AvailableSlot } from '@/lib/db/bookings';
 
 type Props = {
@@ -52,6 +53,7 @@ export function BookConsultingDrawer({
   clientName,
   clientEmail,
 }: Props) {
+  const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(bookConsultingSlot, INITIAL);
   const [selectedSlot, setSelectedSlot] = useState('');
@@ -91,7 +93,7 @@ export function BookConsultingDrawer({
   const slotsForDay = grouped.find(([d]) => d === activeDay)?.[1] ?? [];
 
   const drawer = open ? (
-    <>
+    <div className={s.themeScope} data-theme={theme}>
       <div className={s.drawerOverlay} onClick={close} aria-hidden="true" />
           <aside
             className={s.drawerPanel}
@@ -374,7 +376,7 @@ export function BookConsultingDrawer({
               </div>
             )}
       </aside>
-    </>
+    </div>
   ) : null;
 
   return (
