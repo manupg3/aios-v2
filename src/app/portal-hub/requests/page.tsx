@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import s from '../portal-hub.module.css';
 import { getMyServiceRequests } from '@/lib/db/portal';
 import { SERVICE_LABEL } from '../../admin-hub/_lib/format';
@@ -20,7 +21,9 @@ export default async function RequestsPage() {
         </div>
       </header>
 
-      <RequestsClient requests={requests} serviceLabels={SERVICE_LABEL} />
+      <Suspense fallback={null}>
+        <RequestsClient requests={requests} serviceLabels={SERVICE_LABEL} />
+      </Suspense>
     </>
   );
 }

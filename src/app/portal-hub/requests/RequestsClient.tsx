@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { ServiceRequest } from '@/lib/db/admin-hub';
 import s from '../portal-hub.module.css';
 import { fmtDate } from '../../admin-hub/_lib/format';
@@ -16,7 +17,23 @@ export function RequestsClient({
   requests: ServiceRequest[];
   serviceLabels: Record<string, string>;
 }) {
-  const [drawer, setDrawer] = useState<{ kind: DrawerKind; request: ServiceRequest } | null>(null);
+  const searchParams = useSearchParams();
+  const [manualDrawer, setManualDrawer] = useState<{ kind: DrawerKind; request: ServiceRequest } | null>(null);
+  const [dismissedDeepLink, setDismissedDeepLink] = useState<string | null>(null);
+
+  const deepLinkRequestId = searchParams.get('request');
+  const deepLinkView = searchParams.get('view');
+  const deepLinkRequest =
+    deepLinkRequestId && deepLinkView === 'response' && dismissedDeepLink !== deepLinkRequestId
+      ? requests.find((item) => item.id === deepLinkRequestId)
+      : null;
+
+  const drawer = manualDrawer ?? (deepLinkRequest ? { kind: 'response' as const, request: deepLinkRequest } : null);
+
+  const closeDrawer = () => {
+    setManualDrawer(null);
+    if (deepLinkRequestId) setDismissedDeepLink(deepLinkRequestId);
+  };
 
   return (
     <>
@@ -42,12 +59,12 @@ export function RequestsClient({
                 </td>
                 <td><StatusPill status={request.status} /></td>
                 <td>
-                  <button type="button" className={s.btnGhost} onClick={() => setDrawer({ kind: 'sent', request })}>
+                  <button type="button" className={s.btnGhost} onClick={() => setManualDrawer({ kind: 'sent', request })}>
                     Ver detalle
                   </button>
                 </td>
                 <td>
-                  <button type="button" className={s.btnGhost} onClick={() => setDrawer({ kind: 'response', request })}>
+                  <button type="button" className={s.btnGhost} onClick={() => setManualDrawer({ kind: 'response', request })}>
                     {hasResponse(request) ? 'Ver respuesta' : 'Pendiente'}
                   </button>
                 </td>
@@ -70,7 +87,7 @@ export function RequestsClient({
           kind={drawer.kind}
           request={drawer.request}
           serviceLabel={serviceLabels[drawer.request.unit] ?? drawer.request.unit}
-          onClose={() => setDrawer(null)}
+          onClose={closeDrawer}
         />
       )}
     </>

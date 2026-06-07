@@ -5,10 +5,10 @@ import s from './portal-hub.module.css';
 import { ThemeShell } from './_components/ThemeShell';
 import { Sidebar } from './_components/Sidebar';
 import { Topbar } from './_components/Topbar';
-import { getMyProfile, getMyServiceRequests } from '@/lib/db/portal';
+import { getMyProfile, getMyProjects, getMyServiceRequests, getMySubscriptions } from '@/lib/db/portal';
 import { profileDisplayName } from '@/lib/db/types';
 import type { Notification } from '../admin-hub/_lib/types';
-import { SERVICE_LABEL } from '../admin-hub/_lib/format';
+import { SERVICE_LABEL, STATUS_LABEL } from '../admin-hub/_lib/format';
 
 export const metadata: Metadata = {
   title: 'Aios · Portal',
@@ -52,7 +52,46 @@ export default async function PortalLayout({ children }: { children: React.React
     return <ThemeShell>{children}</ThemeShell>;
   }
 
-  const requests = await getMyServiceRequests();
+  const [requests, projects, subscriptions] = await Promise.all([
+    getMyServiceRequests(),
+    getMyProjects(),
+    getMySubscriptions(),
+  ]);
+
+  const projectUpdates = projects
+    .filter((project) => project.status !== 'shipped' && project.status !== 'on_hold')
+    .map((project): Notification => ({
+      id: `project-${project.id}`,
+      title: project.name,
+      body: `${SERVICE_LABEL[project.unit] ?? project.unit}: ${project.progress}% · ${STATUS_LABEL[project.status] ?? project.status}`,
+      href: '/services',
+      audience: 'client',
+      clientId: project.profile_id,
+      channel: 'in_app',
+      status: 'sent',
+      createdAt: project.created_at,
+      sentAt: project.created_at,
+    }));
+
+  const subscriptionUpdates = subscriptions
+    .filter((subscription) => subscription.status === 'active')
+    .map((subscription): Notification => ({
+      id: `subscription-${subscription.id}`,
+      title: SERVICE_LABEL[subscription.unit] ?? subscription.unit,
+      body: 'Suscripción activa',
+      href: '/subscriptions',
+      audience: 'client',
+      clientId: subscription.profile_id,
+      channel: 'in_app',
+      status: 'sent',
+      createdAt: subscription.created_at,
+      sentAt: subscription.started_at,
+    }));
+
+  const portalUpdates = [...projectUpdates, ...subscriptionUpdates]
+    .sort((a, b) => new Date(b.sentAt ?? b.createdAt).getTime() - new Date(a.sentAt ?? a.createdAt).getTime())
+    .slice(0, 8);
+
   const requestNotifications = requests
     .filter((request) =>
       !!request.last_admin_action_at &&
@@ -68,6 +107,7 @@ export default async function PortalLayout({ children }: { children: React.React
             ? 'reunión propuesta'
             : 'mensaje del equipo Aios'
       }`,
+      href: `/requests?request=${request.id}&view=response`,
       audience: 'client',
       clientId: request.profile_id ?? undefined,
       channel: 'in_app',
@@ -84,7 +124,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <div className={s.shell}>
         <Sidebar clientName={displayName} clientEmail={displayEmail} />
         <div className={s.main}>
-          <Topbar updates={requestNotifications} notifications={requestNotifications} />
+          <Topbar updates={portalUpdates} notifications={requestNotifications} />
           <div className={s.content}>{children}</div>
         </div>
       </div>

@@ -478,6 +478,9 @@
   background: transparent;
   border-color: transparent;
   color: var(--text-2);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 80ms, color 80ms;
 }
 
 .btnGhost:hover { background: var(--surface-2); color: var(--text); }
@@ -1694,6 +1697,8 @@
   border-bottom: 1px solid var(--border);
   transition: background 80ms;
   cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
 
 .drawerItem:hover { background: var(--surface-2); }

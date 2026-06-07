@@ -55,6 +55,7 @@ export type Notification = {
   id: string;
   title: string;
   body: string;
+  href?: string;
   audience: 'all' | 'client';
   clientId?: string;
   channel: NotificationChannel;

@@ -204,20 +204,7 @@ function Drawer({
           {items.length === 0 ? (
             <div className={s.drawerEmpty}>{emptyText}</div>
           ) : (
-            items.map((n) => (
-              <div key={n.id} className={s.drawerItem}>
-                <span className={s.drawerItemDot} />
-                <div className={s.drawerItemBody}>
-                  <div className={s.drawerItemTitle}>{n.title}</div>
-                  <div className={s.drawerItemText}>{n.body}</div>
-                  <div className={s.drawerItemMeta}>
-                    <span>{fmtRelative(n.sentAt ?? n.createdAt)}</span>
-                    <span style={{ color: 'var(--text-4)' }}>·</span>
-                    <span>{n.channel === 'in_app' ? 'In-app' : 'Email'}</span>
-                  </div>
-                </div>
-              </div>
-            ))
+            items.map((n) => <DrawerItem key={n.id} item={n} onClose={onClose} />)
           )}
         </div>
 
@@ -228,4 +215,31 @@ function Drawer({
       </aside>
     </>
   );
+}
+
+function DrawerItem({ item, onClose }: { item: Notification; onClose: () => void }) {
+  const content = (
+    <>
+      <span className={s.drawerItemDot} />
+      <div className={s.drawerItemBody}>
+        <div className={s.drawerItemTitle}>{item.title}</div>
+        <div className={s.drawerItemText}>{item.body}</div>
+        <div className={s.drawerItemMeta}>
+          <span>{fmtRelative(item.sentAt ?? item.createdAt)}</span>
+          <span style={{ color: 'var(--text-4)' }}>·</span>
+          <span>{item.channel === 'in_app' ? 'In-app' : 'Email'}</span>
+        </div>
+      </div>
+    </>
+  );
+
+  if (item.href) {
+    return (
+      <Link href={item.href} className={s.drawerItem} onClick={onClose}>
+        {content}
+      </Link>
+    );
+  }
+
+  return <div className={s.drawerItem}>{content}</div>;
 }
