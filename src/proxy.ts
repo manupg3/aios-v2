@@ -11,6 +11,15 @@ const SUBAPP_BY_HOST: Record<string, string> = {
 
 const APP_FOLDERS = ['/landing-aios-v2', '/landing-aios', '/admin-hub', '/portal-hub']
 
+// Each app folder has a canonical public host. If someone hits the raw
+// `/portal-hub/*` URL on the wrong host (e.g. aioshq.cloud/portal-hub) we
+// bounce them to the right subdomain so the app only lives where it should.
+const CANONICAL_HOST_BY_FOLDER: Record<string, string> = {
+  '/portal-hub': 'app.aioshq.cloud',
+  '/admin-hub': 'hub.aioshq.cloud',
+  '/landing-aios': 'aioshq.cloud',
+}
+
 const PROTECTED_HOSTS = new Set(['hub.aioshq.cloud', 'app.aioshq.cloud'])
 const PUBLIC_AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/auth/callback']
 const AUTHED_BOUNCE_PATHS = new Set(['/login', '/signup', '/forgot-password'])
@@ -40,6 +49,26 @@ type CookieToSet = { name: string; value: string; options?: Record<string, unkno
 
 export async function proxy(request: NextRequest) {
   const host = (request.headers.get('host') ?? '').toLowerCase().split(':')[0]
+  const pathname = request.nextUrl.pathname
+  const isLocal = host === 'localhost' || host.startsWith('127.') || host.endsWith('.local')
+
+  // Bounce raw app-folder URLs to their canonical subdomain (prod only —
+  // local dev uses path-based routing without subdomains).
+  if (!isLocal) {
+    const folder = APP_FOLDERS.find(
+      (f) => pathname === f || pathname.startsWith(f + '/'),
+    )
+    const canonical = folder ? CANONICAL_HOST_BY_FOLDER[folder] : undefined
+    if (folder && canonical && host !== canonical) {
+      const dest = request.nextUrl.clone()
+      dest.host = canonical
+      dest.port = ''
+      dest.protocol = 'https:'
+      dest.pathname = pathname.slice(folder.length) || '/'
+      return NextResponse.redirect(dest, 308)
+    }
+  }
+
   const prefix = getPrefix(host)
   const target = buildTarget(request, prefix)
   const internalPath = target ? target.pathname : request.nextUrl.pathname
