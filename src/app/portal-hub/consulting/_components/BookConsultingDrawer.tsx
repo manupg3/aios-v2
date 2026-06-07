@@ -45,6 +45,25 @@ function ymdInTz(date: Date, timeZone: string) {
 
 const INITIAL: BookConsultingState = { status: 'idle' };
 
+const selectStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '11px 14px',
+  border: '1px solid var(--border)',
+  borderRadius: 8,
+  background: 'var(--surface-2)',
+  color: 'var(--text)',
+  fontSize: 13.5,
+  fontFamily: 'inherit',
+  cursor: 'pointer',
+  textTransform: 'capitalize',
+  appearance: 'none',
+  backgroundImage:
+    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f7689' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
+  backgroundRepeat: 'no-repeat',
+  backgroundPosition: 'right 14px center',
+  paddingRight: 36,
+};
+
 export function BookConsultingDrawer({
   slots,
   tz,
@@ -132,111 +151,80 @@ export function BookConsultingDrawer({
                   style={{ display: 'grid', gap: 18 }}
                 >
                   <section>
-                    <div
+                    <label
+                      htmlFor="book-day"
                       style={{
                         fontSize: 11,
                         fontWeight: 600,
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em',
                         color: 'var(--text-3)',
-                        marginBottom: 10,
+                        marginBottom: 8,
+                        display: 'block',
                       }}
                     >
                       1. Elegí el día
-                    </div>
+                    </label>
                     {grouped.length === 0 ? (
                       <EmptySlots />
                     ) : (
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fill, minmax(98px, 1fr))',
-                          gap: 6,
+                      <select
+                        id="book-day"
+                        value={activeDay}
+                        onChange={(e) => {
+                          setActiveDay(e.target.value);
+                          setSelectedSlot('');
                         }}
+                        style={selectStyle}
                       >
                         {grouped.map(([day, daySlots]) => {
                           const sample = new Date(daySlots[0].start);
-                          const active = day === activeDay;
+                          const label = dayFmt.format(sample);
+                          const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
                           return (
-                            <button
-                              key={day}
-                              type="button"
-                              onClick={() => {
-                                setActiveDay(day);
-                                setSelectedSlot('');
-                              }}
-                              style={{
-                                padding: '10px 10px',
-                                border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                                background: active ? 'var(--accent)' : 'var(--surface-2)',
-                                color: active ? '#fff' : 'var(--text)',
-                                borderRadius: 8,
-                                fontSize: 12.5,
-                                fontWeight: 500,
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                textTransform: 'capitalize',
-                                transition: 'background 80ms, border-color 80ms',
-                              }}
-                            >
-                              <div>{dayFmt.format(sample)}</div>
-                              <div style={{ fontSize: 10.5, opacity: 0.75, marginTop: 1 }}>
-                                {daySlots.length} {daySlots.length === 1 ? 'slot' : 'slots'}
-                              </div>
-                            </button>
+                            <option key={day} value={day}>
+                              {capitalized} — {daySlots.length}{' '}
+                              {daySlots.length === 1 ? 'horario' : 'horarios'}
+                            </option>
                           );
                         })}
-                      </div>
+                      </select>
                     )}
                   </section>
 
                   {grouped.length > 0 && (
                     <section>
-                      <div
+                      <label
+                        htmlFor="book-time"
                         style={{
                           fontSize: 11,
                           fontWeight: 600,
                           textTransform: 'uppercase',
                           letterSpacing: '0.06em',
                           color: 'var(--text-3)',
-                          marginBottom: 10,
+                          marginBottom: 8,
+                          display: 'block',
                         }}
                       >
                         2. Elegí el horario
-                      </div>
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))',
-                          gap: 6,
-                        }}
+                      </label>
+                      <select
+                        id="book-time"
+                        value={selectedSlot}
+                        onChange={(e) => setSelectedSlot(e.target.value)}
+                        style={selectStyle}
                       >
+                        <option value="">Elegí un horario</option>
                         {slotsForDay.map((slot) => {
                           const start = new Date(slot.start);
                           const value = `${slot.start}|${slot.end}`;
-                          const active = selectedSlot === value;
                           return (
-                            <button
-                              key={value}
-                              type="button"
-                              onClick={() => setSelectedSlot(value)}
-                              style={{
-                                padding: '9px 6px',
-                                border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                                background: active ? 'var(--accent)' : 'var(--surface-2)',
-                                color: active ? '#fff' : 'var(--text)',
-                                borderRadius: 8,
-                                fontSize: 12.5,
-                                fontWeight: 500,
-                                cursor: 'pointer',
-                                transition: 'background 80ms, border-color 80ms',
-                              }}
-                            >
-                              {timeFmt.format(start)}
-                            </button>
+                            <option key={value} value={value}>
+                              {timeFmt.format(start)} h
+                            </option>
                           );
                         })}
-                      </div>
+                      </select>
                     </section>
                   )}
 
@@ -279,14 +267,14 @@ export function BookConsultingDrawer({
                         display: 'block',
                       }}
                     >
-                      3. ¿Qué te trae? <span style={{ textTransform: 'none', color: 'var(--text-3)', fontWeight: 400 }}>(opcional)</span>
+                      3. Contanos sobre tu negocio <span style={{ textTransform: 'none', color: 'var(--text-3)', fontWeight: 400 }}>(opcional)</span>
                     </label>
                     <textarea
                       id="problem"
                       name="problem"
                       rows={3}
                       maxLength={500}
-                      placeholder="En 1-2 frases — para llegar preparados a la call"
+                      placeholder="A qué te dedicás, qué buscás resolver — para llegar preparados a la call"
                       style={{
                         width: '100%',
                         padding: '10px 12px',
