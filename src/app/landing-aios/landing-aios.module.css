@@ -6697,3 +6697,122 @@ select.formInput option { background: #ffffff; color: var(--text); }
   0%, 100% { opacity: 0.4; transform: scaleY(0.7); }
   50%      { opacity: 1;   transform: scaleY(1); }
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * Mobile responsive fixes (≤ 760px)
+ *
+ * The pricing modal and the bespoke service-page mockups were built
+ * mostly with inline styles, so we patch them here with named hooks
+ * the components can opt into.
+ * ────────────────────────────────────────────────────────────────── */
+
+/* Modal shell — tighter padding on phones */
+.modalShell { display: block; }
+@media (max-width: 760px) {
+  .modalShell .modalHeader { padding: 8px 16px 10px !important; }
+  .modalShell .modalBody { padding: 16px 16px 20px !important; }
+  .modalShell .modalFooter { padding: 12px 16px !important; flex-wrap: wrap; gap: 10px !important; }
+  .modalShell .modalFooter > span:last-child { width: 100%; justify-content: flex-end; }
+}
+
+/* Header row — title + tabs stack on phones */
+.modalHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+@media (max-width: 760px) {
+  .modalHeaderRow { flex-direction: column; align-items: stretch; gap: 10px; }
+  .modalHeaderRow > div:first-child { min-width: 0; }
+  .modalHeaderRow > div:last-child { margin-top: 0 !important; }
+}
+@media (max-width: 540px) {
+  .modalHeaderRow > div:last-child [role="tablist"] {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .modalHeaderRow > div:last-child [role="tablist"] > button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* Two-column body layout — collapse to single column on phones */
+.modalTwoCol {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .modalTwoCol { grid-template-columns: 1fr; gap: 18px; }
+}
+
+/* 2-col form rows (Name/Email, Company/Industry, etc.) — stack on phones */
+.modalGrid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .modalGrid2 { grid-template-columns: 1fr; }
+}
+
+/* Slot picker triggers (Day / Time) — stack on phones */
+.modalGrid2Tight {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  position: relative;
+}
+@media (max-width: 540px) {
+  .modalGrid2Tight { grid-template-columns: 1fr; }
+}
+
+/* Card-slider arrows shrink to stay tappable but stop pushing the deck */
+@media (max-width: 540px) {
+  .modalShell .modalSliderRoot { padding-left: 8px !important; padding-right: 8px !important; }
+}
+
+/* Cards 3-col fallback grid (subscriptions in flat mode) — stack on phones */
+@media (max-width: 760px) {
+  .modalCardsGrid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Service-elegido bar in Step 2 — stack on phones */
+@media (max-width: 560px) {
+  .modalServiceBar {
+    flex-wrap: wrap;
+  }
+  .modalServiceBar > div:nth-child(2) {
+    flex-basis: 100%;
+  }
+}
+
+/* ─── Bespoke service-page mockups: mobile fallbacks ───────────── */
+
+/* Strategy roadmap — 4 cols stack to 2 then 1 on phones */
+@media (max-width: 720px) { .stratMockupBoard { grid-template-columns: repeat(2, 1fr) !important; } }
+@media (max-width: 420px) { .stratMockupBoard { grid-template-columns: 1fr !important; } }
+
+/* E-commerce product grid + storefront body */
+@media (max-width: 560px) {
+  .ecomMockupGrid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+@media (max-width: 420px) {
+  .ecomMockupGrid { grid-template-columns: 1fr !important; }
+}
+
+/* Platforms tenants — 3 cards stack on phones */
+@media (max-width: 560px) {
+  .platMockupTenants { grid-template-columns: 1fr !important; }
+}
+@media (min-width: 561px) and (max-width: 720px) {
+  .platMockupTenants { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+/* AI Apps and Audit mockups already stack their internals (rows / chat
+   bubbles) so no extra media queries needed. */

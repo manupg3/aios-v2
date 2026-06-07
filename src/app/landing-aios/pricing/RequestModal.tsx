@@ -255,6 +255,7 @@ export function RequestPanel({
         }
       `}</style>
       <div
+        className={s.modalShell}
         style={{
           background: '#ffffff',
           borderRadius: 10,
@@ -275,6 +276,7 @@ export function RequestPanel({
 
         {/* ─── BODY ─── */}
         <div
+          className={s.modalBody}
           style={{
             padding: '24px 32px 28px',
             background: '#ffffff',
@@ -370,6 +372,7 @@ function Header({
 
   return (
     <header
+      className={s.modalHeader}
       style={{
         padding: '8px 28px 10px',
         background: SURFACE,
@@ -412,11 +415,9 @@ function Header({
       </button>
 
       <div
+        className={s.modalHeaderRow}
         style={{
-          display: 'flex',
           alignItems: copy.subtitle ? 'flex-start' : 'center',
-          justifyContent: 'space-between',
-          gap: 20,
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -723,6 +724,7 @@ function Step1Selection({
         />
       ) : (
         <div
+          className={s.modalCardsGrid}
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
@@ -868,18 +870,19 @@ function CardSlider({
 }) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const N = cards.length;
-  const perView = 3;
+  // Track viewport width so we can compute pixel-perfect card widths and
+  // translate offsets — using percentages alone breaks because the inner row
+  // grows beyond 100%. Also drives the responsive perView below.
+  const [vpWidth, setVpWidth] = useState(0);
+  // Responsive cards-per-view: 1 on phones, 2 on tablets, 3 on desktop.
+  const perView = vpWidth > 0 ? (vpWidth < 420 ? 1 : vpWidth < 720 ? 2 : 3) : 3;
   const hasOverflow = N > perView;
   const GAP = 16;
-  const SIDE_GUTTER = 52;
+  const SIDE_GUTTER = vpWidth < 540 ? 16 : 52;
   // How far the side cards are lifted (px) relative to the centred one.
   // The centre card stays at its natural Y; the others rise to sit higher.
   const SIDE_LIFT = 24;
 
-  // Track viewport width so we can compute pixel-perfect card widths and
-  // translate offsets — using percentages alone breaks because the inner row
-  // grows beyond 100%.
-  const [vpWidth, setVpWidth] = useState(0);
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -919,7 +922,10 @@ function CardSlider({
   const visualCenter = (((step + 1) % N) + N) % N;
 
   return (
-    <div style={{ position: 'relative', paddingLeft: SIDE_GUTTER, paddingRight: SIDE_GUTTER }}>
+    <div
+      className={s.modalSliderRoot}
+      style={{ position: 'relative', paddingLeft: SIDE_GUTTER, paddingRight: SIDE_GUTTER }}
+    >
       <div
         ref={viewportRef}
         style={{
@@ -1055,7 +1061,7 @@ function Step2Form({
         : selectedItem.timeline ?? ''
       : '';
   return (
-    <div style={twoColLayout}>
+    <div className={s.modalTwoCol} style={twoColLayout}>
       <aside style={infoColStyle}>
         <div>
           <span style={infoEyebrowStyle}>{t(`request.step2.eyebrow.service.${variant}`)}</span>
@@ -1182,7 +1188,7 @@ function Step2Form({
             </button>
           </div>
         )}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+        <div className={s.modalGrid2} style={{ marginBottom: 14 }}>
           <Input
             name="clientName"
             label={t('request.field.name')}
@@ -1199,7 +1205,7 @@ function Step2Form({
             autoComplete="email"
           />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+        <div className={s.modalGrid2} style={{ marginBottom: 14 }}>
           <Input
             name="company"
             label={t('request.field.company')}
@@ -1289,7 +1295,7 @@ function ScheduleBody({
   const groupedEntries = Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b));
 
   return (
-    <div style={twoColLayout}>
+    <div className={s.modalTwoCol} style={twoColLayout}>
       <aside style={infoColStyle}>
         <div>
           <span style={infoEyebrowStyle}>{t('request.schedule.eyebrow.meeting')}</span>
@@ -1490,10 +1496,7 @@ function SlotSelector({
   const selectedDate = selectedSlot ? new Date(selectedSlot.split('|')[0]) : null;
 
   return (
-    <div
-      ref={wrapperRef}
-      style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, position: 'relative' }}
-    >
+    <div ref={wrapperRef} className={s.modalGrid2Tight}>
       <ScheduleTrigger
         label={t('request.trigger.day')}
         value={daySample ? dayFmt.format(daySample) : t('request.trigger.day.placeholder')}
@@ -1733,7 +1736,7 @@ function ScheduleSkeleton({ ariaLabel }: { ariaLabel: string }) {
           100% { background-position: -100% 0; }
         }
       `}</style>
-      <div style={twoColLayout} role="status" aria-label={ariaLabel} aria-busy="true">
+      <div className={s.modalTwoCol} style={twoColLayout} role="status" aria-label={ariaLabel} aria-busy="true">
         <aside style={infoColStyle}>
           <div style={{ display: 'grid', gap: 8 }}>
             <SkeletonBox height={10} width={70} />
@@ -1757,18 +1760,18 @@ function ScheduleSkeleton({ ariaLabel }: { ariaLabel: string }) {
         <div style={{ ...formColStyle, display: 'grid', gap: 24 }}>
           <section>
             <SkeletonBox height={14} width={160} />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 14 }}>
+            <div className={s.modalGrid2} style={{ marginTop: 14 }}>
               <SkeletonBox height={56} delay={80} />
               <SkeletonBox height={56} delay={120} />
             </div>
           </section>
           <section>
             <SkeletonBox height={14} width={200} />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 14 }}>
+            <div className={s.modalGrid2} style={{ marginTop: 14 }}>
               <SkeletonBox height={56} delay={160} />
               <SkeletonBox height={56} delay={200} />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 12 }}>
+            <div className={s.modalGrid2} style={{ marginTop: 12 }}>
               <SkeletonBox height={56} delay={240} />
               <SkeletonBox height={56} delay={280} />
             </div>
@@ -1901,6 +1904,7 @@ function Footer({
 
   return (
     <footer
+      className={s.modalFooter}
       style={{
         background: SURFACE,
         borderTop: `1px solid ${BORDER}`,
@@ -2453,6 +2457,11 @@ const emptyBoxStyle: React.CSSProperties = {
 // column on the left, form on the right. Collapses to a single column on
 // narrow viewports via the parent container query (the modal body is
 // already padded on both sides).
+/**
+ * Inline 2-col layout used by Step 2 (info aside + form) and the schedule
+ * view. The class .modalTwoCol overrides the inline grid on viewports
+ * below 880px so the aside stacks on top of the form on phones.
+ */
 const twoColLayout: React.CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'minmax(260px, 320px) 1fr',
