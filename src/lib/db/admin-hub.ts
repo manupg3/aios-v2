@@ -322,9 +322,28 @@ export async function updateServiceRequestFollowUp(
     .eq('id', id);
   if (error) {
     console.error('[admin-hub] updateServiceRequestFollowUp:', error);
-    return { ok: false as const, error: 'No pudimos guardar el seguimiento.' };
+    if (isMissingWorkflowMigrationError(error)) {
+      return {
+        ok: false as const,
+        error: 'Falta aplicar la migración 0008 en Supabase para guardar seguimiento de solicitudes.',
+      };
+    }
+    return { ok: false as const, error: `No pudimos guardar el seguimiento: ${error.message}` };
   }
   return { ok: true as const };
+}
+
+function isMissingWorkflowMigrationError(error: { code?: string; message: string }) {
+  const message = error.message.toLowerCase();
+  return (
+    error.code === '42703' ||
+    error.code === 'PGRST204' ||
+    message.includes('schema cache') ||
+    message.includes('column') ||
+    message.includes('quote_file_url') ||
+    message.includes('admin_message') ||
+    message.includes('meeting_url')
+  );
 }
 
 async function fulfillServiceRequest(admin: ReturnType<typeof createAdminClient>, id: string) {
