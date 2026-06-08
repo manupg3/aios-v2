@@ -32,7 +32,6 @@ export default async function PortalDashboard() {
   const activeProjects = projects.filter((p) => p.status !== 'shipped');
   const shippedProjects = projects.filter((p) => p.status === 'shipped');
   const pendingInvoices = invoices.filter((i) => i.status === 'sent' || i.status === 'overdue');
-  const totalPaid = invoices.filter((i) => i.status === 'paid').reduce((a, i) => a + Number(i.amount), 0);
   const nextInvoice = invoices
     .filter((i) => i.status === 'sent')
     .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime())[0];
@@ -149,7 +148,7 @@ export default async function PortalDashboard() {
         {[
           { label: 'Servicios activos', value: String(activeSubs.length), meta: 'Contratados con Aios' },
           { label: 'Proyectos en curso', value: String(activeProjects.length), meta: `${shippedProjects.length} entregados` },
-          { label: 'Inversión total', value: fmtMoney(totalPaid), meta: 'Histórico pagado' },
+          { label: 'Suscripciones activas', value: String(activeSubs.length), meta: 'Planes mensuales en curso' },
           { label: 'Próxima factura', value: nextInvoice ? fmtMoney(Number(nextInvoice.amount)) : 'Al día', meta: nextInvoice ? `Vence ${fmtDate(nextInvoice.due_at)}` : 'Sin pendientes' },
         ].map((k, i) => (
           <Reveal key={k.label} variant="fadeUp" delay={(i + 1) as 1 | 2 | 3 | 4}>

@@ -37,6 +37,13 @@ export function AuthForm({
   forgotHref,
 }: Props) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, initialState)
+  // Read ?ref=CODE straight from the URL so we don't pull in useSearchParams
+  // (which would force every AuthForm consumer to add a Suspense boundary).
+  const [referralCode] = useState(() => {
+    if (mode !== 'signup' || typeof window === 'undefined') return ''
+    const raw = new URLSearchParams(window.location.search).get('ref') ?? ''
+    return raw.trim().toUpperCase().slice(0, 12)
+  })
   const [step, setStep] = useState<1 | 2>(1)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -103,6 +110,8 @@ export function AuthForm({
             }
           }}
         >
+          {referralCode && <input type="hidden" name="referral_code" value={referralCode} />}
+
           {/* Step 1 fields — visible on step 1, hidden (still submitted) on step 2 */}
           {mode === 'signup' && (
             <div className={s.field} style={{ display: step === 1 ? undefined : 'none' }}>

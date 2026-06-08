@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { recordLogin } from '@/lib/db/logins'
+import { recordReferralOnSignup, resolveReferralCode } from '@/lib/db/referrals'
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -69,12 +70,22 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     }
   }
 
+  // Capture optional referral code from a hidden form field (set when the
+  // visitor landed via /signup?ref=CODE). Resolved here so we can fail-soft
+  // if the code is invalid without blocking signup.
+  const referralCodeRaw = (formData.get('referral_code') as string | null)?.trim().toUpperCase().slice(0, 12) ?? ''
+  const referrerId = referralCodeRaw ? await resolveReferralCode(referralCodeRaw) : null
+
   // Create the user already confirmed so we can sign them in without email verification.
-  const { error: createError } = await admin.auth.admin.createUser({
+  const { data: createdUser, error: createError } = await admin.auth.admin.createUser({
     email: parsed.data.email,
     password: parsed.data.password,
     email_confirm: true,
-    user_metadata: { name: parsed.data.name, role: 'client' },
+    user_metadata: {
+      name: parsed.data.name,
+      role: 'client',
+      ...(referralCodeRaw ? { referred_by_code: referralCodeRaw } : {}),
+    },
   })
   if (createError) {
     const msg = createError.message?.toLowerCase() ?? ''
@@ -107,6 +118,14 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     method: 'password',
     success: true,
   })
+
+  if (referrerId && (createdUser?.user?.id || signInData.user?.id)) {
+    await recordReferralOnSignup({
+      referrerId,
+      referredProfileId: (createdUser?.user?.id ?? signInData.user!.id) as string,
+      referredEmail: parsed.data.email,
+    })
+  }
 
   redirect('/onboarding')
 }
