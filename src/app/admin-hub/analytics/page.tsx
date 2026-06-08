@@ -1,8 +1,7 @@
 import s from '../admin-hub.module.css';
 import { listAdminClients } from '@/lib/db/admin-hub';
-import { listAdminReferrals } from '@/lib/db/referrals';
 import { profileDisplayName } from '@/lib/db/types';
-import { fmtDate, fmtMoney, SERVICE_LABEL } from '../_lib/format';
+import { fmtMoney, SERVICE_LABEL } from '../_lib/format';
 import { Sparkline } from '../_components/Sparkline';
 
 export const dynamic = 'force-dynamic';
@@ -17,10 +16,7 @@ const UNIT_COLORS: Record<string, string> = {
 };
 
 export default async function AnalyticsPage() {
-  const [clients, referralStats] = await Promise.all([
-    listAdminClients(),
-    listAdminReferrals(),
-  ]);
+  const clients = await listAdminClients();
   const projects = clients.flatMap(({ profile, projects }) =>
     projects.map((project) => ({ project, profile })),
   );
@@ -153,8 +149,6 @@ export default async function AnalyticsPage() {
         </div>
       </section>
 
-      <ReferralsSection stats={referralStats} />
-
       <section className={s.twoCol}>
         <div className={s.panel}>
           <div className={s.panelHead}>
@@ -206,153 +200,5 @@ function KpiCard({
       </span>
       <Sparkline data={data} color={color} />
     </div>
-  );
-}
-
-const REFERRAL_STATUS_LABEL: Record<string, { label: string; color: string }> = {
-  invited:    { label: 'Invitado',   color: 'var(--text-3)' },
-  registered: { label: 'Registrado', color: 'var(--blue)' },
-  contracted: { label: 'Contrató',   color: 'var(--green)' },
-};
-
-function ReferralsSection({ stats }: { stats: Awaited<ReturnType<typeof listAdminReferrals>> }) {
-  const { rows, codes, byReferrer } = stats;
-  const total = rows.length;
-  const registered = rows.filter((r) => r.status === 'registered' || r.status === 'contracted').length;
-  const contracted = rows.filter((r) => r.status === 'contracted').length;
-  const pendingCredits = rows.filter(
-    (r) => !r.credit_applied && (r.status === 'registered' || r.status === 'contracted'),
-  ).length;
-  const conversion = registered > 0 ? ((contracted / registered) * 100).toFixed(1) : '0.0';
-  const recent = rows.slice(0, 8);
-
-  return (
-    <>
-      <header className={s.pageHead} style={{ marginTop: 32 }}>
-        <div>
-          <h2 className={s.pageTitle} style={{ fontSize: 18 }}>Programa de referidos</h2>
-          <p className={s.pageSub}>Códigos generados · referidos en cada etapa · créditos pendientes</p>
-        </div>
-      </header>
-
-      <section className={s.kpiGrid}>
-        <KpiCard
-          label="Códigos generados"
-          value={String(codes.length)}
-          delta={`${byReferrer.length} clientes invitaron`}
-          deltaUp
-          data={[0, codes.length, codes.length]}
-          color="var(--accent)"
-        />
-        <KpiCard
-          label="Referidos registrados"
-          value={String(registered)}
-          delta={`${total} en total`}
-          deltaUp
-          data={[0, registered, registered]}
-          color="var(--blue)"
-        />
-        <KpiCard
-          label="Conversión a contratación"
-          value={`${conversion}%`}
-          delta={`${contracted} contrataron`}
-          deltaUp={contracted > 0}
-          data={[0, Number(conversion), Number(conversion)]}
-          color="var(--green)"
-        />
-        <KpiCard
-          label="Créditos pendientes"
-          value={String(pendingCredits)}
-          delta="Por aplicar en facturas"
-          deltaUp={pendingCredits === 0}
-          data={[0, pendingCredits, pendingCredits]}
-          color="var(--amber)"
-        />
-      </section>
-
-      <section className={s.twoCol}>
-        <div className={s.panel}>
-          <div className={s.panelHead}>
-            <div>
-              <h2 className={s.panelTitle}>Top referrers</h2>
-              <span className={s.panelSub}>Clientes que más usuarios convirtieron</span>
-            </div>
-          </div>
-          <div className={s.panelBody}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th>Cliente</th>
-                  <th className={s.tableNum}>Registrados</th>
-                  <th className={s.tableNum}>Contrataron</th>
-                  <th className={s.tableNum}>Créditos</th>
-                </tr>
-              </thead>
-              <tbody>
-                {byReferrer.slice(0, 6).map((r) => (
-                  <tr key={r.referrer_id}>
-                    <td>
-                      <div>{r.name}</div>
-                      <div className={s.muted} style={{ fontSize: 11 }}>{r.email ?? '—'}</div>
-                    </td>
-                    <td className={`${s.tableNum} ${s.numFont}`}>{r.registered + r.contracted}</td>
-                    <td className={`${s.tableNum} ${s.numFont}`}>{r.contracted}</td>
-                    <td className={`${s.tableNum} ${s.numFont}`}>{r.credits_pending}</td>
-                  </tr>
-                ))}
-                {byReferrer.length === 0 && (
-                  <tr><td colSpan={4} className={s.empty}>Nadie refirió todavía.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className={s.panel}>
-          <div className={s.panelHead}>
-            <div>
-              <h2 className={s.panelTitle}>Referidos recientes</h2>
-              <span className={s.panelSub}>Últimos 8 movimientos</span>
-            </div>
-          </div>
-          <div className={s.panelBody}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th>Referido</th>
-                  <th>Referente</th>
-                  <th>Estado</th>
-                  <th>Fecha</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map((r) => {
-                  const pill = REFERRAL_STATUS_LABEL[r.status];
-                  const when = r.contracted_at ?? r.registered_at ?? r.created_at;
-                  return (
-                    <tr key={r.id}>
-                      <td>
-                        <div>{r.referred_name ?? r.referred_email ?? '—'}</div>
-                        {r.referred_email && r.referred_name && (
-                          <div className={s.muted} style={{ fontSize: 11 }}>{r.referred_email}</div>
-                        )}
-                      </td>
-                      <td className={s.muted}>{r.referrer_name ?? '—'}</td>
-                      <td>
-                        <span style={{ color: pill.color, fontSize: 12, fontWeight: 600 }}>{pill.label}</span>
-                      </td>
-                      <td className={s.muted}>{fmtDate(when)}</td>
-                    </tr>
-                  );
-                })}
-                {recent.length === 0 && (
-                  <tr><td colSpan={4} className={s.empty}>Aún no hay referidos.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </>
   );
 }
