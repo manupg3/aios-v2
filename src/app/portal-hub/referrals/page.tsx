@@ -1,9 +1,10 @@
 import { headers } from 'next/headers'
 import s from '../portal-hub.module.css'
 import { Reveal } from '../_components/Reveal'
-import { ensureMyReferralCode, getMyReferrals } from '@/lib/db/referrals'
+import { getMyReferralCode, getMyReferrals } from '@/lib/db/referrals'
 import { fmtDate } from '../../admin-hub/_lib/format'
 import { ReferralShare } from './ReferralShare'
+import { ActivateButton } from './ActivateButton'
 
 export const metadata = { title: 'Aios · Portal · Referidos' }
 
@@ -14,15 +15,18 @@ const STATUS_PILL: Record<string, { label: string; bg: string; fg: string }> = {
 }
 
 export default async function ReferralsPage() {
-  const [code, referrals] = await Promise.all([
-    ensureMyReferralCode(),
-    getMyReferrals(),
-  ])
+  const code = await getMyReferralCode()
+
+  if (!code) {
+    return <ReferralsLanding />
+  }
+
+  const referrals = await getMyReferrals()
 
   const h = await headers()
   const host = h.get('host') ?? 'app.aioshq.cloud'
   const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
-  const fallbackUrl = code ? `${proto}://${host}/signup?ref=${code.code}` : ''
+  const fallbackUrl = `${proto}://${host}/signup?ref=${code.code}`
 
   const registered = referrals.filter((r) => r.status === 'registered' || r.status === 'contracted')
   const contracted = referrals.filter((r) => r.status === 'contracted')
@@ -56,15 +60,9 @@ export default async function ReferralsPage() {
               Cada referido que se registra te da un <strong>10% de descuento</strong> en tu próxima factura.
               Si además contrata cualquier servicio, el descuento sube a un <strong>50% por 2 meses</strong>.
             </p>
-            {code ? (
-              <div style={{ marginTop: 18 }}>
-                <ReferralShare code={code.code} fallbackUrl={fallbackUrl} />
-              </div>
-            ) : (
-              <p style={{ marginTop: 16, fontSize: 13, color: 'var(--text-3)' }}>
-                No pudimos generar tu código ahora mismo. Recargá la página en unos segundos.
-              </p>
-            )}
+            <div style={{ marginTop: 18 }}>
+              <ReferralShare code={code.code} fallbackUrl={fallbackUrl} />
+            </div>
           </div>
         </section>
       </Reveal>
@@ -229,6 +227,144 @@ export default async function ReferralsPage() {
                 </tbody>
               </table>
             )}
+          </div>
+        </div>
+      </Reveal>
+    </>
+  )
+}
+
+function ReferralsLanding() {
+  return (
+    <>
+      <Reveal variant="fadeUp" delay={0}>
+        <header className={s.pageHead}>
+          <div>
+            <h1 className={s.pageTitle}>Referidos</h1>
+            <p className={s.pageSub}>Activá tu programa de referidos y empezá a sumar descuentos.</p>
+          </div>
+        </header>
+      </Reveal>
+
+      <Reveal variant="fadeUp" delay={1}>
+        <section className={s.heroCard} style={{ display: 'block' }}>
+          <div className={s.heroCardContent}>
+            <span className={s.heroEyebrow}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--amber)' }} />
+              Sin activar
+            </span>
+            <h2 className={s.heroTitle}>Invitá clientes y bajá tu factura</h2>
+            <p className={s.heroSub}>
+              Cuando actives el programa generamos tu link único de referidos. Cada persona que se registra con tu link
+              te da un <strong>10% de descuento</strong> en la próxima factura. Si esa persona contrata cualquier
+              servicio, el descuento sube a un <strong>50% por 2 meses</strong>.
+            </p>
+            <div style={{ marginTop: 18 }}>
+              <ActivateButton />
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal variant="fadeUp" delay={2}>
+        <div style={{ marginTop: 24 }}>
+          <h2 style={{ fontSize: 15, margin: '0 0 14px', fontWeight: 600 }}>Cómo funciona</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
+            {[
+              {
+                step: '1',
+                title: 'Activás el programa',
+                body: 'Tocás “Activar referidos” y generamos un link único asociado a tu cuenta.',
+              },
+              {
+                step: '2',
+                title: 'Compartís tu link',
+                body: 'Lo pasás a colegas, equipos o clientes que podrían sumarse a Aios. Cuando se registran, sumás un crédito del 10%.',
+              },
+              {
+                step: '3',
+                title: 'Contratan un servicio',
+                body: 'Si además contratan un proyecto o suscripción, el crédito sube a 50% durante 2 meses.',
+              },
+            ].map((step) => (
+              <div
+                key={step.step}
+                style={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 12,
+                  padding: 16,
+                  display: 'grid',
+                  gridTemplateColumns: '28px 1fr',
+                  gap: 12,
+                  alignItems: 'flex-start',
+                }}
+              >
+                <span
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
+                    background: 'var(--accent-soft)',
+                    color: 'var(--accent-2)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  {step.step}
+                </span>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>
+                    {step.title}
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.55 }}>
+                    {step.body}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal variant="fadeUp" delay={3}>
+        <div style={{ marginTop: 24 }}>
+          <h2 style={{ fontSize: 15, margin: '0 0 14px', fontWeight: 600 }}>Preguntas frecuentes</h2>
+          <div style={{ display: 'grid', gap: 10 }}>
+            {[
+              {
+                q: '¿Quién puede usar mi link?',
+                a: 'Cualquier persona que no tenga cuenta en Aios. Si ya es cliente, el referido no se contabiliza.',
+              },
+              {
+                q: '¿Cuándo se aplican los créditos?',
+                a: 'Los descuentos se aplican sobre tus próximas facturas. El equipo de Aios los acredita una vez que verifica el registro o la contratación.',
+              },
+              {
+                q: '¿Hay un tope de referidos?',
+                a: 'No. Podés referir todas las cuentas que quieras y cada una suma su propio crédito.',
+              },
+            ].map((item) => (
+              <div
+                key={item.q}
+                style={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 10,
+                  padding: '12px 14px',
+                }}
+              >
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>
+                  {item.q}
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.55 }}>
+                  {item.a}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </Reveal>

@@ -1,7 +1,11 @@
 'use server'
 
-import { ensureMyReferralCode, type ReferralCode } from '@/lib/db/referrals'
+import { revalidatePath } from 'next/cache'
+import { ensureMyReferralCode } from '@/lib/db/referrals'
 
-export async function ensureReferralCodeAction(): Promise<ReferralCode | null> {
-  return ensureMyReferralCode()
+export async function activateReferralsAction(): Promise<{ ok: boolean; message?: string }> {
+  const code = await ensureMyReferralCode()
+  if (!code) return { ok: false, message: 'No pudimos activar referidos. Probá de nuevo.' }
+  revalidatePath('/referrals')
+  return { ok: true }
 }
