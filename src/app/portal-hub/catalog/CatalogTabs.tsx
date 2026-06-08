@@ -9,6 +9,7 @@ import type { CatalogItem } from '../_lib/catalog';
 import type { ServiceUnit } from '@/lib/db/types';
 import { requestService, type RequestServiceState } from './actions';
 import { useTheme } from '../_components/ThemeShell';
+import { BOOKING_URL } from '../_lib/links';
 
 type Tab = 'projects' | 'subscriptions';
 type CatalogIcon =
@@ -763,8 +764,8 @@ function CatalogItemDrawer({
             {item.description}
           </p>
 
-          {!contracted && !requested && (
-            <Section title={isSubscription ? 'Pedir suscripción' : 'Pedir presupuesto'}>
+          {!contracted && !requested && !isSubscription && (
+            <Section title="Pedir presupuesto">
               <div className={s.catalogRequestForm}>
                 <label className={s.catalogRequestField}>
                   <span>Qué necesitás resolver</span>
@@ -786,6 +787,23 @@ function CatalogItemDrawer({
                   />
                 </label>
               </div>
+            </Section>
+          )}
+
+          {isSubscription && (requested || contracted) && (
+            <Section title={contracted ? 'Suscripción activa' : 'Suscripción iniciada'}>
+              <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-2)', lineHeight: 1.55 }}>
+                Si querés repasar en detalle qué cubre la suscripción o sacarte dudas, agendá una call con el equipo.
+              </p>
+              <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={`${s.btn} ${s.btnPrimary}`}
+                style={{ display: 'inline-flex', textDecoration: 'none' }}
+              >
+                Agendar call
+              </a>
             </Section>
           )}
 
@@ -916,7 +934,7 @@ function CatalogItemDrawer({
             {contracted
               ? 'Ya contratado'
               : requested
-              ? '✓ Solicitud enviada'
+              ? isSubscription ? '✓ Suscripción iniciada' : '✓ Solicitud enviada'
               : pending
               ? 'Enviando…'
               : ctaLabel}
