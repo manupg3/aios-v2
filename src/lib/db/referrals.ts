@@ -122,6 +122,100 @@ export async function resolveReferralCode(code: string): Promise<string | null> 
  * Called from the signup action right after the user is created. Records the
  * referral in 'registered' state. Self-referrals are silently dropped.
  */
+/**
+ * Admin-side fetch: every referral_code + every referral, joined client-side
+ * to the minimal profile fields the analytics view needs. Uses the service
+ * role so it bypasses the per-user RLS that drives the portal-side reads.
+ */
+export type AdminReferralRow = Referral & {
+  referrer_name: string | null
+  referrer_email: string | null
+  referred_name: string | null
+}
+
+export type AdminReferralStats = {
+  rows: AdminReferralRow[]
+  codes: ReferralCode[]
+  // referrer_id -> { invited, registered, contracted, name, email }
+  byReferrer: Array<{
+    referrer_id: string
+    name: string
+    email: string | null
+    invited: number
+    registered: number
+    contracted: number
+    credits_pending: number
+  }>
+}
+
+export async function listAdminReferrals(): Promise<AdminReferralStats> {
+  const admin = createAdminClient()
+  const [codesRes, referralsRes, profilesRes] = await Promise.all([
+    admin.from('referral_codes').select('*'),
+    admin.from('referrals').select('*').order('created_at', { ascending: false }),
+    admin.from('profiles').select('id, first_name, last_name, contact_email, company_name'),
+  ])
+
+  if (codesRes.error) console.error('[referrals] admin codes:', codesRes.error)
+  if (referralsRes.error) console.error('[referrals] admin referrals:', referralsRes.error)
+  if (profilesRes.error) console.error('[referrals] admin profiles:', profilesRes.error)
+
+  const codes = (codesRes.data ?? []) as ReferralCode[]
+  const referrals = (referralsRes.data ?? []) as Referral[]
+  const profiles = (profilesRes.data ?? []) as Array<{
+    id: string
+    first_name: string | null
+    last_name: string | null
+    contact_email: string | null
+    company_name: string | null
+  }>
+  const byId = new Map(profiles.map((p) => [p.id, p]))
+
+  const profileName = (id: string | null) => {
+    if (!id) return null
+    const p = byId.get(id)
+    if (!p) return null
+    const full = [p.first_name, p.last_name].filter(Boolean).join(' ').trim()
+    return full || p.company_name || p.contact_email || null
+  }
+
+  const rows: AdminReferralRow[] = referrals.map((r) => ({
+    ...r,
+    referrer_name: profileName(r.referrer_id),
+    referrer_email: byId.get(r.referrer_id)?.contact_email ?? null,
+    referred_name: profileName(r.referred_profile_id),
+  }))
+
+  const grouped = new Map<string, AdminReferralStats['byReferrer'][number]>()
+  for (const r of rows) {
+    let entry = grouped.get(r.referrer_id)
+    if (!entry) {
+      entry = {
+        referrer_id: r.referrer_id,
+        name: r.referrer_name ?? 'Cliente',
+        email: r.referrer_email,
+        invited: 0,
+        registered: 0,
+        contracted: 0,
+        credits_pending: 0,
+      }
+      grouped.set(r.referrer_id, entry)
+    }
+    if (r.status === 'invited') entry.invited += 1
+    if (r.status === 'registered') entry.registered += 1
+    if (r.status === 'contracted') entry.contracted += 1
+    if (!r.credit_applied && (r.status === 'registered' || r.status === 'contracted')) {
+      entry.credits_pending += 1
+    }
+  }
+
+  const byReferrer = Array.from(grouped.values()).sort(
+    (a, b) => (b.contracted - a.contracted) || (b.registered - a.registered),
+  )
+
+  return { rows, codes, byReferrer }
+}
+
 export async function recordReferralOnSignup(params: {
   referrerId: string
   referredProfileId: string
