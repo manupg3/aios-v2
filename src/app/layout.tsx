@@ -38,10 +38,10 @@ export default function RootLayout({
       <body className={inter.className} suppressHydrationWarning>
         {children}
       </body>
-      {/* Pinkshark UTM Tracking Pixel */}
+      {/* Aios UTM Tracking Pixel */}
       <Script
-        id="pinkshark-utm-pixel"
-        src="https://pulse-three-chi.vercel.app/api/utm/pixel.js?org=b8727432-f2ad-4ce6-90eb-042020db7458"
+        id="aios-utm-pixel"
+        src="https://pulse-three-chi.vercel.app/api/utm/pixel.js?org=818f3be8-f2e4-4b28-8374-534633f3b653"
         strategy="afterInteractive"
       />
     </html>
