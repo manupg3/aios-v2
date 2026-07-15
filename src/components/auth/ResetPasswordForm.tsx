@@ -18,6 +18,7 @@ export function ResetPasswordForm({ action, brandTag }: Props) {
 
   const fieldErrors = !state.ok ? state.fieldErrors ?? {} : {}
   const formError = !state.ok ? state.formError : undefined
+  const okMessage = state.ok ? state.message : undefined
 
   return (
     <div className={s.shell}>
@@ -65,6 +66,7 @@ export function ResetPasswordForm({ action, brandTag }: Props) {
           </div>
 
           {formError && <div className={s.formError}>{formError}</div>}
+          {okMessage && <div className={s.formSuccess}>{okMessage}</div>}
 
           <button type="submit" className={s.submit} disabled={pending}>
             {pending ? '…' : 'Guardar contraseña'}

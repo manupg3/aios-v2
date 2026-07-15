@@ -21,7 +21,8 @@ const CANONICAL_HOST_BY_FOLDER: Record<string, string> = {
 }
 
 const PROTECTED_HOSTS = new Set(['hub.aioshq.cloud', 'app.aioshq.cloud'])
-const PUBLIC_AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/auth/callback']
+// ponytail: '/set-password' is a temporary public reset. Remove it when done.
+const PUBLIC_AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/auth/callback', '/set-password']
 const AUTHED_BOUNCE_PATHS = new Set(['/login', '/signup', '/forgot-password'])
 
 function getPrefix(host: string): string | null {

@@ -87,6 +87,49 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   redirect('/')
 }
 
+// ponytail: one-off direct password setter with service role, no email.
+// Locked to the seed admin so it can't reset arbitrary accounts.
+// Delete this action + /set-password page once you're back in.
+const DIRECT_RESET_EMAIL = 'forexdarwin01@gmail.com'
+
+export async function setPasswordDirect(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const parsed = resetPasswordSchema.safeParse({
+    password: formData.get('password'),
+    confirm: formData.get('confirm'),
+  })
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: zodToFieldErrors(parsed.error) }
+  }
+
+  let admin
+  try {
+    admin = createAdminClient()
+  } catch {
+    return { ok: false, formError: 'Falta SUPABASE_SERVICE_ROLE_KEY en este entorno.' }
+  }
+
+  const { data, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
+  if (listErr) {
+    return { ok: false, formError: listErr.message }
+  }
+  const target = data.users.find((u) => u.email?.toLowerCase() === DIRECT_RESET_EMAIL)
+  if (!target) {
+    return { ok: false, formError: `No existe el usuario ${DIRECT_RESET_EMAIL}.` }
+  }
+
+  const { error } = await admin.auth.admin.updateUserById(target.id, {
+    password: parsed.data.password,
+    email_confirm: true,
+  })
+  if (error) {
+    return { ok: false, formError: error.message }
+  }
+  return { ok: true, message: `Contraseña actualizada para ${DIRECT_RESET_EMAIL}. Ya podés entrar.` }
+}
+
 export async function logout() {
   const supabase = await createClient()
   await supabase.auth.signOut()
